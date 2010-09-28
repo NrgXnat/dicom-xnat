@@ -15,5 +15,7 @@
   </properties>
   <modules>
     <module>dicom-xnat-sop</module>
+    <module>dicom-xnat-util</module>
+    <module>dicom-xnat-mx</module>
   </modules>
 </project>
