@@ -7,10 +7,10 @@ import java.util.Map;
 
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.xnat.Labels;
 
 /**
- * Implements a label-safe attribute definition: text value is modified to
- * contain only "word" characters: [-_a-zA-Z0-9]
+ * Attribute value is changed to be a valid XNAT label.
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
@@ -27,7 +27,6 @@ public final class LabelAttrDef extends XnatAttrDef.Abstract implements XnatAttr
 	 */
 	public String convertText(final Map<DicomAttributeIndex,String> vals)
 	throws ConversionFailureException {
-		final String value = underlying.convertText(vals);
-		return null == value ? null : value.replaceAll("[^-\\w]", "_");
+		return Labels.toLabelChars(underlying.convertText(vals));
 	}
 }

@@ -113,6 +113,11 @@
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
+      <artifactId>dicom-xnat-util</artifactId>
+      <version>0.1-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>org.nrg</groupId>
       <artifactId>SessionBuilders</artifactId>
       <version>1.5-SNAPSHOT</version>
     </dependency>
