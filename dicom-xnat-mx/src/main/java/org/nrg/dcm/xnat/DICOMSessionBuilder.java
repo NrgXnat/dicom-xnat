@@ -29,10 +29,10 @@ import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.attr.NoUniqueValueException;
-import org.nrg.attr.ReadableAttrDefSet;
 import org.nrg.attr.Utils;
 import org.nrg.dcm.AttrAdapter;
-import org.nrg.dcm.AttrDefSet;
+import org.nrg.dcm.AttrDefs;
+import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.EnumeratedMetadataStore;
@@ -79,8 +79,8 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 	private final String studyInstanceUID;
 
 	private Integer nScans = null;
-	private final AttrDefSet sessionAttrDefs = new AttrDefSet();
-	private final AttrDefSet scanAttrDefs = new AttrDefSet();
+	private final MutableAttrDefs sessionAttrDefs = new MutableAttrDefs();
+	private final MutableAttrDefs scanAttrDefs = new MutableAttrDefs();
 	private final RelativePathWriterFactory catalogWriterFactory;
 	private final MicroLogFactory logWriterFactory;
 	private File prearcDir = null;
@@ -106,7 +106,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
 	private final static Map<String,Class<? extends XnatImagesessiondataBean>> modalitySessionBeanClasses = Maps.newHashMap();
 	private final static Map<String,Class<? extends XnatImagesessiondataBean>> sopSessionBeanClasses = Maps.newHashMap();
-	private final static Map<Class<? extends XnatImagesessiondataBean>,ReadableAttrDefSet<DicomAttributeIndex,String>> sessionTypeAttrs = Maps.newHashMap();
+	private final static Map<Class<? extends XnatImagesessiondataBean>,AttrDefs> sessionTypeAttrs = Maps.newHashMap();
 	private final static Map<Class<? extends XnatImagesessiondataBean>,Map<String,BeanBuilder>> sessionBeanBuilders = Maps.newHashMap();
 
 	private final static String[] LEAD_SOP_CLASSES = {
@@ -199,7 +199,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		tags.add(MODALITY);
 		tags.addAll(CatalogAttributes.get().getNativeAttrs());
 		tags.addAll(ImageFileAttributes.get().getNativeAttrs());
-		for (final ReadableAttrDefSet<DicomAttributeIndex,String> attrDefs : sessionTypeAttrs.values()) {
+		for (final AttrDefs attrDefs : sessionTypeAttrs.values()) {
 			tags.addAll(attrDefs.getNativeAttrs());
 		}
 		tags.addAll(DICOMScanBuilder.getNativeTypeAttrs());
@@ -353,6 +353,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 	}
 
 
+	@Deprecated
 	private static String getLead(final String[] options, final Collection<String> values) {
 		for (int i = 0; i < options.length; i++) {
 			if (values.contains(options[i])) {
@@ -363,10 +364,12 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		return null;
 	}
 
+	@Deprecated
 	static String getLeadSOPClass(final Collection<String> classes) {
 		return getLead(LEAD_SOP_CLASSES, classes);
 	}
 
+	@Deprecated
 	static String getLeadModality(final Collection<String> modalities) {
 		final String lead = getLead(LEAD_MODALITIES, modalities);
 		// If no lead modality found, return any modality we can find.
@@ -381,7 +384,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 	@SuppressWarnings("unchecked")
 	public XnatImagesessiondataBean call()
 	throws IOException,NoUniqueSessionException,SQLException {
-		logger.debug("Building session for {}", studyInstanceUID);
+		logger.error("Building session for {}", studyInstanceUID);
 		final MicroLog sessionLog = logWriterFactory.getLog("dcmtoxnat.log");
 		try {
 			final XnatImagesessiondataBean session;

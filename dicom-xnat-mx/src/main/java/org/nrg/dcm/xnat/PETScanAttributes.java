@@ -4,23 +4,22 @@
 package org.nrg.dcm.xnat;
 
 import org.dcm4che2.data.Tag;
-import org.nrg.attr.ReadableAttrDefSet;
-import org.nrg.dcm.AttrDefSet;
-import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.AttrDefs;
+import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 final class PETScanAttributes {
-  private PETScanAttributes() {}  // no instantation
-  
-  static public ReadableAttrDefSet<DicomAttributeIndex,String> get() { return s; }
+	private PETScanAttributes() {}  // no instantation
 
-  static final private AttrDefSet s = new AttrDefSet(ImageScanAttributes.get());
-  
-  static {
-    s.add(new XnatAttrDef.Time("parameters/scanTime", Tag.SeriesTime));
-    s.add("parameters/facility", Tag.InstitutionName);
-  }
+	static public AttrDefs get() { return s; }
+
+	static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
+
+	static {
+		s.add(new XnatAttrDef.Time("parameters/scanTime", Tag.SeriesTime));
+		s.add("parameters/facility", Tag.InstitutionName);
+	}
 }

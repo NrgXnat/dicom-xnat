@@ -33,8 +33,8 @@ public class SOPModelTest {
 		assertEquals("usScanData", SOPModel.getScanType(UID.UltrasoundImageStorage));
 		assertEquals("usScanData", SOPModel.getScanType(UID.UltrasoundMultiframeImageStorage));
 		
-		assertEquals("rtScanData", SOPModel.getScanType(UID.RTImageStorage));
-		assertEquals("rtScanData", SOPModel.getScanType(UID.RTDoseStorage));
+		assertEquals("rtImageScanData", SOPModel.getScanType(UID.RTImageStorage));
+		assertEquals("rtImageScanData", SOPModel.getScanType(UID.RTDoseStorage));
 		
 		assertEquals("crScanData", SOPModel.getScanType(UID.ComputedRadiographyImageStorage));
 		
@@ -50,5 +50,13 @@ public class SOPModelTest {
 		
 		assertEquals("ctScanData", SOPModel.getScanType(UID.CTImageStorage, UID.SecondaryCaptureImageStorage));
 		assertEquals("petScanData", SOPModel.getScanType(UID.PositronEmissionTomographyImageStorage, UID.CTImageStorage));
+	}
+	
+
+	@Test
+	public void testIsPrimaryImagingType() {
+		assertTrue(SOPModel.isPrimaryImagingSOP(UID.MRImageStorage));
+		assertTrue(SOPModel.isPrimaryImagingSOP(UID.CTImageStorage));
+		assertFalse(SOPModel.isPrimaryImagingSOP(UID.SecondaryCaptureImageStorage));
 	}
 }

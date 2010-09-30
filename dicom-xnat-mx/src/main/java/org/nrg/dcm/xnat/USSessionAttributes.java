@@ -4,9 +4,8 @@
 package org.nrg.dcm.xnat;
 
 import org.dcm4che2.data.Tag;
-import org.nrg.attr.ReadableAttrDefSet;
-import org.nrg.dcm.AttrDefSet;
-import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.AttrDefs;
+import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -14,9 +13,9 @@ import org.nrg.dcm.DicomAttributeIndex;
  */
 final class USSessionAttributes {
 	private USSessionAttributes() {}    // no instantiation
-	static public ReadableAttrDefSet<DicomAttributeIndex,String> get() { return s; }
+	static public AttrDefs get() { return s; }
 
-	static final private AttrDefSet s = new AttrDefSet(ImageSessionAttributes.get());
+	static final private MutableAttrDefs s = new MutableAttrDefs(ImageSessionAttributes.get());
 	static {
 		s.add("UID", Tag.StudyInstanceUID);  
 		s.add("dcmAccessionNumber", Tag.AccessionNumber);

@@ -3,21 +3,22 @@
  */
 package org.nrg.dcm;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
 import org.dcm4che2.data.UID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -26,30 +27,46 @@ import org.slf4j.LoggerFactory;
 public final class SOPModel {
 	private SOPModel() {}
 
-	private final static String SERIES_TO_SCAN = "/series-scans.properties";
+	private static final String SOP_TO_SCAN_TYPE_R = "/series-scans.properties";
+	private static final String PRIMARY_SOP_UID_R = "/primary-sops.txt";
 
-	private final static Map<String,String> SOP_TO_SCAN_TYPE = buildSOPtoScanType();
-	
-	private final static String[] LEAD_SCAN_TYPES = {
+	private static final Map<String,String> SOP_TO_SCAN_TYPE = buildSOPtoScanType();
+	private static final Set<String> PRIMARY_SOP_UIDS = getPrimarySOPUIDs();
+
+	private static final String[] LEAD_SCAN_TYPES = {
 		"mrScanData",
 		"petScanData",
 		"ctScanData",
 		"xaScanData",
 		"usScanData",
-		"rtScanData",
+		"rtImageScanData",
 		"crScanData",
 		"optScanData",
 		"scScanData",
 		"otherDicomScanData"
 	};
 
+	private static String getUIDForName(final String name) {
+		try {
+			final Field f = UID.class.getDeclaredField(name);
+			return (String)f.get(null);
+		} catch (SecurityException e) {
+			throw new RuntimeException(e);
+		} catch (IllegalArgumentException e) {
+			throw new RuntimeException(e);
+		} catch (IllegalAccessException e) {
+			throw new RuntimeException(e);
+		} catch (NoSuchFieldException e) {
+			return name;
+		}
+	}
+
 	private static Map<String,String> buildSOPtoScanType() {
-		final Logger logger = LoggerFactory.getLogger(SOPModel.class);
 		try {
 			final Properties p = new Properties();
-			final InputStream in = SOPModel.class.getResourceAsStream(SERIES_TO_SCAN);
+			final InputStream in = SOPModel.class.getResourceAsStream(SOP_TO_SCAN_TYPE_R);
 			if (null == in) {
-				throw new RuntimeException("resource " + SERIES_TO_SCAN + " not found");
+				throw new RuntimeException("resource " + SOP_TO_SCAN_TYPE_R + " not found");
 			}
 			try {
 				p.load(in);
@@ -57,29 +74,43 @@ public final class SOPModel {
 				in.close();
 			}
 
-			final Class<UID> uidClass = UID.class;
-
 			final Map<String,String> m = new HashMap<String,String>();
 			for (final Map.Entry<Object,Object> me : p.entrySet()) {
 				final String uidName = me.getKey().toString();
-				try {
-					final Field f = uidClass.getDeclaredField(uidName);
-					m.put(f.get(null).toString(), me.getValue().toString());
-					logger.trace("{} ({})", me, f);
-				} catch (NoSuchFieldException e) {
-					// If no UID label matches, it might be a raw UID.
-					m.put(uidName, me.getValue().toString());
-					logger.trace("{}", me);
-				}
+				final String uid = getUIDForName(uidName);
+				m.put(uid, me.getValue().toString());
 			}
 			return Collections.unmodifiableMap(m);
-		} catch (IllegalAccessException e) {
-			throw new RuntimeException("Unable to initialize SOP to XNAT model conversion", e);
 		} catch (IOException e) {
 			throw new RuntimeException("Unable to initialize SOP to XNAT model conversion", e);
 		}
 	}
-	
+
+	private static final Set<String> getPrimarySOPUIDs() {
+		try {
+			final InputStream in = SOPModel.class.getResourceAsStream(PRIMARY_SOP_UID_R);
+			if (null == in) {
+				throw new RuntimeException("resource " + PRIMARY_SOP_UID_R + " not found");
+			}
+			try {
+				final BufferedReader reader = new BufferedReader(new InputStreamReader(in));
+				try {
+					final Set<String> types = new HashSet<String>();
+					for (String line = reader.readLine(); null != line; line = reader.readLine()) {
+						types.add(getUIDForName(line.trim()));
+					}
+					return Collections.unmodifiableSet(types);
+				} finally {
+					reader.close();
+				}
+			} finally {
+				in.close();
+			}
+		} catch (IOException e) {
+			throw new RuntimeException("Unable to read primary imaging types", e);
+		}
+	}
+
 	private static <T> T getLead(final T[] options, final Collection<? extends T> values) {
 		for (final T t : options) {
 			if (values.contains(t)) {
@@ -89,7 +120,7 @@ public final class SOPModel {
 		return null;
 	}
 
-	
+
 	/**
 	 * Returns the XSD type of the XNAT scan model for a series
 	 * containing the given SOP Class UIDs.
@@ -99,7 +130,7 @@ public final class SOPModel {
 	public static String getScanType(final String...sopClassUIDs) {
 		return getScanType(Arrays.asList(sopClassUIDs));
 	}
-	
+
 	/**
 	 * Returns the XSD type of the XNAT scan model for a series
 	 * containing the given SOP Class UIDs.
@@ -112,5 +143,14 @@ public final class SOPModel {
 			scanTypes.add(SOP_TO_SCAN_TYPE.get(uid));
 		}
 		return getLead(LEAD_SCAN_TYPES, scanTypes);		
+	}
+
+	/**
+	 * Is the given SOP class a primary imaging type?
+	 * @param sopClassUID
+	 * @return true if the named SOP class is a primary imaging type
+	 */
+	public static boolean isPrimaryImagingSOP(final String sopClassUID) {
+		return PRIMARY_SOP_UIDS.contains(sopClassUID);
 	}
 }

@@ -3,9 +3,8 @@
  */
 package org.nrg.dcm.xnat;
 
-import org.nrg.attr.ReadableAttrDefSet;
-import org.nrg.dcm.AttrDefSet;
-import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.AttrDefs;
+import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * Attributes for a resourceCatalog element,
@@ -14,9 +13,9 @@ import org.nrg.dcm.DicomAttributeIndex;
  */
 final class ResourceCatalogAttributes {
 	private ResourceCatalogAttributes() {}    // no instantiation
-	static public ReadableAttrDefSet<DicomAttributeIndex,String> get() { return s; }
+	static public AttrDefs get() { return s; }
 
-	static final private AttrDefSet s = new AttrDefSet();
+	static final private MutableAttrDefs s = new MutableAttrDefs();
 
 	static {
 		s.add("URI");	// filled in by 
