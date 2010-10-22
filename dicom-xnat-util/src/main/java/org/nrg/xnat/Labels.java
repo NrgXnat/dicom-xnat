@@ -12,11 +12,7 @@ import java.util.regex.Pattern;
 public class Labels {
 	private Labels() {}
 	
-    public static boolean isNullOrEmpty(final String s) {
-    	return null == s || "".equals(s);
-    }
-    
-    private final static Pattern labelPattern = Pattern.compile("[\\w-]+");
+	private final static Pattern labelPattern = Pattern.compile("[\\w-]+");
     
     public static boolean isValidLabel(final CharSequence in) {
     	return null != in && labelPattern.matcher(in).matches();

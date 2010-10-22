@@ -1,0 +1,35 @@
+/**
+ * Copyright (c) 2010 Washington University
+ */
+package org.nrg.xnat;
+
+import junit.framework.TestCase;
+
+/**
+ * @author Kevin A. Archie <karchie@wustl.edu>
+ *
+ */
+public class FilesTest extends TestCase {
+
+	/**
+	 * Test method for {@link org.nrg.xnat.Files#toFileNameChars(java.lang.CharSequence)}.
+	 */
+	public void testToFileNameChars() {
+		assertEquals("4", Files.toFileNameChars("4"));
+		assertEquals("_", Files.toFileNameChars("_"));
+		assertEquals(".", Files.toFileNameChars("."));
+		assertEquals("_", Files.toFileNameChars("%"));
+		assertEquals("_f_o_o_", Files.toFileNameChars(",f:o^o)"));
+	}
+
+	/**
+	 * Test method for {@link org.nrg.xnat.Files#isValidFilename(java.lang.CharSequence)}.
+	 */
+	public void testIsValidFilename() {
+		assertTrue(Files.isValidFilename("4"));
+		assertTrue(Files.isValidFilename("_"));
+		assertTrue(Files.isValidFilename("foo.bar"));
+		assertFalse(Files.isValidFilename(""));
+		assertFalse(Files.isValidFilename("*w*"));
+	}
+}
