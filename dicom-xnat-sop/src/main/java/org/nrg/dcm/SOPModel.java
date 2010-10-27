@@ -9,7 +9,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,6 +43,10 @@ public final class SOPModel {
 		"optScanData",
 		"scScanData",
 		"otherDicomScanData"
+	};
+	
+	private static final String[] LEAD_MODALITIES = {
+		"MR", "PT", "CT", "XA", "US", "RT", "CR", "OPT", "SC", "OT"
 	};
 
 	private static String getUIDForName(final String name) {
@@ -92,6 +95,7 @@ public final class SOPModel {
 			if (null == in) {
 				throw new RuntimeException("resource " + PRIMARY_SOP_UID_R + " not found");
 			}
+			IOException ioexception = null;
 			try {
 				final BufferedReader reader = new BufferedReader(new InputStreamReader(in));
 				try {
@@ -100,18 +104,29 @@ public final class SOPModel {
 						types.add(getUIDForName(line.trim()));
 					}
 					return Collections.unmodifiableSet(types);
+				} catch (IOException e) {
+					throw ioexception = e;
 				} finally {
-					reader.close();
+					try {
+						reader.close();
+					} catch (IOException e) {
+						if (null == ioexception) ioexception = e;
+						throw ioexception;
+					}
 				}
 			} finally {
-				in.close();
+				try {
+					in.close();
+				} catch (IOException e) {
+					throw null == ioexception ? e : ioexception;
+				}
 			}
 		} catch (IOException e) {
 			throw new RuntimeException("Unable to read primary imaging types", e);
 		}
 	}
 
-	private static <T> T getLead(final T[] options, final Collection<? extends T> values) {
+	private static <T> T getLead(final T[] options, final Set<? extends T> values) {
 		for (final T t : options) {
 			if (values.contains(t)) {
 				return t;
@@ -152,5 +167,15 @@ public final class SOPModel {
 	 */
 	public static boolean isPrimaryImagingSOP(final String sopClassUID) {
 		return PRIMARY_SOP_UIDS.contains(sopClassUID);
+	}
+	
+	/**
+	 * Returns the DICOM modality identifer (as defined in PS 3.3, C.7.3.1.1.1)
+	 * that is dominant in XNAT among the provided modalities.
+	 * @param modalities Set of DICOM modality identifiers
+	 * @return DICOM modality that dominates in an XNAT representation
+	 */
+	public static String getLeadModality(final Set<String> modalities) {
+		return getLead(LEAD_MODALITIES, modalities);
 	}
 }
