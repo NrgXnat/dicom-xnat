@@ -1,0 +1,76 @@
+/**
+ * Copyright 2010 Washington University
+ */
+package org.nrg.io.xnat;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Iterator;
+
+import org.nrg.xdat.bean.CatCatalogBean;
+import org.nrg.xdat.bean.CatEntryBean;
+import org.nrg.xdat.bean.reader.XDATXMLReader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.xml.sax.SAXException;
+
+
+/**
+ * Iterator over the URIs enumerated in an XNAT catalog file
+ * @author Kevin A. Archie <karchie@wustl.edu>
+ *
+ */
+public final class XnatCatalogURIIterator implements Iterator<URI> {
+    private final Logger logger = LoggerFactory.getLogger(XnatCatalogURIIterator.class);
+    private final Iterator<CatEntryBean> entriesi;
+
+    /**
+     * Creates an iterator over the URIs enumerated in the given catalog object
+     * @param catbean catalog object
+     */
+    public XnatCatalogURIIterator(final CatCatalogBean catbean) {
+        this.entriesi = catbean.getEntries_entry().iterator();
+    }
+
+    /**
+     * Creates an iterator over the URIs enumerated in the given catalog file
+     * @param catalogFile file containing an XNAT catalog
+     * @throws IOException
+     * @throws SAXException
+     */
+    public XnatCatalogURIIterator(final File catalogFile) throws IOException,SAXException {
+        this((CatCatalogBean)new XDATXMLReader().parse(catalogFile));
+    }
+
+    /*
+     * (non-Javadoc)
+     * @see java.util.Iterator#hasNext()
+     */
+    public boolean hasNext() {
+        return entriesi.hasNext();
+    }
+
+    /*
+     * (non-Javadoc)
+     * @see java.util.Iterator#next()
+     */
+    public URI next() {
+        final CatEntryBean entryb = entriesi.next();
+        try {
+            return new URI(entryb.getUri());
+        } catch (URISyntaxException e) {
+            logger.error("catalog entry " + entryb + " is not a valid URI", e);
+            return null;
+        }
+    }
+
+    /*
+     * (non-Javadoc)
+     * @see java.util.Iterator#remove()
+     */
+    public void remove() {
+        throw new UnsupportedOperationException();
+    }
+}

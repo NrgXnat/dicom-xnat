@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2008-2010 Washington University
+ * Copyright (c) 2008-2011 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -37,6 +37,7 @@ import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.EnumeratedMetadataStore;
 import org.nrg.dcm.FixedDicomAttributeIndex;
+import org.nrg.dcm.SOPModel;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.Rule;
@@ -60,6 +61,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 
@@ -68,9 +70,9 @@ import com.google.common.collect.Sets;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implements Closeable {
-    private final static String XML_SUFFIX = ".xml";
+	private final static String XML_SUFFIX = ".xml";
 
-    private final Logger logger = LoggerFactory.getLogger(DICOMSessionBuilder.class);
+	private final Logger logger = LoggerFactory.getLogger(DICOMSessionBuilder.class);
 
 	private final static SortedSet<DicomAttributeIndex> ALL_TAGS;
 
@@ -123,10 +125,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		UID.RTDoseStorage,
 		UID.ComputedRadiographyImageStorage,
 		UID.OphthalmicTomographyImageStorage
-	};
-
-	private final static String[] LEAD_MODALITIES = {
-		"MR", "PT", "CT", "XA", "US", "RT", "CR", "OPT"
 	};
 
 	private final static String UNKNOWN_MODALITY = "OT";  // DICOM: Other
@@ -223,7 +221,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		}
 	}
 
-	
+
 	private static final Comparator<DicomAttributeIndex> COMPARATOR = new DicomAttributeIndex.Comparator();
 	private static SortedSet<DicomAttributeIndex> newAttributeIndexSortedSet() {
 		return Sets.newTreeSet(null == COMPARATOR ? new DicomAttributeIndex.Comparator() : COMPARATOR);
@@ -319,11 +317,9 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
 		tags.addAll(ALL_TAGS);
 		tags.addAll(extraTags);
-		final Map<String,String> options = Maps.newLinkedHashMap();
-		if ("true".equals(System.getProperty("DicomDB.cached"))) {
-			options.put("table", "CACHED");
-		}
-		return new EnumeratedMetadataStore(Collections.singleton(root), tags, options, null);
+		final DicomMetadataStore store = EnumeratedMetadataStore.createHSQLDBBacked(tags);
+		store.add(Collections.singleton(root));
+		return store;
 	}
 
 	private static SortedSet<DicomAttributeIndex> getTags(final Collection<XnatAttrDef>...attrDefs) {
@@ -365,15 +361,8 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 	}
 
 	@Deprecated
-	static String getLeadSOPClass(final Collection<String> classes) {
+	private static String getLeadSOPClass(final Collection<String> classes) {
 		return getLead(LEAD_SOP_CLASSES, classes);
-	}
-
-	@Deprecated
-	static String getLeadModality(final Collection<String> modalities) {
-		final String lead = getLead(LEAD_MODALITIES, modalities);
-		// If no lead modality found, return any modality we can find.
-		return null == lead && !modalities.isEmpty() ? modalities.iterator().next() : lead;
 	}
 
 
@@ -393,7 +382,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 				final XnatImagesessiondataBean sopSession = getInstance(leadSOPClass, sopSessionBeanClasses);
 				if (null == sopSession) {
 					// SOP Class doesn't determine a session type.  Let's try the lead modality.
-					final String modality = getLeadModality(store.getUniqueValues(MODALITY));
+					final String modality = SOPModel.getLeadModality(store.getUniqueValues(MODALITY));
 					session = getInstance(modality, modalitySessionBeanClasses);
 
 					if (null == session) {
@@ -456,7 +445,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 			for (final Map<DicomAttributeIndex,String> entry : seriesIds) {
 				final String seriesInstanceUID = entry.get(SERIES_INSTANCE_UID);
 				String seriesNumber = entry.get(SERIES_NUMBER);
-				if (null == seriesNumber || "".equals(seriesNumber)) {
+				if (Strings.isNullOrEmpty(seriesNumber)) {
 					seriesNumber = seriesInstanceUID.replaceAll("[^\\w]", "_");
 				}
 				final Map<String,Series> uidToSeries;
@@ -483,7 +472,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 				if (uids.size() > 1) {  // each study ID looks like "{SeriesNum}-{Modality}{index}"
 					final Map<String,Integer> modalityCounts = Maps.newHashMap();
 					for (final Series series : uids.values()) {
-						String modality = getLeadModality(series.getModalities());
+						String modality = SOPModel.getLeadModality(series.getModalities());
 						if (null == modality) {
 							modality = UNKNOWN_MODALITY;
 						}
@@ -506,13 +495,15 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
 			nScans = scanToSeries.size();
 
-			final DICOMScanBuilder scanBuilder = new DICOMScanBuilder(store, prearcDir, catalogWriterFactory, sessionLog);
 			for (final Map.Entry<String,Series> nse : scanToSeries.entrySet()) {  // Number->Series entry
 				try {
-					session.addScans_scan(scanBuilder.build(nse.getKey(), nse.getValue()));
-				} catch (Exception e) {
-					logger.info("Unable to process scan " + nse.getKey(), e);
-					sessionLog.log("Unable to process scan " + nse.getKey(), e);
+					final Map<DicomAttributeIndex,String> scanSpec = ImmutableMap.of(SERIES_INSTANCE_UID, nse.getValue().getUID());
+					final DICOMScanBuilder scanBuilder = DICOMScanBuilder.fromStore(store, sessionLog,
+							nse.getKey(), nse.getValue(), scanSpec, catalogWriterFactory, null == prearcDir);
+					session.addScans_scan(scanBuilder.call());
+				} catch (Throwable t) {
+					logger.info("Unable to process scan " + nse.getKey(), t);
+					sessionLog.log("Unable to process scan " + nse.getKey(), t);
 				}
 			}
 			return session;
@@ -532,8 +523,8 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		return sb.toString();
 	}
 
-	public final void close() {
-		store.dispose();
+	public final void close() throws IOException {
+		store.close();
 	}
 
 	private static StringBuilder startReport(final Object context, final Object subject) {
