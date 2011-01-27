@@ -334,9 +334,12 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     final CatDcmcatalogBean catalog = me.getValue();
                     final String label = "DICOM".equals(resource.getLabel()) ? scanID : scanID + "_" + resource.getLabel();
                     final RelativePathWriter writer = catalogWriterFactory.getWriter(scanDir, label);
+                    try {
+                    	catalog.toXML(writer, true);
+                    } finally {
+                    	writer.close();
+                    }
                     resource.setUri(useRelativeCatalogPath ? writer.getRelativePath(): writer.getFullPath());
-
-                    catalog.toXML(writer, true);
                     resources.add(resource);
                 }
                 nFrames = builder.getFrameCount();

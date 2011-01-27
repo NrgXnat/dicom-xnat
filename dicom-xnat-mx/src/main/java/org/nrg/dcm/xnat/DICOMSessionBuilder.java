@@ -373,7 +373,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 	@SuppressWarnings("unchecked")
 	public XnatImagesessiondataBean call()
 	throws IOException,NoUniqueSessionException,SQLException {
-		logger.error("Building session for {}", studyInstanceUID);
+		logger.info("Building session for {}", studyInstanceUID);
 		final MicroLog sessionLog = logWriterFactory.getLog("dcmtoxnat.log");
 		try {
 			final XnatImagesessiondataBean session;
