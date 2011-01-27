@@ -12,6 +12,8 @@ import org.nrg.attr.ExtAttrDef;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.FixedDicomAttributeIndex;
 
+import com.google.common.base.Strings;
+
 /**
  * Specifies an external (e.g., XNAT) attribute in terms of underlying
  * DICOM attributes.  Includes several ready-to-use subclasses for simple
@@ -113,29 +115,42 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
 	 */
 	public static class Int
 	extends ExtAttrDef.Abstract<DicomAttributeIndex,String> implements XnatAttrDef {
+		private final String defaultValue;
+		
 		@Override
 		public String convertText(final Map<DicomAttributeIndex,String> attrs)
 		throws ConversionFailureException {
 			assert getAttrs().size() == 1 : "Integer attribute must have exactly one tag";
 			final DicomAttributeIndex tag = getAttrs().get(0);
-			if (attrs.get(tag) == null)
-				throw new ConversionFailureException(tag, "null", getName(), "undefined");
-			final int val;
-			try {
-				val = Integer.parseInt(attrs.get(tag));
-			} catch (NumberFormatException e) {
-				throw new ConversionFailureException(tag, attrs.get(tag), getName(),
-				"not valid integer");
+			final String val = attrs.get(tag);
+			if (!Strings.isNullOrEmpty(val)) {
+				try {
+					return Integer.toString(Integer.parseInt(val));
+				} catch (NumberFormatException e) {
+					throw new ConversionFailureException(tag, val, getName(), "not a valid integer");
+				}				
+			} else if (null != defaultValue) {
+				return defaultValue;
+			} else {
+				throw new ConversionFailureException(tag, "null", getName(), "undefined");				
 			}
-			return Integer.toString(val);
 		}
 		
 		public Int(String name, DicomAttributeIndex index) {
-			super(name, index);
+			this(name, index, null);
 		}
 		
 		public Int(String name, int tag) {
-			this(name, new FixedDicomAttributeIndex(tag));
+			this(name, new FixedDicomAttributeIndex(tag), null);
+		}
+		
+		public Int(String name, int tag, int defaultValue) {
+			this(name, new FixedDicomAttributeIndex(tag), defaultValue);
+		}
+		
+		public Int(String name, DicomAttributeIndex index, Integer defaultValue) {
+			super(name, index);
+			this.defaultValue = null == defaultValue ? null : defaultValue.toString();
 		}
 	}
 

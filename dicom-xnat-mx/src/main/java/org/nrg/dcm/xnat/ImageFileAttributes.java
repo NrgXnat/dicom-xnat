@@ -24,6 +24,6 @@ public class ImageFileAttributes {
 		s.add("URI");
 		s.add("UID", Tag.SOPInstanceUID);
 		s.add("instanceNumber", Tag.InstanceNumber);
-		s.add(new XnatAttrDef.OptionalWrapper(new XnatAttrDef.Int("numFrames", Tag.NumberOfFrames)));	// used for scan dimensions
+		s.add(new XnatAttrDef.Int("numFrames", Tag.NumberOfFrames, 1));	// used for scan dimensions
 	}
 }
