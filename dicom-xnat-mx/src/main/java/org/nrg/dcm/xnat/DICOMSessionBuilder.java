@@ -23,7 +23,6 @@ import java.util.SortedSet;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang.StringEscapeUtils;
-import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.UID;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
@@ -36,7 +35,6 @@ import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.EnumeratedMetadataStore;
-import org.nrg.dcm.FixedDicomAttributeIndex;
 import org.nrg.dcm.SOPModel;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
@@ -57,6 +55,9 @@ import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
 import org.nrg.xdat.bean.XnatUssessiondataBean;
 import org.nrg.xdat.bean.XnatXasessiondataBean;
+
+import static org.nrg.dcm.Attributes.*;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -129,20 +130,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
 	private final static String UNKNOWN_MODALITY = "OT";  // DICOM: Other
 
-	private final static DicomAttributeIndex
-	SOP_CLASS_UID = new FixedDicomAttributeIndex(Tag.SOPClassUID),
-	SERIES_NUMBER = new FixedDicomAttributeIndex(Tag.SeriesNumber),
-	STUDY_INSTANCE_UID = new FixedDicomAttributeIndex(Tag.StudyInstanceUID),
-	SERIES_INSTANCE_UID = new FixedDicomAttributeIndex(Tag.SeriesInstanceUID),
-	MODALITY = new FixedDicomAttributeIndex(Tag.Modality),
-	PATIENT_COMMENTS = new FixedDicomAttributeIndex(Tag.PatientComments),
-	STUDY_COMMENTS = new FixedDicomAttributeIndex(Tag.StudyComments),
-	STUDY_DESCRIPTION = new FixedDicomAttributeIndex(Tag.StudyDescription),
-	ACCESSION_NUMBER = new FixedDicomAttributeIndex(Tag.AccessionNumber),
-	PATIENT_ID = new FixedDicomAttributeIndex(Tag.PatientID),
-	PATIENT_NAME = new FixedDicomAttributeIndex(Tag.PatientName);
-
-
 	static {
 		sopSessionBeanClasses.put(UID.MRImageStorage, XnatMrsessiondataBean.class);
 		sopSessionBeanClasses.put(UID.EnhancedMRImageStorage, XnatMrsessiondataBean.class);
@@ -190,11 +177,11 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		sessionBeanBuilders.put(XnatOptsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
 
 		final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
-		tags.add(SOP_CLASS_UID);
-		tags.add(SERIES_NUMBER);
-		tags.add(STUDY_INSTANCE_UID);
-		tags.add(SERIES_INSTANCE_UID);
-		tags.add(MODALITY);
+		tags.add(SOPClassUID);
+		tags.add(SeriesNumber);
+		tags.add(StudyInstanceUID);
+		tags.add(SeriesInstanceUID);
+		tags.add(Modality);
 		tags.addAll(CatalogAttributes.get().getNativeAttrs());
 		tags.addAll(ImageFileAttributes.get().getNativeAttrs());
 		for (final AttrDefs attrDefs : sessionTypeAttrs.values()) {
@@ -297,7 +284,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 	private static String getStudyInstanceUID(final DicomMetadataStore store)
 	throws IOException,NoUniqueSessionException,SQLException {
 		try {
-			final Set<String> uids = store.getUniqueValues(STUDY_INSTANCE_UID);
+			final Set<String> uids = store.getUniqueValues(StudyInstanceUID);
 			if (uids.isEmpty()) {
 				throw new NoUniqueSessionException(new String[0]);
 			}
@@ -378,17 +365,17 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 		try {
 			final XnatImagesessiondataBean session;
 			try {
-				final String leadSOPClass = getLeadSOPClass(store.getUniqueValues(SOP_CLASS_UID));
+				final String leadSOPClass = getLeadSOPClass(store.getUniqueValues(SOPClassUID));
 				final XnatImagesessiondataBean sopSession = getInstance(leadSOPClass, sopSessionBeanClasses);
 				if (null == sopSession) {
 					// SOP Class doesn't determine a session type.  Let's try the lead modality.
-					final String modality = SOPModel.getLeadModality(store.getUniqueValues(MODALITY));
+					final String modality = SOPModel.getLeadModality(store.getUniqueValues(Modality));
 					session = getInstance(modality, modalitySessionBeanClasses);
 
 					if (null == session) {
 						final String message = "Session builder not implemented for SOP class "
-							+ store.getUniqueValues(SOP_CLASS_UID)
-							+ " or modality " + store.getUniqueValues(MODALITY);
+							+ store.getUniqueValues(SOPClassUID)
+							+ " or modality " + store.getUniqueValues(Modality);
 						logger.error(message);
 						sessionLog.log(message);
 						return null;
@@ -401,7 +388,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 			}
 
 			final AttrAdapter sessionAttrs = new AttrAdapter(store,
-					Collections.singletonMap(STUDY_INSTANCE_UID, studyInstanceUID));
+					Collections.singletonMap(StudyInstanceUID, studyInstanceUID));
 			sessionAttrs.add(sessionAttrDefs);
 			sessionAttrs.add(sessionTypeAttrs.get(session.getClass()));
 
@@ -437,14 +424,14 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 			final SortedMap<String,Map<String,Series>> seriesToUID = Maps.newTreeMap(new Utils.MaybeNumericStringComparator());
 			final Set<Map<DicomAttributeIndex,String>> seriesIds;
 			final Map<DicomAttributeIndex,ConversionFailureException> failed = Maps.newHashMap();
-			seriesIds = store.getUniqueCombinations(Arrays.asList(SERIES_NUMBER, SERIES_INSTANCE_UID, SOP_CLASS_UID, MODALITY), failed);
+			seriesIds = store.getUniqueCombinations(Arrays.asList(SeriesNumber, SeriesInstanceUID, SOPClassUID, Modality), failed);
 			if (!failed.isEmpty()) {
 				sessionLog.log("Unable to retrieve some series-identifying attributes: " + failed);
 			}
 
 			for (final Map<DicomAttributeIndex,String> entry : seriesIds) {
-				final String seriesInstanceUID = entry.get(SERIES_INSTANCE_UID);
-				String seriesNumber = entry.get(SERIES_NUMBER);
+				final String seriesInstanceUID = entry.get(SeriesInstanceUID);
+				String seriesNumber = entry.get(SeriesNumber);
 				if (Strings.isNullOrEmpty(seriesNumber)) {
 					seriesNumber = seriesInstanceUID.replaceAll("[^\\w]", "_");
 				}
@@ -460,8 +447,8 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 					uidToSeries.put(seriesInstanceUID, new Series(seriesNumber, seriesInstanceUID));
 				}
 				final Series series = uidToSeries.get(seriesInstanceUID);
-				series.addModality(entry.get(MODALITY));
-				series.addSOPClass(entry.get(SOP_CLASS_UID));
+				series.addModality(entry.get(Modality));
+				series.addSOPClass(entry.get(SOPClassUID));
 			}
 
 			final Map<String,Series> scanToSeries = Maps.newLinkedHashMap();
@@ -497,7 +484,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
 			for (final Map.Entry<String,Series> nse : scanToSeries.entrySet()) {  // Number->Series entry
 				try {
-					final Map<DicomAttributeIndex,String> scanSpec = ImmutableMap.of(SERIES_INSTANCE_UID, nse.getValue().getUID());
+					final Map<DicomAttributeIndex,String> scanSpec = ImmutableMap.of(SeriesInstanceUID, nse.getValue().getUID());
 					final DICOMScanBuilder scanBuilder = DICOMScanBuilder.fromStore(store, sessionLog,
 							nse.getKey(), nse.getValue(), scanSpec, catalogWriterFactory, null == prearcDir);
 					session.addScans_scan(scanBuilder.call());
@@ -604,31 +591,31 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 	public static void main(String[] args) throws IOException,NoUniqueSessionException,SQLException {
 		final XnatAttrDef defaultProjectAttrDef = new ConditionalAttrDef("project",
 				new Rule[] {
-				new ContainsAssignmentRule(PATIENT_COMMENTS,
+				new ContainsAssignmentRule(PatientComments,
 						PROJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-						new ContainsAssignmentRule(STUDY_COMMENTS,
+						new ContainsAssignmentRule(StudyComments,
 								PROJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-								new EqualsRule(STUDY_DESCRIPTION),
-								new EqualsRule(ACCESSION_NUMBER),
+								new EqualsRule(StudyDescription),
+								new EqualsRule(AccessionNumber),
 
 		});
 
 		final XnatAttrDef defaultSubjectAttrDef = new ConditionalAttrDef("subject_ID",
 				new Rule[] {
-				new ContainsAssignmentRule(PATIENT_COMMENTS,
+				new ContainsAssignmentRule(PatientComments,
 						SUBJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-						new ContainsAssignmentRule(STUDY_COMMENTS,
+						new ContainsAssignmentRule(StudyComments,
 								SUBJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-								new EqualsRule(PATIENT_NAME)
+								new EqualsRule(PatientName)
 		});
 
 		final XnatAttrDef defaultSessionAttrDef = new ConditionalAttrDef("label",
 				new Rule[] {
-				new ContainsAssignmentRule(PATIENT_COMMENTS,
+				new ContainsAssignmentRule(PatientComments,
 						SESSION_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-						new ContainsAssignmentRule(STUDY_COMMENTS,
+						new ContainsAssignmentRule(StudyComments,
 								SESSION_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-								new EqualsRule(PATIENT_ID)
+								new EqualsRule(PatientID)
 		});
 
 		final String outputRootName = System.getProperty("output.dir");

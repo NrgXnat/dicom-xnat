@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
-import org.dcm4che2.data.Tag;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
@@ -26,7 +25,6 @@ import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.EnumeratedMetadataStore;
-import org.nrg.dcm.FixedDicomAttributeIndex;
 import org.nrg.dcm.SOPModel;
 import org.nrg.io.RelativePathWriter;
 import org.nrg.io.RelativePathWriterFactory;
@@ -66,6 +64,9 @@ import org.nrg.xdat.bean.XnatXascandataBean;
 import org.nrg.xdat.bean.XnatXcscandataBean;
 import org.nrg.xdat.bean.XnatXcvscandataBean;
 import org.nrg.xdat.bean.base.BaseElement;
+
+import static org.nrg.dcm.Attributes.*;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -166,12 +167,6 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         return nativeTypeAttrs;
     }
 
-    private final static DicomAttributeIndex
-    MODALITY = new FixedDicomAttributeIndex(Tag.Modality),
-    SERIES_INSTANCE_UID = new FixedDicomAttributeIndex(Tag.SeriesInstanceUID),
-    SERIES_NUMBER = new FixedDicomAttributeIndex(Tag.SeriesNumber),
-    SOP_CLASS_UID = new FixedDicomAttributeIndex(Tag.SOPClassUID);
-
     private final Logger logger = LoggerFactory.getLogger(DICOMScanBuilder.class);
     private final DicomMetadataStore store;
     private final MicroLog ulog;
@@ -231,7 +226,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         final XnatImagescandataBean scan = createScanBean(scanSOPClass);
         final AttrAdapter scanAttrs = new AttrAdapter(store, scanTypeAttrs.get(scan.getClass()));
 
-        final Map<DicomAttributeIndex,String> scanSpec = Collections.singletonMap(SERIES_INSTANCE_UID, series.getUID());
+        final Map<DicomAttributeIndex,String> scanSpec = Collections.singletonMap(SeriesInstanceUID, series.getUID());
 
         final Map<ExtAttrDef<DicomAttributeIndex,String>,Exception> scanFailures = Maps.newHashMap();
         final List<ExtAttrValue> scanValues = org.nrg.session.SessionBuilder.getValues(scanAttrs, scanSpec, scanFailures);
@@ -366,7 +361,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
     throws IOException,SQLException {
         final Map<DicomAttributeIndex,ConversionFailureException> failures = Collections.emptyMap();
         final Set<Map<DicomAttributeIndex,String>> ids = store.getUniqueCombinations(Arrays.asList(
-                SERIES_INSTANCE_UID, SERIES_NUMBER, SOP_CLASS_UID, MODALITY),
+                SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality),
                 failures);
 
         if (ids.isEmpty()) {
@@ -378,25 +373,25 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             idsm.putAll(Multimaps.forMap(m));
         }
 
-        final String type = SOPModel.getScanType(idsm.get(SOP_CLASS_UID));
+        final String type = SOPModel.getScanType(idsm.get(SOPClassUID));
         String seriesInstanceUID = null, seriesNumber = null;
         for (final Map<DicomAttributeIndex,String> m : ids) {
-            if (m.containsKey(SERIES_INSTANCE_UID)) {
-                seriesInstanceUID = m.get(SERIES_INSTANCE_UID);
+            if (m.containsKey(SeriesInstanceUID)) {
+                seriesInstanceUID = m.get(SeriesInstanceUID);
             }
-            if (m.containsKey(SERIES_NUMBER)) {
-                seriesNumber = m.get(SERIES_NUMBER);
+            if (m.containsKey(SeriesNumber)) {
+                seriesNumber = m.get(SeriesNumber);
             }
-            if (null == type || type.equals(SOPModel.getScanType(m.get(SOP_CLASS_UID)))) {
+            if (null == type || type.equals(SOPModel.getScanType(m.get(SOPClassUID)))) {
                 break;
             }
         }
 
         final Series series = new Series(seriesNumber, seriesInstanceUID);
-        for (final String modality : idsm.get(MODALITY)) {
+        for (final String modality : idsm.get(Modality)) {
             series.addModality(modality);
         }
-        for (final String sopClass : idsm.get(SOP_CLASS_UID)) {
+        for (final String sopClass : idsm.get(SOPClassUID)) {
             series.addSOPClass(sopClass);
         }
 
@@ -447,7 +442,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         final Set<DicomAttributeIndex> attrs = Sets.newLinkedHashSet(nativeTypeAttrs);
         attrs.addAll(ImageFileAttributes.get().getNativeAttrs());
         attrs.addAll(CatalogAttributes.get().getNativeAttrs());
-        attrs.addAll(Arrays.asList(SERIES_INSTANCE_UID, SERIES_NUMBER, SOP_CLASS_UID, MODALITY));
+        attrs.addAll(Arrays.asList(SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality));
         final DicomMetadataStore store = EnumeratedMetadataStore.createHSQLDBBacked(attrs);
         IOException ioexception = null;
         try {

@@ -5,32 +5,30 @@ package org.nrg.dcm.xnat;
 
 import java.util.Map;
 
-import org.dcm4che2.data.Tag;
-
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.dcm.DicomAttributeIndex;
-import org.nrg.dcm.FixedDicomAttributeIndex;
+
+import static org.nrg.dcm.Attributes.*;
 
 /**
  * XNAT orientation (Sag|Cor|Tra) from DICOM orientation (R^6)
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 final class OrientationAttribute extends XnatAttrDef.Abstract {
-	private static final DicomAttributeIndex IMAGE_ORIENT_PATIENT = new FixedDicomAttributeIndex(Tag.ImageOrientationPatient);
 	final static String ORI_SAGITTAL = "Sag";
 	final static String ORI_CORONAL = "Cor";
 	final static String ORI_TRANSVERSE = "Tra";
 
 	OrientationAttribute(final String name) {
-		super(name, IMAGE_ORIENT_PATIENT);
+		super(name, ImageOrientationPatient);
 	}
 
 	@Override
 	public String convertText(final Map<DicomAttributeIndex,String> attrs)
 	throws ConversionFailureException {
-		String dcmo = attrs.get(IMAGE_ORIENT_PATIENT);
+		String dcmo = attrs.get(ImageOrientationPatient);
 		if (dcmo == null) {
-			throw new ConversionFailureException(IMAGE_ORIENT_PATIENT, dcmo,
+			throw new ConversionFailureException(ImageOrientationPatient, dcmo,
 					"DICOM Image Orientation (Patient) field is missing or blank");
 		}
 		final String[] components = dcmo.split("\\\\");
@@ -38,7 +36,7 @@ final class OrientationAttribute extends XnatAttrDef.Abstract {
 		// Orientation : row cosine vector (x,y,z), then column
 		// cosine vector (x,y,z)
 		if (components.length != 6) {
-			throw new ConversionFailureException(IMAGE_ORIENT_PATIENT, dcmo, getName(),
+			throw new ConversionFailureException(ImageOrientationPatient, dcmo, getName(),
 					"cannot be translated to cosine vectors");
 		}
 
@@ -48,20 +46,20 @@ final class OrientationAttribute extends XnatAttrDef.Abstract {
 				o[i] = Double.parseDouble(components[i]);
 			}
 		} catch (NumberFormatException e) {
-			throw new ConversionFailureException(IMAGE_ORIENT_PATIENT, dcmo, getName(),
+			throw new ConversionFailureException(ImageOrientationPatient, dcmo, getName(),
 					"cannot be translated to cosine vectors");
 		}
 
 		// consistency checks
 		final double epsilon = 0.001;
 		if (Math.abs(o[0] * o[3] + o[1] * o[4] + o[2] * o[5]) > 0.001) {
-			throw new ConversionFailureException(IMAGE_ORIENT_PATIENT, dcmo, getName(),
+			throw new ConversionFailureException(ImageOrientationPatient, dcmo, getName(),
 					"cosine vectors not orthogonal");
 		}
 
 		if ((Math.abs(1.0 - o[0] * o[0] - o[1] * o[1] - o[2] * o[2]) > epsilon)
 				|| (Math.abs(1.0 - o[3] * o[3] - o[4] * o[4] - o[5] * o[5]) > epsilon)) {
-			throw new ConversionFailureException(IMAGE_ORIENT_PATIENT, dcmo, getName(),
+			throw new ConversionFailureException(ImageOrientationPatient, dcmo, getName(),
 					"cosine vectors not normal");
 		}
 

@@ -1,16 +1,16 @@
 /**
- * Copyright (c) 2009,2010 Washington University
+ * Copyright (c) 2009-2011 Washington University
  */
 package org.nrg.dcm.xnat;
 
 import java.util.Map;
 
-import org.dcm4che2.data.Tag;
 import org.nrg.attr.BasicExtAttrValue;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.DicomAttributeIndex;
-import org.nrg.dcm.FixedDicomAttributeIndex;
+
+import static org.nrg.dcm.Attributes.*;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -20,36 +20,33 @@ import com.google.common.collect.ImmutableMap;
  *
  */
 final class ImageFOVAttribute extends XnatAttrDef.Abstract {
-	private static final DicomAttributeIndex ROWS = new FixedDicomAttributeIndex(Tag.Rows);
-	private static final DicomAttributeIndex COLS = new FixedDicomAttributeIndex(Tag.Columns)
-	;
-	ImageFOVAttribute(final String name) {
-		super(name, ROWS, COLS);
-	}
+    ImageFOVAttribute(final String name) {
+        super(name, Rows, Cols);
+    }
 
-	@Override
-	public ExtAttrValue convert(final Map<DicomAttributeIndex,String> attrs)
-	throws ConversionFailureException {
-		final int x, y;
-		try {
-			y = Integer.parseInt(attrs.get(ROWS));	// TODO: should be x?
-		} catch (NumberFormatException e) {
-			throw new ConversionFailureException(ROWS, attrs.get(ROWS),
-					getName(), "not valid integer value");
-		}
-		try {
-			x = Integer.parseInt(attrs.get(COLS));	// TODO: should be y?
-		} catch (NumberFormatException e) {
-			throw new ConversionFailureException(COLS, attrs.get(COLS),
-					getName(), "not valid integer value");
-		}
+    @Override
+    public ExtAttrValue convert(final Map<DicomAttributeIndex,String> attrs)
+    throws ConversionFailureException {
+        final int x, y;
+        try {
+            y = Integer.parseInt(attrs.get(Rows));
+        } catch (NumberFormatException e) {
+            throw new ConversionFailureException(Rows, attrs.get(Rows),
+                    getName(), "not valid integer value");
+        }
+        try {
+            x = Integer.parseInt(attrs.get(Cols));
+        } catch (NumberFormatException e) {
+            throw new ConversionFailureException(Cols, attrs.get(Cols),
+                    getName(), "not valid integer value");
+        }
 
-		return new BasicExtAttrValue(getName(), null,
-				ImmutableMap.of("x", Integer.toString(x), "y", Integer.toString(y)));
-	}
+        return new BasicExtAttrValue(getName(), null,
+                ImmutableMap.of("x", Integer.toString(x), "y", Integer.toString(y)));
+    }
 
-	@Override
-	public String convertText(Map<DicomAttributeIndex,String> attrs) {
-		return null;
-	}
+    @Override
+    public String convertText(Map<DicomAttributeIndex,String> attrs) {
+        return null;
+    }
 }

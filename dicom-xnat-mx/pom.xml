@@ -104,7 +104,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>DicomDB</artifactId>
-      <version>3.0.0a2</version>
+      <version>3.0.0a3</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
