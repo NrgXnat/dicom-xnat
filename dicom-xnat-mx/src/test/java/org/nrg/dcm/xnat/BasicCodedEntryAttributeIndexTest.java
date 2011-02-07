@@ -28,7 +28,7 @@ public class BasicCodedEntryAttributeIndexTest {
 	 */
 	@Test
 	public void testCodeSequenceAttributeIndexIntArrayStringStringStringInt() {
-		new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0", "CZM_1_0", 0x00080104);
+		new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0", "CZM_1_0", 0x00080104);
 	}
 
 	/**
@@ -36,7 +36,7 @@ public class BasicCodedEntryAttributeIndexTest {
 	 */
 	@Test
 	public void testCodeSequenceAttributeIndexIntArrayStringStringString() {
-		new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0", "CZM_1_0");
+		new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0", "CZM_1_0");
 	}
 
 	/**
@@ -44,7 +44,7 @@ public class BasicCodedEntryAttributeIndexTest {
 	 */
 	@Test
 	public void testCodeSequenceAttributeIndexIntArrayStringString() {
-		new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0");
+		new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0");
 	}
 
 	/**
@@ -53,7 +53,7 @@ public class BasicCodedEntryAttributeIndexTest {
 	@Test
 	public void testGetAttributeName() {
 		final DicomObject dummy = new BasicDicomObject();
-		final DicomAttributeIndex dai = new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0");
+		final DicomAttributeIndex dai = new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0");
 		assertEquals("Performed Protocol Code Sequence[99CZM:v1.0]", dai.getAttributeName(dummy));
 	}
 
@@ -62,10 +62,10 @@ public class BasicCodedEntryAttributeIndexTest {
 	 */
 	@Test
 	public void testGetColumnName() {
-		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0", "CZM_1_0");
+		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0", "CZM_1_0");
 		assertEquals("CZM_1_0", dai0.getColumnName());
 		
-		final DicomAttributeIndex dai1 = new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0");
+		final DicomAttributeIndex dai1 = new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0");
 		assertEquals("cosq00400260_99CZM_1_0", dai1.getColumnName());
 	}
 
@@ -84,7 +84,7 @@ public class BasicCodedEntryAttributeIndexTest {
 				Collections.singleton(se1));
 		o.add(sqe);
 
-		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0");
+		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0");
 		final DicomElement ve = dai0.getElement(o);
 		
 		assertEquals(VR.LO, ve.vr());
@@ -98,8 +98,8 @@ public class BasicCodedEntryAttributeIndexTest {
 	@Test
 	public void testGetPath() {
 		final DicomObject dummy = new BasicDicomObject();
-		final DicomAttributeIndex dai = new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0");
-		assertTrue(Arrays.equals(new int[]{0x00400260}, dai.getPath(dummy)));
+		final DicomAttributeIndex dai = new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0");
+		assertTrue(Arrays.equals(new Integer[]{0x00400260}, dai.getPath(dummy)));
 	}
 
 	/**
@@ -117,7 +117,7 @@ public class BasicCodedEntryAttributeIndexTest {
 				Collections.singleton(se1));
 		o.add(sqe);
 
-		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0");
+		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0");
 		assertEquals("Macular Cube 512x128", dai0.getString(o));
 	}
 
@@ -136,7 +136,7 @@ public class BasicCodedEntryAttributeIndexTest {
 				Collections.singleton(se1));
 		o.add(sqe);
 
-		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new int[]{0x00400260}, "99CZM", "1.0");
+		final DicomAttributeIndex dai0 = new BasicCodedEntryAttributeIndex(new Integer[]{0x00400260}, "99CZM", "1.0");
 		assertTrue(Arrays.equals(new String[]{"Macular Cube 512x128"}, dai0.getStrings(o)));
 	}
 }

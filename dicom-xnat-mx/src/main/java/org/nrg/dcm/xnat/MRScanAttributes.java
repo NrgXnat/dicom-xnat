@@ -7,6 +7,7 @@ import org.dcm4che2.data.Tag;
 
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
+import static org.nrg.dcm.DicomAttributes.*;
 
 /**
  * mrScanData attributes
@@ -23,19 +24,19 @@ class MRScanAttributes {
 		s.add(new XnatAttrDef.Time("parameters/scanTime", Tag.SeriesTime));
 		s.add(new VoxelResAttribute("parameters/voxelRes"));
 		s.add(new OrientationAttribute("parameters/orientation"));
-		s.add("coil", Tag.ReceiveCoilName);
+		s.add("coil", MR_RECEIVE_COIL_NAME);
 		s.add("fieldStrength", Tag.MagneticFieldStrength);
-		s.add(new XnatAttrDef.Real("parameters/tr", Tag.RepetitionTime));
+		s.add(new XnatAttrDef.Real("parameters/tr", MR_REPETITION_TIME));
 		s.add(new MREchoTimeAttribute());
-		s.add(new XnatAttrDef.OptionalWrapper(new XnatAttrDef.Real("parameters/ti", Tag.InversionTime)));
-		s.add(new XnatAttrDef.Int("parameters/flip", Tag.FlipAngle));
+		s.add(new XnatAttrDef.OptionalWrapper(new XnatAttrDef.Real("parameters/ti", MR_INVERSION_TIME)));
+		s.add(new XnatAttrDef.Int("parameters/flip", MR_FLIP_ANGLE));
 		s.add("parameters/sequence", Tag.SequenceName);
 		s.add("parameters/imageType", Tag.ImageType);
 		s.add("parameters/scanSequence", Tag.ScanningSequence);
 		s.add("parameters/seqVariant", Tag.SequenceVariant);
 		s.add("parameters/scanOptions", Tag.ScanOptions);
 		s.add("parameters/acqType", Tag.MRAcquisitionType);
-		s.add(new XnatAttrDef.Real("parameters/pixelBandwidth", Tag.PixelBandwidth));
+		s.add(new XnatAttrDef.Real("parameters/pixelBandwidth", MR_PIXEL_BANDWIDTH));
 		s.add(new ImageFOVAttribute("parameters/fov"));
 	}
 }

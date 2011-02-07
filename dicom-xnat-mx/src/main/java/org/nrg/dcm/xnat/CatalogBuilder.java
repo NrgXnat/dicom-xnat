@@ -195,7 +195,6 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean,CatD
                         log.log(id + " dimensions has invalid value", e);
                     }
                 }
-                catalog.setDimensions_volumes(1);	// no obvious DICOM interpretation
                 catalog.setDimensions_z(nFrames);
 
                 final XnatResourcecatalogBean resource = new XnatResourcecatalogBean();

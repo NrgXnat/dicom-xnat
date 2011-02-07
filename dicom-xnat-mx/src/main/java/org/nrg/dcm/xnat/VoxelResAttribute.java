@@ -10,7 +10,7 @@ import org.nrg.attr.ExtAttrValue;
 import org.nrg.attr.BasicExtAttrValue;
 import org.nrg.dcm.DicomAttributeIndex;
 
-import static org.nrg.dcm.Attributes.*;
+import static org.nrg.dcm.DicomAttributes.*;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -20,41 +20,40 @@ import com.google.common.collect.ImmutableMap;
  */
 final class VoxelResAttribute extends XnatAttrDef.Abstract {
     VoxelResAttribute(final String name) {
-        super(name, PixelSpacing, SliceThickness);
+        super(name, PIXEL_SPACING, SLICE_THICKNESS);
     }
 
     @Override
     public ExtAttrValue convert(final Map<DicomAttributeIndex,String> attrs)
     throws ConversionFailureException {
-        final String vrxy = attrs.get(PixelSpacing);
+        final String vrxy = attrs.get(PIXEL_SPACING);
         if (null == vrxy) {
-            throw new ConversionFailureException(PixelSpacing, null,
+            throw new ConversionFailureException(PIXEL_SPACING, null,
                     getName(), "Pixel Spacing attribute undefined");
         }
-        int delimiter = vrxy.indexOf('\\');
-        if (delimiter < 0) {
-            throw new ConversionFailureException(PixelSpacing, vrxy,
-            "delimiter \\ is missing");
+        final String[] xy = vrxy.split("\\\\");
+        if (2 != xy.length) {
+            throw new ConversionFailureException(PIXEL_SPACING, vrxy,
+                    "Expect two values separated by delimiter \\");
         }
-
         final float x, y, z;
         try {
-            x = Float.parseFloat(vrxy.substring(0, delimiter));
-            y = Float.parseFloat(vrxy.substring(delimiter+1));
+            x = Float.parseFloat(xy[0]);
+            y = Float.parseFloat(xy[1]);
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(PixelSpacing, vrxy,
+            throw new ConversionFailureException(PIXEL_SPACING, vrxy,
                     getName(), "cannot be translated to real numbers");
         }
-        final String sliceThickness = attrs.get(SliceThickness);
+        final String sliceThickness = attrs.get(SLICE_THICKNESS);
         if (null == sliceThickness) {
-            throw new ConversionFailureException(SliceThickness, null,
+            throw new ConversionFailureException(SLICE_THICKNESS, null,
                     getName(), "Slice Thickness attribute undefined");
         }
         try {
-            z = Float.parseFloat(attrs.get(SliceThickness));
+            z = Float.parseFloat(attrs.get(SLICE_THICKNESS));
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(SliceThickness,
-                    attrs.get(SliceThickness), getName(),
+            throw new ConversionFailureException(SLICE_THICKNESS,
+                    attrs.get(SLICE_THICKNESS), getName(),
             "cannot be translated to a real number");
         }
         return new BasicExtAttrValue(getName(), null,
