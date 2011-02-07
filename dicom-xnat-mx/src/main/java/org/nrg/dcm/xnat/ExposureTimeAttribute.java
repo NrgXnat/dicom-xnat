@@ -47,10 +47,7 @@ class ExposureTimeAttribute extends XnatAttrDef.Abstract {
                     } else if (name.endsWith("Time_us")) {
                         return Double.toString(Double.parseDouble(v)/1000.0);
                     }
-                } catch (NullPointerException e) {
-                    e.printStackTrace(System.err);
-                    logger.error("oh, that's bad.", e);
-                } catch (NumberFormatException e) {
+                 } catch (NumberFormatException e) {
                     logger.debug("couldn't parse exposure time from " + v, e);
                     cfe = new ConversionFailureException(me.getKey(), v, "not a valid number");
                 }

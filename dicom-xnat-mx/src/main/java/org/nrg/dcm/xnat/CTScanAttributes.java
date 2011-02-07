@@ -52,8 +52,8 @@ final class CTScanAttributes {
         s.add("parameters/tableHeight", CT_TABLE_HEIGHT);
         s.add("parameters/rotationDirection", CT_ROTATION_DIRECTION);
         s.add(new ExposureTimeAttribute("parameters/exposureTime", "CT", Tag.CTExposureSequence));
-        s.add("parameters/xrayTubeCurrent", Tag.XRayTubeCurrent); // TODO: fix
-        s.add("parameters/exposure", Tag.Exposure);   // TODO: fix
+        s.add(new XRayTubeCurrentAttribute("parameters/xrayTubeCurrent", "CT", Tag.CTExposureSequence));
+        s.add(new ExposureAttribute("parameters/exposure", "CT", Tag.CTExposureSequence));
         s.add("parameters/filter", CT_FILTER_TYPE);
         s.add("parameters/generatorPower", Tag.GeneratorPower);
         s.add("parameters/focalSpots/focalSpot", CT_FOCAL_SPOTS);	// requires additional processing from bean builder
