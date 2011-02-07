@@ -51,7 +51,7 @@ final class CTScanAttributes {
         s.add("parameters/gantryTilt", CT_GANTRY_DETECTOR_TILT);
         s.add("parameters/tableHeight", CT_TABLE_HEIGHT);
         s.add("parameters/rotationDirection", CT_ROTATION_DIRECTION);
-        s.add("parameters/exposureTime", Tag.ExposureTime);   // TODO: fix
+        s.add(new ExposureTimeAttribute("parameters/exposureTime", "CT", Tag.CTExposureSequence));
         s.add("parameters/xrayTubeCurrent", Tag.XRayTubeCurrent); // TODO: fix
         s.add("parameters/exposure", Tag.Exposure);   // TODO: fix
         s.add("parameters/filter", CT_FILTER_TYPE);

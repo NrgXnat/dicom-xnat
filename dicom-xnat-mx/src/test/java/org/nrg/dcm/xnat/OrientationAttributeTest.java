@@ -10,7 +10,7 @@ import java.util.Collections;
 
 import org.junit.Test;
 
-import static org.nrg.dcm.Attributes.*;
+import static org.nrg.dcm.DicomAttributes.*;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -18,23 +18,14 @@ import static org.nrg.dcm.Attributes.*;
  */
 public class OrientationAttributeTest {
     /**
-     * Test method for {@link org.nrg.dcm.xnat.OrientationAttribute#OrientationAttribute(java.lang.String)}.
-     */
-    @Test
-    public void testOrientationAttribute() {
-        final XnatAttrDef orientDef = new OrientationAttribute("orientation");
-        assertEquals(Arrays.asList(ImageOrientationPatient), orientDef.getAttrs());
-    }
-
-    /**
      * Test method for {@link org.nrg.dcm.xnat.OrientationAttribute#convertText(java.util.Map)}.
      */
     @Test
     public void testConvertTextMapOfDicomAttributeIndexString() throws Exception {
         final XnatAttrDef orientDef = new OrientationAttribute("orientation");
-        assertEquals("Sag", orientDef.convertText(Collections.singletonMap(ImageOrientationPatient, "0\\1\\0\\0\\0\\1")));
-        assertEquals("Cor", orientDef.convertText(Collections.singletonMap(ImageOrientationPatient, "0\\0\\1\\1\\0\\0")));
-        assertEquals("Tra", orientDef.convertText(Collections.singletonMap(ImageOrientationPatient, "1\\0\\0\\0\\1\\0")));
+        assertEquals("Sag", orientDef.convertText(Collections.singletonMap(IMAGE_ORIENTATION_PATIENT, "0\\1\\0\\0\\0\\1")));
+        assertEquals("Cor", orientDef.convertText(Collections.singletonMap(IMAGE_ORIENTATION_PATIENT, "0\\0\\1\\1\\0\\0")));
+        assertEquals("Tra", orientDef.convertText(Collections.singletonMap(IMAGE_ORIENTATION_PATIENT, "1\\0\\0\\0\\1\\0")));
     }
 
 }

@@ -10,7 +10,7 @@ import org.dcm4che2.data.Tag;
  *
  */
 public class DicomAttributes {
-    private static DicomAttributeIndex chain(final String name,
+    public static DicomAttributeIndex chain(final String name,
             final Integer tag, final Integer subsq) {
         return new ChainedDicomAttributeIndex(name,
                 new Integer[]{tag},
