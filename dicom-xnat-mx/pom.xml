@@ -60,6 +60,16 @@
 	  </execution>
 	</executions>
       </plugin>
+      <plugin>
+      	<groupId>org.apache.maven.plugins</groupId>
+      	<artifactId>maven-assembly-plugin</artifactId>
+      	<version>2.2</version>
+        <configuration>
+           <descriptors>
+             <descriptor>src/main/assembly/distrib.xml</descriptor>
+           </descriptors>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
 
@@ -89,7 +99,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>xdat-beans</artifactId>
-      <version>1.4.2-SNAPSHOT</version>
+      <version>1.5.0b1</version>
     </dependency>
     <dependency>
       <groupId>commons-lang</groupId>
@@ -130,7 +140,29 @@
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-log4j12</artifactId>
       <version>[1.6.1,)</version>
-      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>log4j</groupId>
+      <artifactId>log4j</artifactId>
+      <version>1.2.15</version>
+      <exclusions>
+        <exclusion>
+          <groupId>com.sun.jdmk</groupId>
+          <artifactId>jmxtools</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>javax.jms</groupId>
+          <artifactId>jms</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>javax.mail</groupId>
+          <artifactId>mail</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>com.sun.jmx</groupId>
+          <artifactId>jmxri</artifactId>
+        </exclusion>
+      </exclusions>     
     </dependency>
     <dependency>
         <groupId>org.apache.ant</groupId>
