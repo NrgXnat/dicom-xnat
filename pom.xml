@@ -4,7 +4,7 @@
 
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat</artifactId>
-  <version>0.1.0</version>
+  <version>1.5.0b1</version>
   <packaging>pom</packaging>
 
   <name>dicom-xnat</name>

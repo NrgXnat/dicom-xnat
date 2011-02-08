@@ -5,18 +5,18 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>0.1.0</version>
+    <version>1.5.0b1</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-util</artifactId>
-  <version>0.1.0</version>
   <name>dicom-xnat-util</name>
+  <version>1.5.0b1</version>
   <url>http://maven.apache.org</url>
   <dependencies>
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
-      <version>4.8.1</version>
+      <version>4.8.2</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

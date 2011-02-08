@@ -5,11 +5,11 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>0.1.0</version>
+    <version>1.5.0b1</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-mx</artifactId>
-  <version>1.5.0a2</version>
+  <version>1.5.0b1</version>
   <name>DICOM metadata translation for XNAT</name>
   <description>Tools for translating DICOM metadata to XNAT</description>
   <url>http://www.xnat.org</url>
@@ -31,7 +31,7 @@
     </developer>
   </developers>
   <scm>
-    <url>http://hg.xnat.org/dcm4xnat</url>
+    <url>http://hg.xnat.org/dicom-xnat</url>
   </scm>
   <organization>
     <name>Washington University Neuroinformatics Research Group</name>
@@ -73,7 +73,7 @@
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
-      <version>4.8.1</version>
+      <version>4.8.2</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -104,22 +104,22 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>DicomDB</artifactId>
-      <version>3.0.0a4</version>
+      <version>3.0.0b1</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>dicom-xnat-sop</artifactId>
-      <version>0.1.0</version>
+      <version>1.5.0b1</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>dicom-xnat-util</artifactId>
-      <version>0.1.0</version>
+      <version>1.5.0b1</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>SessionBuilders</artifactId>
-      <version>1.5.0a1</version>
+      <version>1.5.0b1</version>
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>

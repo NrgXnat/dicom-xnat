@@ -20,7 +20,7 @@ class OPTScanAttributes {
 	static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
 
 	static {
-		// type: in performed protocol code sequence
+	    s.add("type", new BasicCodedEntryAttributeIndex(new Integer[]{Tag.PerformedProtocolCodeSequence}, "99CZM", "1.0"));
 		s.add(new VoxelResAttribute("parameters/voxelRes"));
 		s.add(new ImageFOVAttribute("parameters/fov"));
 		s.add("laterality", Tag.Laterality);
