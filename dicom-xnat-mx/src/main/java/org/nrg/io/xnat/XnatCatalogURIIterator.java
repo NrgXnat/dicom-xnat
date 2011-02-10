@@ -1,5 +1,5 @@
 /**
- * Copyright 2010 Washington University
+ * Copyright 2010,2011 Washington University
  */
 package org.nrg.io.xnat;
 
@@ -10,8 +10,8 @@ import java.net.URISyntaxException;
 import java.util.Iterator;
 
 import org.nrg.xdat.bean.CatCatalogBean;
-import org.nrg.xdat.bean.CatEntryBean;
 import org.nrg.xdat.bean.reader.XDATXMLReader;
+import org.nrg.xdat.model.CatEntryI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
@@ -24,7 +24,7 @@ import org.xml.sax.SAXException;
  */
 public final class XnatCatalogURIIterator implements Iterator<URI> {
     private final Logger logger = LoggerFactory.getLogger(XnatCatalogURIIterator.class);
-    private final Iterator<CatEntryBean> entriesi;
+    private final Iterator<CatEntryI> entriesi;
 
     /**
      * Creates an iterator over the URIs enumerated in the given catalog object
@@ -57,7 +57,7 @@ public final class XnatCatalogURIIterator implements Iterator<URI> {
      * @see java.util.Iterator#next()
      */
     public URI next() {
-        final CatEntryBean entryb = entriesi.next();
+        final CatEntryI entryb = entriesi.next();
         try {
             return new URI(entryb.getUri());
         } catch (URISyntaxException e) {

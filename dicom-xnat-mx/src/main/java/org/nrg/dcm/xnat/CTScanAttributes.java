@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2008-2010 Washington University
+ * Copyright (c) 2008-2011 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -16,7 +16,6 @@ import org.nrg.dcm.xnat.XnatAttrDef;
 import org.nrg.session.BeanBuilder;
 import org.nrg.xdat.bean.XnatCtscandataFocalspotBean;
 import org.nrg.xdat.bean.base.BaseElement;
-import org.nrg.xdat.bean.base.BaseElement.FormatException;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -84,12 +83,7 @@ final class CTScanAttributes {
             }
             for (final String focalSpot : focalSpots.split(FOCAL_SPOT_SEPARATOR)) {
                 final XnatCtscandataFocalspotBean focalSpotBean = new XnatCtscandataFocalspotBean();
-                try {
-                    focalSpotBean.setFocalspot(focalSpot);
-                } catch (FormatException e) {
-                    throw new ConversionFailureException(new XnatAttrDef.Text(FOCAL_SPOTS, CT_FOCAL_SPOTS),
-                            focalSpotsValue, "bad content", e);
-                }
+                focalSpotBean.setFocalspot(focalSpot);
                 beans.add(focalSpotBean);
             }
             return beans;

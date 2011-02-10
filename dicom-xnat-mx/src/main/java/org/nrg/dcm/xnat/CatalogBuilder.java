@@ -26,7 +26,6 @@ import org.nrg.ulog.MicroLog;
 import org.nrg.xdat.bean.CatDcmcatalogBean;
 import org.nrg.xdat.bean.CatDcmentryBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
-import org.nrg.xdat.bean.base.BaseElement.FormatException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -118,7 +117,7 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean,CatD
         }
         return catalogValues;
     }
-    
+
     public int getFrameCount() {
         if (null == nFrames) {
             throw new IllegalStateException("frame count not ready");
@@ -188,12 +187,8 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean,CatD
                     // "dimensions" is set in both the series and the catalog.
                     // It's attributes-only and contains only "x" and "y";
                     // "z" must be computed from individual DICOM objects.
-                    try {
-                        catalog.setDimensions_x(val.getAttrs().get("x"));
-                        catalog.setDimensions_y(val.getAttrs().get("y"));
-                    } catch (final FormatException e) {
-                        log.log(id + " dimensions has invalid value", e);
-                    }
+                    catalog.setDimensions_x(val.getAttrs().get("x"));
+                    catalog.setDimensions_y(val.getAttrs().get("y"));
                 }
                 catalog.setDimensions_z(nFrames);
 
