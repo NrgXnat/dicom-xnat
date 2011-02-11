@@ -5,12 +5,12 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.0b1</version>
+    <version>1.5.0b2</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-util</artifactId>
   <name>dicom-xnat-util</name>
-  <version>1.5.0b1</version>
+  <version>1.5.0b2</version>
   <url>http://maven.apache.org</url>
   <dependencies>
     <dependency>
@@ -18,6 +18,57 @@
       <artifactId>junit</artifactId>
       <version>4.8.2</version>
       <scope>test</scope>
+    </dependency>
+    <dependency>
+    	<groupId>com.google.guava</groupId>
+    	<artifactId>guava</artifactId>
+    	<version>r08</version>
+    </dependency>
+    <dependency>
+      <groupId>dcm4che</groupId>
+      <artifactId>dcm4che-core</artifactId>
+      <version>[2.0.24,)</version>
+    </dependency>
+    <dependency>
+    	<groupId>org.mockito</groupId>
+    	<artifactId>mockito-all</artifactId>
+    	<version>1.8.5</version>
+    	<scope>test</scope>
+    </dependency>
+    <dependency>
+    	<groupId>org.slf4j</groupId>
+    	<artifactId>slf4j-api</artifactId>
+    	<version>[1.6.1,)</version>
+    </dependency>
+    <dependency>
+    	<groupId>org.slf4j</groupId>
+    	<artifactId>slf4j-log4j12</artifactId>
+    	<version>[1.6.1,)</version>
+    	<scope>test</scope>
+    </dependency>
+    <dependency>
+    	<groupId>log4j</groupId>
+    	<artifactId>log4j</artifactId>
+    	<version>1.2.15</version>
+    	<scope>test</scope>
+	<exclusions>
+	  <exclusion>
+	    <groupId>com.sun.jdmk</groupId>
+	    <artifactId>jmxtools</artifactId>
+	  </exclusion>
+	  <exclusion>
+	    <groupId>javax.jms</groupId>
+	    <artifactId>jms</artifactId>
+	  </exclusion>
+	  <exclusion>
+	    <groupId>javax.mail</groupId>
+	    <artifactId>mail</artifactId>
+	  </exclusion>
+	  <exclusion>
+	    <groupId>com.sun.jmx</groupId>
+	    <artifactId>jmxri</artifactId>
+	  </exclusion>
+	</exclusions>     
     </dependency>
   </dependencies>
   <properties>

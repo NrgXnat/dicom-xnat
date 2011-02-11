@@ -1,0 +1,52 @@
+/**
+ * Copyright (c) 2011 Washington University
+ */
+package org.nrg.dcm;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.util.TagUtils;
+
+/**
+ * 
+ * @author Kevin A. Archie <karchie@wustl.edu>
+ *
+ */
+public class MatchedPatternExtractor implements Extractor {
+    private final int tag, group;
+    private final Pattern pattern;
+    
+    public MatchedPatternExtractor(final int tag, final Pattern pattern, final int group) {
+        this.tag = tag;
+        this.pattern = pattern;
+        this.group = group;
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
+     */
+    public String extract(final DicomObject o) {
+        final String v = o.getString(tag);
+        if (null == v) {
+            return null;
+        } else {
+            final Matcher m = pattern.matcher(v);
+            return m.matches() ? m.group(group) : null;
+        }
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see java.lang.Object#toString()
+     */
+    @Override
+    public String toString() {
+        final StringBuilder sb = new StringBuilder(super.toString());
+        sb.append(":").append(TagUtils.toString(tag)).append("~");
+        sb.append(pattern).append("[").append(group).append("]");
+        return sb.toString();
+    }
+}

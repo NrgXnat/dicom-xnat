@@ -5,7 +5,7 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.0b1</version>
+    <version>1.5.0b2</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-mx</artifactId>
@@ -72,13 +72,6 @@
       </plugin>
     </plugins>
   </build>
-
-  <repositories>
-    <repository>
-      <id>dcm4che</id>
-      <url>http://www.dcm4che.org/maven2/</url>
-    </repository>
-  </repositories>
   <dependencies>
     <dependency>
       <groupId>junit</groupId>
