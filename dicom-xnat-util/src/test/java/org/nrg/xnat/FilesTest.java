@@ -43,7 +43,7 @@ public class FilesTest extends TestCase {
 	    final File root = File.createTempFile("org.nrg.xnat.FileTest", "root");
 	    root.delete();
 	    root.mkdir();
-	    final File img = Files.getImageFile(root, "1", "DICOM", "foo.dcm");
+	    final File img = Files.getImageFile(root, "1", "foo.dcm");
 	    assertFalse(img.exists());
 	    img.getParentFile().mkdirs();
 	    assertTrue(img.createNewFile());
