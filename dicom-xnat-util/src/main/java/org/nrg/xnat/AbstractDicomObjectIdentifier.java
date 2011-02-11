@@ -68,7 +68,8 @@ public abstract class AbstractDicomObjectIdentifier<ProjectT> implements DicomOb
      * @see org.nrg.xnat.DicomObjectIdentifier#getSessionLabel(org.dcm4che2.data.DicomObject)
      */
     public String getSessionLabel(final DicomObject o) {
-        return sessionExtractor.extract(o);
+        final String s = sessionExtractor.extract(o);
+        return Labels.toLabelChars(s);
     }
 
     /*
@@ -76,7 +77,8 @@ public abstract class AbstractDicomObjectIdentifier<ProjectT> implements DicomOb
      * @see org.nrg.xnat.DicomObjectIdentifier#getSubjectLabel(org.dcm4che2.data.DicomObject)
      */
     public String getSubjectLabel(final DicomObject o) {
-        return subjectExtractor.extract(o);
+        final String s = subjectExtractor.extract(o);
+        return Labels.toLabelChars(s);
     }
 
     /*
