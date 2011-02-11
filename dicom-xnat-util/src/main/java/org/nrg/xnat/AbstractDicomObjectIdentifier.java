@@ -81,14 +81,6 @@ public abstract class AbstractDicomObjectIdentifier<ProjectT> implements DicomOb
         return Labels.toLabelChars(s);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.xnat.DicomObjectIdentifier#getStudyInstanceUID(org.dcm4che2.data.DicomObject)
-     */
-    public final String getStudyInstanceUID(final DicomObject o) {
-        return o.getString(Tag.StudyInstanceUID);
-    }
-
     private static final Pattern TRUE = Pattern.compile("t(?:rue)?", Pattern.CASE_INSENSITIVE);
     private static final Pattern FALSE = Pattern.compile("f(?:alse)?", Pattern.CASE_INSENSITIVE);
 

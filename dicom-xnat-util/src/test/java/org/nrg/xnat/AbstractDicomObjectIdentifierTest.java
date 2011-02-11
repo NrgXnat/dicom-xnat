@@ -82,16 +82,6 @@ public class AbstractDicomObjectIdentifierTest {
     }
 
     /**
-     * Test method for {@link org.nrg.xnat.AbstractDicomObjectIdentifier#getStudyInstanceUID(org.dcm4che2.data.DicomObject)}.
-     */
-    @Test
-    public void testGetStudyInstanceUID() {
-        final DicomObject o = new BasicDicomObject();
-        o.putString(Tag.StudyInstanceUID, VR.UI, "1.2.3.4");
-        assertEquals("1.2.3.4", ider.getStudyInstanceUID(o));
-    }
-
-    /**
      * Test method for {@link org.nrg.xnat.AbstractDicomObjectIdentifier#requestsAutoarchive(org.dcm4che2.data.DicomObject)}.
      */
     @Test

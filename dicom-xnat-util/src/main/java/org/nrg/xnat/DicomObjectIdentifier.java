@@ -22,13 +22,6 @@ public interface DicomObjectIdentifier<ProjectT> {
     String getSubjectLabel(DicomObject o);
 
     /**
-     * Extracts the Study Instance UID from the given DICOM object
-     * @param o DicomObject
-     * @return Study Instance UID
-     */
-    String getStudyInstanceUID(DicomObject o);
-    
-    /**
      * Does this object request autoarchiving?
      * @param o DicomObject
      * @return true if object requests autoarchiving

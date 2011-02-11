@@ -3,6 +3,9 @@
  */
 package org.nrg.xnat;
 
+import java.io.File;
+import java.io.IOException;
+
 import junit.framework.TestCase;
 
 /**
@@ -31,5 +34,21 @@ public class FilesTest extends TestCase {
 		assertTrue(Files.isValidFilename("foo.bar"));
 		assertFalse(Files.isValidFilename(""));
 		assertFalse(Files.isValidFilename("*w*"));
+	}
+	
+	/**
+	 * Test method for {@link org.nrg.xnat.Files#getImageFile(File, String, String, String)}.
+	 */
+	public void testGetImageFile() throws IOException {
+	    final File root = File.createTempFile("org.nrg.xnat.FileTest", "root");
+	    root.delete();
+	    root.mkdir();
+	    final File img = Files.getImageFile(root, "1", "DICOM", "foo.dcm");
+	    assertFalse(img.exists());
+	    img.getParentFile().mkdirs();
+	    assertTrue(img.createNewFile());
+	    
+	    img.delete();
+	    for (File f = img.getParentFile(); f.delete(); f = f.getParentFile()) {}
 	}
 }
