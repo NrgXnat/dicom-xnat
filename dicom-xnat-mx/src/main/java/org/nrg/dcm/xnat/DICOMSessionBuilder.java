@@ -486,7 +486,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 				try {
 					final Map<DicomAttributeIndex,String> scanSpec = ImmutableMap.of(SeriesInstanceUID, nse.getValue().getUID());
 					final DICOMScanBuilder scanBuilder = DICOMScanBuilder.fromStore(store, sessionLog,
-							nse.getKey(), nse.getValue(), scanSpec, catalogWriterFactory, null == prearcDir);
+							nse.getKey(), nse.getValue(), scanSpec, catalogWriterFactory, null != prearcDir);
 					session.addScans_scan(scanBuilder.call());
 				} catch (Throwable t) {
 					logger.info("Unable to process scan " + nse.getKey(), t);
