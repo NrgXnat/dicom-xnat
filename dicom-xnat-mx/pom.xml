@@ -9,7 +9,7 @@
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-mx</artifactId>
-  <version>1.5.0b2</version>
+  <version>1.5.0b3</version>
   <name>DICOM metadata translation for XNAT</name>
   <description>Tools for translating DICOM metadata to XNAT</description>
   <url>http://www.xnat.org</url>
@@ -95,11 +95,6 @@
       <version>1.5.0b1</version>
     </dependency>
     <dependency>
-      <groupId>commons-lang</groupId>
-      <artifactId>commons-lang</artifactId>
-      <version>2.5</version>
-    </dependency>
-    <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>ExtAttr</artifactId>
       <version>2.0.0</version>
@@ -122,7 +117,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>SessionBuilders</artifactId>
-      <version>1.5.0b2</version>
+      <version>1.5.0b3</version>
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>
