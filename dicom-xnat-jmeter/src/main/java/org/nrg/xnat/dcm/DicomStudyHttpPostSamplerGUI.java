@@ -79,7 +79,7 @@ public class DicomStudyHttpPostSamplerGUI extends AbstractSamplerGui {
         super.configure(te);
         final DicomStudyHttpPostSampler sampler = (DicomStudyHttpPostSampler)te;
         baseURLField.setText(sampler.getBaseURL());
-        importURIField.setText(sampler.getImportURI());
+        importURIField.setText(sampler.getRequestURI());
         userField.setText(sampler.getUser());
         passField.setText(sampler.getPassword());
         templateFileField.setText(sampler.getTemplate());
