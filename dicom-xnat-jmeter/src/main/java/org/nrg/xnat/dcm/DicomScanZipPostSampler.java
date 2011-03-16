@@ -42,7 +42,7 @@ import com.google.common.io.ByteStreams;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class DicomScanZipPostSampler extends MockDicomStudyAbstractSampler implements Sampler {
+public final class DicomScanZipPostSampler extends MockDicomStudyAbstractSampler implements Sampler {
     private static final long serialVersionUID = 1L;
 
     private class ZipSeriesUploader implements Callable<Set<String>> {
@@ -253,7 +253,7 @@ public class DicomScanZipPostSampler extends MockDicomStudyAbstractSampler imple
                 }
                 uris.addAll(f.get());
             }
-            System.out.println("assigned URIs: " + uris);
+            System.out.println("response URIs: " + uris);
             result.setResponseData(Joiner.on(",").join(uris), Charset.defaultCharset().name());
             result.setResponseCodeOK();
             result.setSuccessful(true);

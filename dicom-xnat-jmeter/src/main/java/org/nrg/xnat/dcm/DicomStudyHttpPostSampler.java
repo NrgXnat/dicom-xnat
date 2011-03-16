@@ -30,7 +30,8 @@ import com.google.common.collect.Sets;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class DicomStudyHttpPostSampler extends MockDicomStudyAbstractSampler implements Sampler {
+public final class DicomStudyHttpPostSampler
+extends MockDicomStudyAbstractSampler implements Sampler {
     public static final String SAMPLER_TITLE = "HTTP POST DICOM to XNAT";
 
     private static final long serialVersionUID = 1323134859515495593L;
@@ -158,7 +159,7 @@ public class DicomStudyHttpPostSampler extends MockDicomStudyAbstractSampler imp
                     }
                 }
             }
-            System.out.println("received URIs " + uris);
+            System.out.println("response URIs " + uris);
             result.setResponseData(Joiner.on(",").join(uris), Charset.defaultCharset().name());
             result.setResponseCodeOK();
             result.setSuccessful(true);

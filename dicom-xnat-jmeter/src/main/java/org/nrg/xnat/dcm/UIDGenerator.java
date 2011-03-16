@@ -11,7 +11,7 @@ import java.util.concurrent.Callable;
  * Generates fresh UIDs by converting a randomly generated UUID to an OID as per ITU-T X.667
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
-public class UIDGenerator implements Callable<String> {
+public final class UIDGenerator implements Callable<String> {
     public final static String name = "UID";
     public final static String root = "2.25.";
 

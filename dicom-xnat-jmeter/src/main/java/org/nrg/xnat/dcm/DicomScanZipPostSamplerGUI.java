@@ -19,7 +19,7 @@ import org.apache.jmeter.testelement.TestElement;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class DicomScanZipPostSamplerGUI extends AbstractSamplerGui {
+public final class DicomScanZipPostSamplerGUI extends AbstractSamplerGui {
     private static final long serialVersionUID = 1L;
 
     private final JLabel baseURLLabel = new JLabel("Base URL of test XNAT:"),

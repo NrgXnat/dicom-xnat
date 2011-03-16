@@ -10,6 +10,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.Authenticator;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.List;
 
@@ -114,14 +116,24 @@ extends AbstractSampler implements Sampler {
         return new File(getPropertyAsString(propTemplateFile));
     }
 
-    protected URL getURL() {
+    protected URI getURI() {
+        final String base = getPropertyAsString(propBaseURL);
+        final String path = getPropertyAsString(propActionURI);
         try {
-            return new URL(getPropertyAsString(propBaseURL) + getPropertyAsString(propActionURI));
-        } catch (MalformedURLException e) {
-            throw new IllegalStateException("must specify destination URL", e);
+            return new URI(base + (path.startsWith("/") ? "" : "/") + path);
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException(e);
         }
     }
 
+    protected URL getURL() {
+        try {
+            return getURI().toURL();
+        } catch (MalformedURLException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+    
     public String getUser() {
         return getPropertyAsString(propUser);
     }
