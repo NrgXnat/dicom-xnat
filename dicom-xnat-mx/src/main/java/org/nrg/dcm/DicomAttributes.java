@@ -17,9 +17,9 @@ public class DicomAttributes {
                 new Integer[]{Tag.SharedFunctionalGroupsSequence, null, subsq, null, tag},
                 new Integer[]{Tag.PerFrameFunctionalGroupsSequence, null, subsq, null, tag});
     }
-    
+
     public static final DicomAttributeIndex
-    
+
     CT_CONVOLUTION_KERNEL = chain("CT_ConvolutionKernel", Tag.ConvolutionKernel, Tag.CTReconstructionSequence),
     CT_DATA_COLLECTION_DIAMETER = chain("CT_DataCollectionDiameter", Tag.DataCollectionDiameter, Tag.CTAcquisitionDetailsSequence),
     CT_DISTANCE_SOURCE_TO_DETECTOR = chain("CT_DistSourceToDetector", Tag.DistanceSourceToDetector, Tag.CTGeometrySequence),
@@ -37,14 +37,19 @@ public class DicomAttributes {
     CT_TABLE_HEIGHT = chain("CT_TableHeight", Tag.TableHeight, Tag.CTAcquisitionDetailsSequence),
     CT_TABLE_SPEED = chain("CT_TableSpeed", Tag.TableSpeed, Tag.CTTableDynamicsSequence),
     CT_TOTAL_COLLIMATION_WIDTH = chain("CT_TotalCollimationWidth", Tag.TotalCollimationWidth, Tag.CTAcquisitionDetailsSequence),
-    
-     
+
+
     MR_FLIP_ANGLE = chain("MR_FlipAngle", Tag.FlipAngle, Tag.MRTimingAndRelatedParametersSequence),
     MR_PIXEL_BANDWIDTH = chain("MR_PixelBandwidth", Tag.PixelBandwidth, Tag.MRImagingModifierSequence),
     MR_RECEIVE_COIL_NAME = chain("MR_ReceiveCoilName", Tag.ReceiveCoilName, Tag.MRReceiveCoilSequence),
     MR_REPETITION_TIME = chain("MR_RepetitionTime", Tag.RepetitionTime, Tag.MRTimingAndRelatedParametersSequence),
     MR_INVERSION_TIME = chain("MR_InversionTime", Tag.InversionTime, Tag.MRTimingAndRelatedParametersSequence),
-    
+
+    MR_DIFF_B_VALUES = chain("MR_Diff_b", Tag.DiffusionBValue, Tag.MRDiffusionSequence),
+    MR_DIFF_DIRECTION = chain("MR_Diff_Direction", Tag.DiffusionDirectionality, Tag.MRDiffusionSequence),
+    MR_DIFF_ORIENTATION = chain("MR_Diff_Orientation", Tag.DiffusionGradientOrientation, Tag.MRDiffusionSequence),
+    MR_DIFF_ANISOTROPY_TYPE = chain("MR_Diff_AnisotropyType", Tag.DiffusionAnisotropyType, Tag.MRDiffusionSequence),
+
     IMAGE_ORIENTATION_PATIENT = chain("ImageOrientationPatient", Tag.ImageOrientationPatient, Tag.PlaneOrientationSequence),
     PIXEL_SPACING = chain("PixelSpacing", Tag.PixelSpacing, Tag.PixelMeasuresSequence),
     SLICE_THICKNESS = chain("SliceThickness", Tag.SliceThickness, Tag.PixelMeasuresSequence),
