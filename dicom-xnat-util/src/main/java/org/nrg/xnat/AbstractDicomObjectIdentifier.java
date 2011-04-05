@@ -1,6 +1,7 @@
 package org.nrg.xnat;
 
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -45,6 +46,10 @@ public abstract class AbstractDicomObjectIdentifier<ProjectT> implements DicomOb
      * @return project object for the given alias
      */
     protected abstract ProjectT getProject(final String alias);
+    
+    protected void addProjectExtractors(final Extractor...extractors) {
+        projectExtractors.addAll(Arrays.asList(extractors));
+    }
 
     /*
      * (non-Javadoc)
