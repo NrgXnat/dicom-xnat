@@ -5,11 +5,11 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.0b2</version>
+    <version>1.5.0</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-jmeter</artifactId>
-  <version>1.5.0b1</version>
+  <version>1.5.0</version>
   <name>JMeter tests for XNAT DICOM support</name>
   <url>http://www.xnat.org</url>
   <properties>

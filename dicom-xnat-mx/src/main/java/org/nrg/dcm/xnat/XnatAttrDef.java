@@ -81,22 +81,25 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
      */
     public static class Real extends ExtAttrDef.Abstract<DicomAttributeIndex,String>
     implements XnatAttrDef {
-        @Override
-        public String convertText(final Map<DicomAttributeIndex,String> attrs)
+        protected double convertToDouble(final Map<DicomAttributeIndex,String> attrs)
         throws ConversionFailureException {
-            assert getAttrs().size() == 1 : "Real attribute must have exactly one tag";
             final DicomAttributeIndex tag = getAttrs().get(0);
             if (attrs.get(tag) == null)
                 throw new ConversionFailureException(tag, "null", getName(),
                 "undefined");
-            final float val;
             try {
-                val = Float.parseFloat(attrs.get(tag));
+                return Double.parseDouble(attrs.get(tag));
             } catch (NumberFormatException e) {
                 throw new ConversionFailureException(tag, attrs.get(tag), getName(),
                 "not valid real number");
             }
-            return Float.toString(val);
+        }
+        
+        @Override
+        public String convertText(final Map<DicomAttributeIndex,String> attrs)
+        throws ConversionFailureException {
+            assert getAttrs().size() == 1 : "Real attribute must have exactly one tag";
+            return Double.toString(convertToDouble(attrs));
         }
 
         public Real(String name, DicomAttributeIndex attr) {

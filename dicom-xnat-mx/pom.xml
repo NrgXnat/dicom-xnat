@@ -5,11 +5,11 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.0b2</version>
+    <version>1.5.0</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-mx</artifactId>
-  <version>1.5.0rc2</version>
+  <version>1.5.0</version>
   <name>DICOM metadata translation for XNAT</name>
   <description>Tools for translating DICOM metadata to XNAT</description>
   <url>http://www.xnat.org</url>
@@ -92,7 +92,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>xdat-beans</artifactId>
-      <version>1.5.0rc2</version>
+      <version>1.5.0</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
@@ -107,17 +107,17 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>dicom-xnat-sop</artifactId>
-      <version>1.5.0b2</version>
+      <version>1.5.0</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>dicom-xnat-util</artifactId>
-      <version>1.5.0b2</version>
+      <version>1.5.0</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>SessionBuilders</artifactId>
-      <version>1.5.0b3</version>
+      <version>1.5.0</version>
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>
