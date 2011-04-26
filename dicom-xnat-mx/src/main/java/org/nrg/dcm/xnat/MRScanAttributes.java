@@ -25,7 +25,7 @@ class MRScanAttributes {
         s.add(new VoxelResAttribute("parameters/voxelRes"));
         s.add(new OrientationAttribute("parameters/orientation"));
         s.add("coil", MR_RECEIVE_COIL_NAME);
-        s.add("fieldStrength", Tag.MagneticFieldStrength);
+        s.add(new MagneticFieldStrengthAttribute());
         s.add(new XnatAttrDef.Real("parameters/tr", MR_REPETITION_TIME));
         s.add(new MREchoTimeAttribute());
         s.add(new XnatAttrDef.OptionalWrapper(new XnatAttrDef.Real("parameters/ti", MR_INVERSION_TIME)));

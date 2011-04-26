@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2006,2010 Washington University
+ * Copyright (c) 2006,2011 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -14,15 +14,15 @@ import org.nrg.dcm.MutableAttrDefs;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 final class MRSessionAttributes {
-	private MRSessionAttributes() {}    // no instantiation
-	static public AttrDefs get() { return s; }
+    private MRSessionAttributes() {}    // no instantiation
+    static public AttrDefs get() { return s; }
 
-	static final private MutableAttrDefs s = new MutableAttrDefs(ImageSessionAttributes.get());
-	static {
-		s.add("UID", Tag.StudyInstanceUID);  
-		s.add("fieldStrength", Tag.MagneticFieldStrength);
-		s.add("dcmAccessionNumber", Tag.AccessionNumber);
-		s.add("dcmPatientId", Tag.PatientID);
-		s.add("dcmPatientName", Tag.PatientName);
-	}
+    static final private MutableAttrDefs s = new MutableAttrDefs(ImageSessionAttributes.get());
+    static {
+        s.add("UID", Tag.StudyInstanceUID);  
+        s.add(new MagneticFieldStrengthAttribute());
+        s.add("dcmAccessionNumber", Tag.AccessionNumber);
+        s.add("dcmPatientId", Tag.PatientID);
+        s.add("dcmPatientName", Tag.PatientName);
+    }
 }
