@@ -3,11 +3,13 @@
  */
 package org.nrg.dcm;
 
+import java.util.SortedSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.util.TagUtils;
+import org.nrg.util.SortedSets;
 
 /**
  * 
@@ -36,6 +38,14 @@ public class MatchedPatternExtractor implements Extractor {
             final Matcher m = pattern.matcher(v);
             return m.matches() ? m.group(group) : null;
         }
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.Extractor#getTags()
+     */
+    public SortedSet<Integer> getTags() {
+        return SortedSets.singleton(tag);
     }
     
     /*

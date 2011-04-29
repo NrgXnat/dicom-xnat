@@ -3,6 +3,8 @@
  */
 package org.nrg.dcm;
 
+import java.util.SortedSet;
+
 import org.dcm4che2.data.DicomObject;
 
 /**
@@ -12,4 +14,5 @@ import org.dcm4che2.data.DicomObject;
  */
 public interface Extractor {
     String extract(DicomObject o);
+    SortedSet<Integer> getTags();
 }

@@ -3,6 +3,7 @@ package org.nrg.xnat;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.SortedSet;
 import java.util.regex.Pattern;
 
 import org.dcm4che2.data.DicomObject;
@@ -12,7 +13,9 @@ import org.nrg.dcm.ContainedAssignmentExtractor;
 import org.nrg.dcm.Extractor;
 import org.nrg.dcm.TextExtractor;
 
+import com.google.common.collect.ImmutableSortedSet;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 
 /**
  * 
@@ -84,6 +87,21 @@ public abstract class AbstractDicomObjectIdentifier<ProjectT> implements DicomOb
     public String getSubjectLabel(final DicomObject o) {
         final String s = subjectExtractor.extract(o);
         return Labels.toLabelChars(s);
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.xnat.DicomObjectIdentifier#getTags()
+     */
+    public SortedSet<Integer> getTags() {
+        final SortedSet<Integer> tags = Sets.newTreeSet();
+        tags.addAll(aaExtractor.getTags());
+        for (final Extractor extractor : projectExtractors) {
+            tags.addAll(extractor.getTags());
+        }
+        tags.addAll(subjectExtractor.getTags());
+        tags.addAll(sessionExtractor.getTags());
+        return ImmutableSortedSet.copyOf(tags);
     }
 
     private static final Pattern TRUE = Pattern.compile("t(?:rue)?", Pattern.CASE_INSENSITIVE);

@@ -10,7 +10,7 @@
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-util</artifactId>
   <name>dicom-xnat-util</name>
-  <version>1.5.0</version>
+  <version>1.5.0r1</version>
   <url>http://maven.apache.org</url>
   <dependencies>
     <dependency>
@@ -69,6 +69,13 @@
 	    <artifactId>jmxri</artifactId>
 	  </exclusion>
 	</exclusions>     
+    </dependency>
+    <dependency>
+    	<groupId>org.nrg</groupId>
+    	<artifactId>nrgutil</artifactId>
+    	<version>1.0.0</version>
+    	<type>jar</type>
+    	<scope>compile</scope>
     </dependency>
   </dependencies>
   <properties>

@@ -3,7 +3,10 @@
  */
 package org.nrg.dcm;
 
+import java.util.SortedSet;
+
 import org.dcm4che2.data.DicomObject;
+import org.nrg.util.SortedSets;
 
 /**
  * 
@@ -22,4 +25,12 @@ public class TextExtractor implements Extractor {
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
     public String extract(final DicomObject o) { return o.getString(tag); }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.Extractor#getTags()
+     */
+    public SortedSet<Integer> getTags() {
+        return SortedSets.singleton(tag);
+    }
 }

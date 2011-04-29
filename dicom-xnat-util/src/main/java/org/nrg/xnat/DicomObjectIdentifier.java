@@ -3,6 +3,8 @@
  */
 package org.nrg.xnat;
 
+import java.util.SortedSet;
+
 import org.dcm4che2.data.DicomObject;
 
 /**
@@ -21,6 +23,12 @@ public interface DicomObjectIdentifier<ProjectT> {
     
     String getSubjectLabel(DicomObject o);
 
+    /**
+     * What DICOM attributes does this identifier use?
+     * @return sorted set of DICOM attribute tags
+     */
+    SortedSet<Integer> getTags();
+    
     /**
      * Does this object request autoarchiving?
      * @param o DicomObject

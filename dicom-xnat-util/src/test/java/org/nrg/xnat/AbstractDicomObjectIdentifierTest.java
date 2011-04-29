@@ -6,12 +6,14 @@ package org.nrg.xnat;
 import static org.junit.Assert.*;
 
 import java.util.Map;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.BasicDicomObject;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.util.SortedSets;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -26,6 +28,10 @@ public class AbstractDicomObjectIdentifierTest {
                 "p01", "p1",
                 "p2", "p2");
        
+        public final SortedSet<Integer> getTags() {
+            return SortedSets.empty();
+        }
+        
         @Override
         protected String getProject(String alias) {
             return aliases.get(alias);

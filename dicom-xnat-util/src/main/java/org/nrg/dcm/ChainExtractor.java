@@ -4,10 +4,13 @@
 package org.nrg.dcm;
 
 import java.util.Arrays;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 
 import com.google.common.base.Joiner;
+import com.google.common.collect.ImmutableSortedSet;
+import com.google.common.collect.Sets;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -15,9 +18,15 @@ import com.google.common.base.Joiner;
  */
 public class ChainExtractor implements Extractor {
     private final Iterable<Extractor> extractors;
+    private final SortedSet<Integer> tags;
 
     public ChainExtractor(final Extractor...extractors) {
         this.extractors = Arrays.asList(extractors);
+        final SortedSet<Integer> ts = Sets.newTreeSet();
+        for (final Extractor extractor : extractors) {
+            ts.addAll(extractor.getTags());
+        }
+        this.tags = ImmutableSortedSet.copyOf(ts);
     }
 
     /* (non-Javadoc)
@@ -31,6 +40,10 @@ public class ChainExtractor implements Extractor {
             }
         }
         return null;
+    }
+    
+    public SortedSet<Integer> getTags() {
+        return tags;
     }
     
     /*
