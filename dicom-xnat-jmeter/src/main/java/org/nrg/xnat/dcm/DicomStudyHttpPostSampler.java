@@ -36,7 +36,7 @@ extends MockDicomStudyAbstractSampler implements Sampler {
 
     private static final long serialVersionUID = 1323134859515495593L;
     private static final String DEFAULT_TRANSFER_SYNTAX = TransferSyntax.ImplicitVRLittleEndian.uid();
- 
+
     private final Logger logger = LoggerFactory.getLogger(DicomStudyHttpPostSampler.class);
 
     public DicomStudyHttpPostSampler() {
@@ -163,6 +163,15 @@ extends MockDicomStudyAbstractSampler implements Sampler {
             result.setResponseData(Joiner.on(",").join(uris), Charset.defaultCharset().name());
             result.setResponseCodeOK();
             result.setSuccessful(true);
+
+            long size = 0;
+            int totalCount = 0;
+            for (int seriesCount : counts) {
+                size += seriesCount * getTemplateObjectSize();
+                totalCount += seriesCount;
+            }
+            result.setBytes((int)size);
+            result.setSampleCount(totalCount);
         } catch (Throwable t) {
             System.err.println("failed to send DICOM file");
             t.printStackTrace(System.err);

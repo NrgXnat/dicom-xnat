@@ -257,6 +257,16 @@ public final class DicomScanZipPostSampler extends MockDicomStudyAbstractSampler
             result.setResponseData(Joiner.on(",").join(uris), Charset.defaultCharset().name());
             result.setResponseCodeOK();
             result.setSuccessful(true);
+            
+            long size = 0;
+            int totalCount = 0;
+            for (int seriesCount : counts) {
+                size += seriesCount * getTemplateObjectSize();
+                totalCount += seriesCount;
+            }
+            result.setBytes((int)size);
+            result.setSampleCount(totalCount);
+
             return result;
         } catch (Throwable t) {
             System.err.println("failed to send DICOM ZIP file");

@@ -152,6 +152,10 @@ extends AbstractSampler implements Sampler {
         
         return o;
     }
+    
+    protected long getTemplateObjectSize() {
+        return getTemplateFile().length();
+    }
 
     protected void setAuthenticator() {
         Authenticator.setDefault(new SimpleAuthenticator(getUser(), getPassword()));
