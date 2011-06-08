@@ -5,11 +5,11 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.0</version>
+    <version>1.5.1</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-sop</artifactId>
-  <version>1.5.0</version>
+  <version>1.5.1</version>
   <name>dicom-xnat-sop</name>
   <url>http://www.xnat.org</url>
 
