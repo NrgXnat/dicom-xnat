@@ -98,7 +98,7 @@ public class DICOMSessionBuilderTest {
 		assertEquals("RAW", s4_catalog.getContent());
 		assertEquals("DICOM", s4_catalog.getFormat());
 		assertEquals("DICOM", s4_catalog.getLabel());
-		assertEquals("3", scan4.getFieldstrength());
+		assertEquals(Double.valueOf(3.0), Double.valueOf(scan4.getFieldstrength()));
 		assertEquals(Double.valueOf(1.0), scan4.getParameters_voxelres_x());
 		assertEquals(Double.valueOf(1.0), scan4.getParameters_voxelres_y());
 		assertEquals(Double.valueOf(1.0), scan4.getParameters_voxelres_z());
@@ -111,7 +111,6 @@ public class DICOMSessionBuilderTest {
 		assertEquals(Integer.valueOf(8), scan4.getParameters_flip());
 		assertEquals("ORIGINAL\\PRIMARY\\M\\ND\\NORM", scan4.getParameters_imagetype());
 		assertEquals("GR\\IR", scan4.getParameters_scansequence());
-		System.out.println(session);
 //		assertEquals(Integer.valueOf(177), scan4.getFrames());
 		assertEquals("5", scans.get(1).getId());
 		assertEquals("6", scans.get(2).getId());

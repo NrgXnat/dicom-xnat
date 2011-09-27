@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010 Washington University
+ * Copyright (c) 2010,2011 Washington University
  */
 package org.nrg.dcm;
 
@@ -36,8 +36,8 @@ public final class SOPModel {
 	private static final Set<String> PRIMARY_SOP_UIDS = getPrimarySOPUIDs();
 
 	private static final String[] LEAD_SCAN_TYPES = {
-		"mrScanData",
-		"petScanData",
+                "petScanData",
+                "mrScanData",
 		"ctScanData",
 		"xaScanData",
 		"usScanData",
@@ -49,7 +49,7 @@ public final class SOPModel {
 	};
 	
 	private static final String[] LEAD_MODALITIES = {
-		"MR", "PT", "CT", "XA", "US", "RT", "CR", "OPT", "SC", "OT"
+                "PT", "MR", "CT", "XA", "US", "RT", "CR", "OPT", "SC", "OT"
 	};
 
 	private static String getUIDForName(final String name) {
