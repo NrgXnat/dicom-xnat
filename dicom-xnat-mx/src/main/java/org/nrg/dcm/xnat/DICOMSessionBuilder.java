@@ -88,7 +88,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
     // Helpers for building subbeans
     private final static Map<String,BeanBuilder> imageSessionBeanBuilders = Maps.newHashMap();
-    // private final static Map<String,BeanBuilder> imageScanBeanBuilders = Maps.newHashMap();
     static {
         imageSessionBeanBuilders.put("fields/field", new BeanBuilder() {
             public Collection<XnatExperimentdataFieldBean> buildBeans(final ExtAttrValue value) {
@@ -109,22 +108,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     private final static Map<String,Class<? extends XnatImagesessiondataBean>> sopSessionBeanClasses = Maps.newHashMap();
     private final static Map<Class<? extends XnatImagesessiondataBean>,AttrDefs> sessionTypeAttrs = Maps.newHashMap();
     private final static Map<Class<? extends XnatImagesessiondataBean>,Map<String,BeanBuilder>> sessionBeanBuilders = Maps.newHashMap();
-
-    private final static String[] LEAD_SOP_CLASSES = {
-        UID.EnhancedMRImageStorage,
-        UID.MRImageStorage,
-        UID.EnhancedPETImageStorage,
-        UID.PositronEmissionTomographyImageStorage,
-        UID.EnhancedCTImageStorage,
-        UID.CTImageStorage,
-        UID.XRayAngiographicImageStorage,
-        UID.UltrasoundImageStorage,
-        UID.UltrasoundMultiframeImageStorage,
-        UID.RTImageStorage,
-        UID.RTDoseStorage,
-        UID.ComputedRadiographyImageStorage,
-        UID.OphthalmicTomographyImageStorage
-    };
 
     private final static String UNKNOWN_MODALITY = "OT";  // DICOM: Other
 
@@ -323,23 +306,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     }
 
 
-    @Deprecated
-    private static String getLead(final String[] options, final Collection<String> values) {
-        for (int i = 0; i < options.length; i++) {
-            if (values.contains(options[i])) {
-                return options[i];
-            }
-        }
-        // No valid lead value.
-        return null;
-    }
-
-    @Deprecated
-    private static String getLeadSOPClass(final Collection<String> classes) {
-        return getLead(LEAD_SOP_CLASSES, classes);
-    }
-
-
     /*
      * (non-Javadoc)
      * @see java.util.concurrent.Callable#call()
@@ -352,7 +318,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         try {
             final XnatImagesessiondataBean session;
             try {
-                final String leadSOPClass = getLeadSOPClass(store.getUniqueValues(SOPClassUID));
+                final String leadSOPClass = SOPModel.getLeadSOPClass(store.getUniqueValues(SOPClassUID));
                 final XnatImagesessiondataBean sopSession = getInstance(leadSOPClass, sopSessionBeanClasses);
                 if (null == sopSession) {
                     // SOP Class doesn't determine a session type.  Let's try the lead modality.

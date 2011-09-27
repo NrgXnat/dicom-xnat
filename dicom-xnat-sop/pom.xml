@@ -11,7 +11,6 @@
   <artifactId>dicom-xnat-sop</artifactId>
   <version>1.5.4-SNAPSHOT</version>
   <name>dicom-xnat-sop</name>
-  <url>http://www.xnat.org</url>
 
   <build>
     <plugins>
@@ -26,13 +25,6 @@
       </plugin>
     </plugins>
   </build>
-
-  <repositories>
-    <repository>
-      <id>dcm4che</id>
-      <url>http://www.dcm4che.org/maven2/</url>
-    </repository>
-  </repositories>
 
   <dependencies>
     <dependency>

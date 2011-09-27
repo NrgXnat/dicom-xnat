@@ -20,6 +20,34 @@
     <module>dicom-xnat-jmeter</module>
   </modules>
 
+  <issueManagement>
+    <system>FogBugz</system>
+    <url>http://nrg.wustl.edu/fogbugz</url>
+  </issueManagement>
+
+  <developers>
+    <developer>
+      <id>karchie</id>
+      <name>Kevin A. Archie</name>
+      <email>karchie@wustl.edu</email>
+      <organization>Washington University Neuroinformatics Research Group</organization>
+      <organizationUrl>http://nrg.wustl.edu</organizationUrl>
+      <timezone>-6</timezone>
+      <roles>
+	<role>developer</role>
+      </roles>
+    </developer>
+  </developers>
+
+  <scm>
+    <url>http://hg.xnat.org/dicom-xnat</url>
+  </scm>
+
+  <organization>
+    <name>Washington University Neuroinformatics Research Group</name>
+    <url>http://nrg.wustl.edu</url>
+  </organization>
+
   <repositories>
     <repository>
       <id>dcm4che</id>
