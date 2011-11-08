@@ -10,6 +10,10 @@ import java.util.regex.Pattern;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.util.TagUtils;
 import org.nrg.util.SortedSets;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.google.common.base.Strings;
 
 /**
  * 
@@ -17,29 +21,37 @@ import org.nrg.util.SortedSets;
  *
  */
 public class MatchedPatternExtractor implements Extractor {
+    private final Logger logger = LoggerFactory.getLogger(MatchedPatternExtractor.class);
     private final int tag, group;
     private final Pattern pattern;
-    
+
     public MatchedPatternExtractor(final int tag, final Pattern pattern, final int group) {
         this.tag = tag;
         this.pattern = pattern;
         this.group = group;
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
     public String extract(final DicomObject o) {
         final String v = o.getString(tag);
-        if (null == v) {
+        if (Strings.isNullOrEmpty(v)) {
+            logger.trace("no match to {}: null or empty tag", this);
             return null;
         } else {
             final Matcher m = pattern.matcher(v);
-            return m.matches() ? m.group(group) : null;
+            if (m.matches()) {
+                logger.trace("input {} matched rule {}", v, this);
+                return m.group(group);
+            } else {
+                logger.trace("input {} did not match rule {}", v, this);
+                return null;
+            }
         }
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.Extractor#getTags()
@@ -47,7 +59,7 @@ public class MatchedPatternExtractor implements Extractor {
     public SortedSet<Integer> getTags() {
         return SortedSets.singleton(tag);
     }
-    
+
     /*
      * (non-Javadoc)
      * @see java.lang.Object#toString()
