@@ -7,12 +7,14 @@
   <version>1.5.4-SNAPSHOT</version>
   <packaging>pom</packaging>
 
-  <name>dicom-xnat</name>
+  <name>XNAT DICOM support</name>
   <url>http://www.xnat.org</url>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <xnat.dicom.version>1.5.4-SNAPSHOT</xnat.dicom.version>
   </properties>
+
   <modules>
     <module>dicom-xnat-sop</module>
     <module>dicom-xnat-util</module>

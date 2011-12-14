@@ -20,9 +20,14 @@
       <scope>test</scope>
     </dependency>
     <dependency>
+      <groupId>javax.inject</groupId>
+      <artifactId>javax.inject</artifactId>
+      <version>1</version>
+    </dependency>
+    <dependency>
     	<groupId>com.google.guava</groupId>
     	<artifactId>guava</artifactId>
-    	<version>r08</version>
+    	<version>10.0.1</version>
     </dependency>
     <dependency>
       <groupId>dcm4che</groupId>

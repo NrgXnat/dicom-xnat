@@ -6,9 +6,6 @@ package org.nrg.xnat;
 import java.io.File;
 import java.util.regex.Pattern;
 
-import org.nrg.dcm.DicomFileNamer;
-import org.nrg.dcm.xnat.SOPHashDicomFileNamer;
-
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *

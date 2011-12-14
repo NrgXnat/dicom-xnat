@@ -9,10 +9,14 @@ import java.util.SortedSet;
 import org.dcm4che2.data.DicomObject;
 
 import com.google.common.base.Joiner;
+import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSortedSet;
 import com.google.common.collect.Sets;
 
 /**
+ * Extractor that applies its constituent Extractors in order until
+ * one produces a non-null-or-empty value.
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
@@ -20,13 +24,18 @@ public class ChainExtractor implements Extractor {
     private final Iterable<Extractor> extractors;
     private final SortedSet<Integer> tags;
 
-    public ChainExtractor(final Extractor...extractors) {
-        this.extractors = Arrays.asList(extractors);
+    public ChainExtractor(final Iterable<Extractor> extractors) {
+        this.extractors = ImmutableList.copyOf(extractors);
         final SortedSet<Integer> ts = Sets.newTreeSet();
         for (final Extractor extractor : extractors) {
             ts.addAll(extractor.getTags());
         }
         this.tags = ImmutableSortedSet.copyOf(ts);
+
+    }
+
+    public ChainExtractor(final Extractor...extractors) {
+        this(Arrays.asList(extractors));
     }
 
     /* (non-Javadoc)
@@ -35,17 +44,21 @@ public class ChainExtractor implements Extractor {
     public String extract(final DicomObject o) {
         for (final Extractor extractor : extractors) {
             final String v = extractor.extract(o);
-            if (null != v) {
+            if (!Strings.isNullOrEmpty(v)) {
                 return v;
             }
         }
         return null;
     }
-    
+
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.Extractor#getTags()
+     */
     public SortedSet<Integer> getTags() {
         return tags;
     }
-    
+
     /*
      * (non-Javadoc)
      * @see java.lang.Object#toString()
