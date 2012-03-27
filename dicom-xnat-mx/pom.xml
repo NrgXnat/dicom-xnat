@@ -5,11 +5,11 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.4-SNAPSHOT</version>
+    <version>1.5.4</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-mx</artifactId>
-  <version>1.5.4-SNAPSHOT</version>
+  <version>1.5.4</version>
   <name>DICOM metadata translation for XNAT</name>
   <description>Tools for translating DICOM metadata to XNAT</description>
   <build>
@@ -74,7 +74,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>ExtAttr</artifactId>
-      <version>2.0.0</version>
+      <version>2.1.0</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>
@@ -84,7 +84,7 @@
     <dependency>
       <groupId>org.nrg</groupId>
       <artifactId>dicom-xnat-sop</artifactId>
-      <version>1.5.4-SNAPSHOT</version>
+      <version>1.5.4</version>
     </dependency>
     <dependency>
       <groupId>org.nrg</groupId>

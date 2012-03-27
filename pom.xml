@@ -4,7 +4,7 @@
 
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat</artifactId>
-  <version>1.5.4-SNAPSHOT</version>
+  <version>1.5.4</version>
   <packaging>pom</packaging>
 
   <name>XNAT DICOM support</name>
@@ -12,7 +12,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <xnat.dicom.version>1.5.4-SNAPSHOT</xnat.dicom.version>
+    <xnat.dicom.version>1.5.4</xnat.dicom.version>
   </properties>
 
   <modules>
@@ -21,11 +21,6 @@
     <module>dicom-xnat-mx</module>
     <module>dicom-xnat-jmeter</module>
   </modules>
-
-  <issueManagement>
-    <system>FogBugz</system>
-    <url>http://nrg.wustl.edu/fogbugz</url>
-  </issueManagement>
 
   <developers>
     <developer>
