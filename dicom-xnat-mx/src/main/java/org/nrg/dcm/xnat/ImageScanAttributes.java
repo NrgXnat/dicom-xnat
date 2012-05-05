@@ -8,6 +8,8 @@ import org.dcm4che2.data.Tag;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
+import static org.nrg.dcm.Attributes.*;
+
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
@@ -27,5 +29,6 @@ final class ImageScanAttributes {
 		s.add("scanner", Tag.StationName);
 		s.add("scanner/manufacturer", Tag.Manufacturer);
 		s.add("scanner/model", Tag.ManufacturerModelName);
+		s.add(new XnatAttrDef.Time("startTime", SeriesTime));
 	}
 }

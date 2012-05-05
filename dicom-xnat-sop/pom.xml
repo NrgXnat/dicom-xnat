@@ -5,11 +5,11 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.4</version>
+    <version>1.6.0-SNAPSHOT</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-sop</artifactId>
-  <version>1.5.4</version>
+  <version>1.6.0-SNAPSHOT</version>
   <name>dicom-xnat-sop</name>
 
   <build>
@@ -41,7 +41,7 @@
     <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>
-      <version>11.0.1</version>
+      <version>12.0</version>
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>

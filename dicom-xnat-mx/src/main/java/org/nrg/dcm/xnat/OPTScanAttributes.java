@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2006-2010 Washington University
+ * Copyright (c) 2006-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -13,20 +13,19 @@ import org.nrg.dcm.MutableAttrDefs;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 class OPTScanAttributes {
-	private OPTScanAttributes() {} // no instantiation
+    private OPTScanAttributes() {} // no instantiation
 
-	static public AttrDefs get() { return s; }
+    static public AttrDefs get() { return s; }
 
-	static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
+    static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
 
-	static {
-	    s.add("type", new BasicCodedEntryAttributeIndex(new Integer[]{Tag.PerformedProtocolCodeSequence}, "99CZM", "1.0"));
-		s.add(new VoxelResAttribute("parameters/voxelRes"));
-		s.add(new ImageFOVAttribute("parameters/fov"));
-		s.add("laterality", Tag.Laterality);
-		s.add("parameters/illumination_wavelength", Tag.IlluminationWaveLength);
-		s.add("parameters/illumination_power", Tag.IlluminationPower);
-		s.add(new XnatAttrDef.Time("parameters/scanTime", Tag.SeriesTime));
-		s.add("parameters/imageType", Tag.ImageType);
-	}
+    static {
+        s.add("type", new BasicCodedEntryAttributeIndex(new Integer[]{Tag.PerformedProtocolCodeSequence}, "99CZM", "1.0"));
+        s.add(new VoxelResAttribute("parameters/voxelRes"));
+        s.add(new ImageFOVAttribute("parameters/fov"));
+        s.add("laterality", Tag.Laterality);
+        s.add("parameters/illumination_wavelength", Tag.IlluminationWaveLength);
+        s.add("parameters/illumination_power", Tag.IlluminationPower);
+        s.add("parameters/imageType", Tag.ImageType);
+    }
 }

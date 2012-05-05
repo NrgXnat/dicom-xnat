@@ -5,12 +5,12 @@
   <parent>
     <artifactId>dicom-xnat</artifactId>
     <groupId>org.nrg</groupId>
-    <version>1.5.4</version>
+    <version>1.6.0-SNAPSHOT</version>
   </parent>
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat-util</artifactId>
   <name>dicom-xnat-util</name>
-  <version>1.5.4</version>
+  <version>1.6.0-SNAPSHOT</version>
   <url>http://maven.apache.org</url>
   <dependencies>
     <dependency>
@@ -27,7 +27,7 @@
     <dependency>
     	<groupId>com.google.guava</groupId>
     	<artifactId>guava</artifactId>
-    	<version>10.0.1</version>
+    	<version>12.0</version>
     </dependency>
     <dependency>
       <groupId>dcm4che</groupId>

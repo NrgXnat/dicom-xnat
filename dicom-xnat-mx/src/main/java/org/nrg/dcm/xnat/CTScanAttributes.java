@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2008-2011 Washington University
+ * Copyright (c) 2008-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -35,7 +35,6 @@ final class CTScanAttributes {
     static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
 
     static {
-        s.add(new XnatAttrDef.Time("parameters/scanTime", Tag.SeriesTime));
         s.add(new VoxelResAttribute("parameters/voxelRes"));
         s.add(new OrientationAttribute("parameters/orientation"));
         s.add("parameters/rescale/intercept", RESCALE_INTERCEPT);

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009,2010 Washington University
+ * Copyright (c) 2009,2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -12,14 +12,13 @@ import org.nrg.dcm.MutableAttrDefs;
  *
  */
 final class PETScanAttributes {
-	private PETScanAttributes() {}  // no instantation
+    private PETScanAttributes() {}  // no instantation
 
-	static public AttrDefs get() { return s; }
+    static public AttrDefs get() { return s; }
 
-	static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
+    static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
 
-	static {
-		s.add(new XnatAttrDef.Time("parameters/scanTime", Tag.SeriesTime));
-		s.add("parameters/facility", Tag.InstitutionName);
-	}
+    static {
+        s.add("parameters/facility", Tag.InstitutionName);
+    }
 }

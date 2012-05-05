@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2006-2011 Washington University
+ * Copyright (c) 2006-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -21,7 +21,6 @@ class MRScanAttributes {
     static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
 
     static {
-        s.add(new XnatAttrDef.Time("parameters/scanTime", Tag.SeriesTime));
         s.add(new VoxelResAttribute("parameters/voxelRes"));
         s.add(new OrientationAttribute("parameters/orientation"));
         s.add("coil", MR_RECEIVE_COIL_NAME);

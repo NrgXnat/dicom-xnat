@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2008,2010 Washington University
+ * Copyright (c) 2008,2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -14,28 +14,34 @@ import org.nrg.dcm.DicomAttributeIndex;
  *
  */
 class ImageSessionAttributes {
-	private ImageSessionAttributes() {}    // no instantiation
-	static public AttrDefs get() { return s; }
+    private ImageSessionAttributes() {}    // no instantiation
+    static public AttrDefs get() { return s; }
 
-	static final private MutableAttrDefs s = new MutableAttrDefs();
-	static {
-		// xnat:experimentData
-		s.add(new XnatAttrDef.Date("date", Tag.StudyDate));
-		s.add(new XnatAttrDef.Time("time", Tag.StudyTime));
-		s.add("acquisition_site", Tag.InstitutionName);
+    static final private MutableAttrDefs s = new MutableAttrDefs();
+    static {
+        // xnat:experimentData
+        s.add(new XnatAttrDef.Date("date", Tag.StudyDate));
+        s.add(new XnatAttrDef.Time("time", Tag.StudyTime));
+        s.add("acquisition_site", Tag.InstitutionName);
 
-		s.add(new ExtAttrDef.Labeled<DicomAttributeIndex,String>(new XnatAttrDef.Text("fields/field", Tag.StudyComments),
-				"name", "studyComments"));
+        s.add(new ExtAttrDef.Labeled<DicomAttributeIndex,String>(new XnatAttrDef.Text("fields/field", Tag.StudyComments),
+                "name", "studyComments"));
 
-		// xnat:imageSessionData
-		s.add("session_type", Tag.StudyDescription);
-		s.add("modality", Tag.Modality);
+        // xnat:imageSessionData
+        s.add("UID", Tag.StudyInstanceUID);  
+        s.add("session_type", Tag.StudyDescription);
+        s.add("modality", Tag.Modality);
 
-		s.add(new ExtAttrDef.MultiValueWrapper<DicomAttributeIndex,String>(new XnatAttrDef.Text("scanner", Tag.StationName), ","));
-		s.add("scanner/manufacturer", Tag.Manufacturer);
-		s.add("scanner/model", Tag.ManufacturerModelName);
+        s.add(new ExtAttrDef.MultiValueWrapper<DicomAttributeIndex,String>(new XnatAttrDef.Text("scanner", Tag.StationName), ","));
+        s.add("scanner/manufacturer", Tag.Manufacturer);
+        s.add("scanner/model", Tag.ManufacturerModelName);
 
-		s.add("operator", Tag.OperatorsName);
-		s.add("prearchivePath");
-	}
+        s.add("operator", Tag.OperatorsName);
+        s.add("prearchivePath");
+
+        s.add("dcmAccessionNumber", Tag.AccessionNumber);
+        s.add("dcmPatientId", Tag.PatientID);
+        s.add("dcmPatientName", Tag.PatientName);
+        s.add(new XnatAttrDef.Date("dcmPatientBirthDate", Tag.PatientBirthDate));    
+    }
 }
