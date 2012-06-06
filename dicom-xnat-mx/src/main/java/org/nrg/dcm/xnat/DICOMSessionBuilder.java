@@ -9,6 +9,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
+import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
 
 import org.dcm4che2.data.UID;
@@ -30,6 +32,8 @@ import org.nrg.attr.NoUniqueValueException;
 import org.nrg.attr.Utils;
 import org.nrg.dcm.AttrAdapter;
 import org.nrg.dcm.AttrDefs;
+import org.nrg.dcm.EnumeratedMetadataStore.DicomOp;
+import org.nrg.dcm.EnumeratedMetadataStore.UserCanceledOperationException;
 import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
@@ -40,6 +44,7 @@ import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.Rule;
 import org.nrg.io.RelativePathWriterFactory;
 import org.nrg.io.ScanCatalogFileWriterFactory;
+import org.nrg.progress.ProgressUpdater;
 import org.nrg.session.BeanBuilder;
 import org.nrg.ulog.FileMicroLogFactory;
 import org.nrg.ulog.MicroLogFactory;
@@ -237,6 +242,12 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
                 fsdir, writer,
                 sessionAttrDefs, scanAttrDefs);
     }
+    
+    @SuppressWarnings("unchecked")
+    public DICOMSessionBuilder(final File fsdir, final XnatAttrDef[]sessionAttrs, final DicomOp op) 
+    throws IOException,NoUniqueSessionException,SQLException {
+    	this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), op),fsdir, null,Arrays.asList(sessionAttrs),new ArrayList<XnatAttrDef>());
+    }
 
     /**
      * Creates a session builder that sends output to the given Writer.
@@ -279,15 +290,27 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             throw new RuntimeException(e);    // UIDs should require no conversion
         }
     }
+    
+    private static DicomMetadataStore createStore(final File root, final Collection<DicomAttributeIndex> extraTags) 
+    throws IOException,SQLException {
+    	final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
+        tags.addAll(ALL_TAGS);
+        tags.addAll(extraTags);
+        return EnumeratedMetadataStore.createHSQLDBBacked(tags);
+    }
 
     private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags)
     throws IOException,SQLException {
-        final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
-        tags.addAll(ALL_TAGS);
-        tags.addAll(extraTags);
-        final DicomMetadataStore store = EnumeratedMetadataStore.createHSQLDBBacked(tags);
-        store.add(Collections.singleton(root));
-        return store;
+        DicomMetadataStore s = createStore(root,extraTags);
+        s.add(Collections.singleton(root));
+        return s;
+    }
+    
+    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags, DicomOp op) 
+    throws IOException, SQLException {
+    	DicomMetadataStore s = createStore(root, extraTags);
+    	s.add(Collections.singleton(root),op);
+    	return s;
     }
 
     private static SortedSet<DicomAttributeIndex> getTags(final Collection<XnatAttrDef>...attrDefs) {
