@@ -15,7 +15,7 @@ def ignore_dicom(dir, names):
 
 
 def copy_dicom_tree(src, dst):
-"""Copy only the DICOM files from src to dst."""
+    """Copy only the DICOM files from src to dst."""
     # copy session to a study directory
     shutil.copytree(src, dst, ignore=ignore_non_dicom)
     # remove empty subdirectories
@@ -25,7 +25,7 @@ def copy_dicom_tree(src, dst):
 
 
 def study_to_session(datadir, mxlibdir, dst):
-"""Generate an XNAT session XML from a directory of DICOM files."""
+    """Generate an XNAT session XML from a directory of DICOM files."""
     jars = []
     for root, dirnames, filenames in os.walk(mxlibdir):
         jars.extend([os.path.join(root, name)
@@ -44,23 +44,28 @@ def build_mxlib(mxlibdir,
                 rev='tip',
                 name='dicom-xnat',
                 testdata=None):
-"""Build a lib directory for the requested revision of dicom-xnat-mx."""
+    """Build a lib directory for the requested revision of dicom-xnat-mx."""
     try:
         os.makedirs(repodir)
     except OSError as exc:
         if errno.EEXIST == exc.errno: pass
         else: raise
     dxsrcdir = os.path.join(repodir, name)
-    if not os.path.isdir(dxsrcdir):
-        subprocess.call(['hg', 'clone', '-r', rev, src, name], cwd=repodir)
-    mxsrcdir = os.path.join(dxsrcdir, 'dicom-xnat-mx')
-    if testdata:
-        testflag = '-DargLine=-Dsample.data.dir=%s' % testdata
-    else:
-        testflag = '-Dmaven.test.skip'
-    subprocess.call(['mvn', 'clean', 'package', testflag], cwd=dxsrcdir)
-    subprocess.call(['mvn', 'dependency:copy-dependencies', testflag,
-                     '-DoutputDirectory='+mxlibdir], cwd=mxsrcdir)
+    with open(dxsrcdir+'-build.out', 'w') as buildout, \
+            open(dxsrcdir+'-build.err', 'w') as builderr:
+        if not os.path.isdir(dxsrcdir):
+            subprocess.call(['hg', 'clone', '-r', rev, src, name],
+                            stdout=buildout, stderr=builderr, cwd=repodir)
+        mxsrcdir = os.path.join(dxsrcdir, 'dicom-xnat-mx')
+        if testdata:
+            testflag = '-DargLine=-Dsample.data.dir=%s' % testdata
+        else:
+            testflag = '-Dmaven.test.skip'
+        subprocess.call(['mvn', 'clean', 'package', testflag],
+                        stdout=buildout, stderr=builderr, cwd=dxsrcdir)
+        subprocess.call(['mvn', 'dependency:copy-dependencies', testflag,
+                         '-DoutputDirectory='+mxlibdir],
+                        stdout=buildout, stderr=builderr, cwd=mxsrcdir)
 
     # Maven copy-dependencies doesn't get the build product,
     # so copy that now.
@@ -71,7 +76,7 @@ def build_mxlib(mxlibdir,
 
 
 
-def build_sessions(sessiondirs, revs
+def build_sessions(sessiondirs, revs,
                    data_cache=None,
                    clean_cache=False,
                    dst='.',
@@ -80,7 +85,7 @@ def build_sessions(sessiondirs, revs
                    libroot='/tmp/mx-lib',
                    buildtestdata=None,
                    verbose=False):
-"""Build session XMLs for the provided session directories against
+    """Build session XMLs for the provided session directories against
 each of the named revisions."""
     for rev in revs:
         mxlibdir = os.path.join(libroot, rev)
@@ -103,6 +108,7 @@ each of the named revisions."""
                 sys.stdout.flush()
         sessiondir = copydir
         for rev in revs:
+            mxlibdir = os.path.join(libroot, rev)
             if verbose:
                 print rev+'...',
                 sys.stdout.flush()
@@ -122,7 +128,7 @@ def build_sessions_project_arc(revs, projectdir,
                                libroot='/tmp/mx-lib',
                                buildtestdata=None,
                                verbose=False):
-"""Build session XMLs for all session directories in the provided
+    """Build session XMLs for all session directories in the provided
 XNAT project archive directory."""
     sessiondirs = []
     for arc in os.listdir(projectdir):

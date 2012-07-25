@@ -1,11 +1,9 @@
 /**
- * Copyright (c) 2006,2010-2011 Washington University
+ * Copyright (c) 2006,2010-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
-
 import java.util.Map;
-
 
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
@@ -48,6 +46,21 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
     implements XnatAttrDef {
         public Empty(final String name) { super(name); }
     }
+    
+    public static class Labeled extends ExtAttrDef.Labeled<DicomAttributeIndex,String>
+    implements XnatAttrDef {
+        public Labeled(final XnatAttrDef base, final Map<String,String> labels) {
+            super(base, labels);
+        }
+
+        public Labeled(final XnatAttrDef base, final String[] names, final String[] values) {
+            super(base, names, values);
+        }
+
+        public Labeled(final XnatAttrDef base, final String name, final String value) {
+            super(base, name, value);
+        }
+    }
 
     public static class Text extends ExtAttrDef.Text<DicomAttributeIndex,String>
     implements XnatAttrDef {
@@ -81,6 +94,9 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
      */
     public static class Real extends ExtAttrDef.Abstract<DicomAttributeIndex,String>
     implements XnatAttrDef {
+        private static final double DEFAULT_SCALE = 1.0;
+        private double scale = DEFAULT_SCALE;
+
         protected double convertToDouble(final Map<DicomAttributeIndex,String> attrs)
         throws ConversionFailureException {
             final DicomAttributeIndex tag = getAttrs().get(0);
@@ -88,13 +104,13 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
                 throw new ConversionFailureException(tag, "null", getName(),
                 "undefined");
             try {
-                return Double.parseDouble(attrs.get(tag));
+                return scale * Double.parseDouble(attrs.get(tag));
             } catch (NumberFormatException e) {
                 throw new ConversionFailureException(tag, attrs.get(tag), getName(),
                 "not valid real number");
             }
         }
-        
+
         @Override
         public String convertText(final Map<DicomAttributeIndex,String> attrs)
         throws ConversionFailureException {
@@ -102,15 +118,26 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
             return Double.toString(convertToDouble(attrs));
         }
 
-        public Real(String name, DicomAttributeIndex attr) {
+        /**
+         * Sets a scaling factor to be applied to the value at extraction time.
+         * If not set, default scaling factor 1.0 is used.
+         * @param scale
+         * @return this (for method chaining)
+         */
+        public Real setScale(final double scale) {
+            this.scale = scale;
+            return this;
+        }
+        
+        public Real(final String name, final DicomAttributeIndex attr) {
             super(name, attr);
         }   
 
-        public Real(String name, int tag) {
+        public Real(final String name, final int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
     }
-
+    
 
     /**
      * Defines a translation from one DICOM attribute to one external integer value.
