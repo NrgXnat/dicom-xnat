@@ -51,4 +51,21 @@
       <url>http://www.dcm4che.org/maven2/</url>
     </repository>
   </repositories>
+
+  <distributionManagement>
+    <repository>
+      <id>XNAT Server</id>
+      <name>XNAT Maven Library Release</name>
+      <url>
+	http://maven.xnat.org/libs-release-local
+      </url>
+    </repository>
+    <snapshotRepository>
+      <id>XNAT Server</id>
+      <name>XNAT Maven Library Snapshots</name>
+      <url>
+	http://maven.xnat.org/libs-snapshot-local
+      </url>
+    </snapshotRepository>
+  </distributionManagement>
 </project>
