@@ -15,6 +15,7 @@ import org.dcm4che2.data.DicomObjectSequenceElement;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.attr.ConversionFailureException;
 import org.nrg.dcm.DicomAttributeIndex;
 
 /**
@@ -106,7 +107,7 @@ public class BasicCodedEntryAttributeIndexTest {
 	 * Test method for {@link org.nrg.dcm.xnat.BasicCodedEntryAttributeIndex#getString(org.dcm4che2.data.DicomObject)}.
 	 */
 	@Test
-	public void testGetString() {
+	public void testGetString() throws ConversionFailureException {
 		final DicomObject o = new BasicDicomObject();
 		final DicomObject se1 = new BasicDicomObject();
 		se1.putString(Tag.CodeValue, VR.SH, "SD-S2");

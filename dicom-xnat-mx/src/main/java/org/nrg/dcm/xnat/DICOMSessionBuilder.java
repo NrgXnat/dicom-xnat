@@ -3,13 +3,24 @@
  */
 package org.nrg.dcm.xnat;
 
+import static org.nrg.dcm.Attributes.AccessionNumber;
+import static org.nrg.dcm.Attributes.Modality;
+import static org.nrg.dcm.Attributes.PatientComments;
+import static org.nrg.dcm.Attributes.PatientID;
+import static org.nrg.dcm.Attributes.PatientName;
+import static org.nrg.dcm.Attributes.SOPClassUID;
+import static org.nrg.dcm.Attributes.SeriesInstanceUID;
+import static org.nrg.dcm.Attributes.SeriesNumber;
+import static org.nrg.dcm.Attributes.StudyComments;
+import static org.nrg.dcm.Attributes.StudyDescription;
+import static org.nrg.dcm.Attributes.StudyInstanceUID;
+
 import java.io.Closeable;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -21,9 +32,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
-import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
 
+import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.UID;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
@@ -32,23 +43,20 @@ import org.nrg.attr.NoUniqueValueException;
 import org.nrg.attr.Utils;
 import org.nrg.dcm.AttrAdapter;
 import org.nrg.dcm.AttrDefs;
-import org.nrg.dcm.EnumeratedMetadataStore.DicomOp;
-import org.nrg.dcm.EnumeratedMetadataStore.UserCanceledOperationException;
-import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.EnumeratedMetadataStore;
+import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.SOPModel;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.Rule;
 import org.nrg.io.RelativePathWriterFactory;
 import org.nrg.io.ScanCatalogFileWriterFactory;
-import org.nrg.progress.ProgressUpdater;
 import org.nrg.session.BeanBuilder;
 import org.nrg.ulog.FileMicroLogFactory;
-import org.nrg.ulog.MicroLogFactory;
 import org.nrg.ulog.MicroLog;
+import org.nrg.ulog.MicroLogFactory;
 import org.nrg.xdat.bean.XnatCrsessiondataBean;
 import org.nrg.xdat.bean.XnatCtsessiondataBean;
 import org.nrg.xdat.bean.XnatExperimentdataFieldBean;
@@ -59,12 +67,10 @@ import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
 import org.nrg.xdat.bean.XnatUssessiondataBean;
 import org.nrg.xdat.bean.XnatXasessiondataBean;
-
-import static org.nrg.dcm.Attributes.*;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.common.base.Function;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
@@ -244,9 +250,9 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     }
     
     @SuppressWarnings("unchecked")
-    public DICOMSessionBuilder(final File fsdir, final XnatAttrDef[]sessionAttrs, final DicomOp op) 
+    public DICOMSessionBuilder(final File fsdir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn) 
     throws IOException,NoUniqueSessionException,SQLException {
-    	this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), op),fsdir, null,Arrays.asList(sessionAttrs),new ArrayList<XnatAttrDef>());
+    	this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), fn),fsdir, null,Arrays.asList(sessionAttrs),new ArrayList<XnatAttrDef>());
     }
 
     /**
@@ -306,7 +312,8 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         return s;
     }
     
-    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags, DicomOp op) 
+    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
+            Function<DicomObject,DicomObject> op) 
     throws IOException, SQLException {
     	DicomMetadataStore s = createStore(root, extraTags);
     	s.add(Collections.singleton(root),op);
