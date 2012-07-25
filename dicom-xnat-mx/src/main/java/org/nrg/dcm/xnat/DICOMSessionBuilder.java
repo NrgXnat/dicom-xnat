@@ -81,11 +81,27 @@ import com.google.common.collect.Sets;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implements Closeable {
-    private final static String XML_SUFFIX = ".xml";
+    private static final String XML_SUFFIX = ".xml";
+
+    private static final SortedSet<DicomAttributeIndex> ALL_TAGS;
+    
+    // Helpers for building subbeans
+    private static final ImmutableMap<String,? extends BeanBuilder> imageSessionBeanBuilders = ImmutableMap.of("fields/field",
+            new BeanBuilder() {
+        public Collection<XnatExperimentdataFieldBean> buildBeans(final ExtAttrValue value) {
+            final XnatExperimentdataFieldBean field = new XnatExperimentdataFieldBean();
+            final String text = value.getText();
+            if (Strings.isNullOrEmpty(text) || "null".equals(text)) {
+                return Collections.emptyList();
+            } else {
+                field.setField(text);
+                field.setName(value.getAttrs().get("name"));
+                return Collections.singletonList(field);
+            }
+        }
+    });
 
     private final Logger logger = LoggerFactory.getLogger(DICOMSessionBuilder.class);
-
-    private final static SortedSet<DicomAttributeIndex> ALL_TAGS;
 
     private final DicomMetadataStore store;
     private final File fsdir;
@@ -96,24 +112,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     private final MutableAttrDefs scanAttrDefs = new MutableAttrDefs();
     private final RelativePathWriterFactory catalogWriterFactory;
     private final MicroLogFactory logWriterFactory;
-
-    // Helpers for building subbeans
-    private final static Map<String,BeanBuilder> imageSessionBeanBuilders = Maps.newHashMap();
-    static {
-        imageSessionBeanBuilders.put("fields/field", new BeanBuilder() {
-            public Collection<XnatExperimentdataFieldBean> buildBeans(final ExtAttrValue value) {
-                final XnatExperimentdataFieldBean field = new XnatExperimentdataFieldBean();
-                final String text = value.getText();
-                if (Strings.isNullOrEmpty(text) || "null".equals(text)) {
-                    return Collections.emptyList();
-                } else {
-                    field.setField(text);
-                    field.setName(value.getAttrs().get("name"));
-                    return Collections.singletonList(field);
-                }
-            }
-        });
-    }
 
     private final static Map<String,Class<? extends XnatImagesessiondataBean>> modalitySessionBeanClasses = Maps.newHashMap();
     private final static Map<String,Class<? extends XnatImagesessiondataBean>> sopSessionBeanClasses = Maps.newHashMap();
@@ -248,11 +246,11 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
                 fsdir, writer,
                 sessionAttrDefs, scanAttrDefs);
     }
-    
+
     @SuppressWarnings("unchecked")
     public DICOMSessionBuilder(final File fsdir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn) 
     throws IOException,NoUniqueSessionException,SQLException {
-    	this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), fn),fsdir, null,Arrays.asList(sessionAttrs),new ArrayList<XnatAttrDef>());
+        this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), fn),fsdir, null,Arrays.asList(sessionAttrs),new ArrayList<XnatAttrDef>());
     }
 
     /**
@@ -296,10 +294,10 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             throw new RuntimeException(e);    // UIDs should require no conversion
         }
     }
-    
+
     private static DicomMetadataStore createStore(final File root, final Collection<DicomAttributeIndex> extraTags) 
     throws IOException,SQLException {
-    	final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
+        final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.addAll(ALL_TAGS);
         tags.addAll(extraTags);
         return EnumeratedMetadataStore.createHSQLDBBacked(tags);
@@ -311,13 +309,13 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         s.add(Collections.singleton(root));
         return s;
     }
-    
+
     private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
             Function<DicomObject,DicomObject> op) 
     throws IOException, SQLException {
-    	DicomMetadataStore s = createStore(root, extraTags);
-    	s.add(Collections.singleton(root),op);
-    	return s;
+        DicomMetadataStore s = createStore(root, extraTags);
+        s.add(Collections.singleton(root),op);
+        return s;
     }
 
     private static SortedSet<DicomAttributeIndex> getTags(final Collection<XnatAttrDef>...attrDefs) {
@@ -340,7 +338,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * (non-Javadoc)
      * @see java.util.concurrent.Callable#call()
      */
-    @SuppressWarnings("unchecked")
     public XnatImagesessiondataBean call()
     throws IOException,NoUniqueSessionException,SQLException {
         logger.info("Building session for {}", studyInstanceUID);
@@ -495,11 +492,11 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         store.close();
     }
 
-    private static StringBuilder startReport(final Object context, final Object subject) {
-        return new StringBuilder(context.toString()).append(" attribute ").append(subject);
+    private static StringBuilder startReport(final Object context, final ExtAttrDef<?,?> subject) {
+        return new StringBuilder(context.toString()).append(" attribute ").append(subject.getName());
     }
 
-    static void report(final Object context, final Object subject, final Exception e, final MicroLog log) {
+    static void report(final Object context, final ExtAttrDef<?,?> subject, final Exception e, final MicroLog log) {
         try {
             if (e instanceof ConversionFailureException) {
                 report(context, subject, (ConversionFailureException)e, log);
@@ -515,7 +512,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         }
     }
 
-    static void report(final Object context, final Object subject,
+    static void report(final Object context, final ExtAttrDef<?,?> subject,
             final ConversionFailureException e, final MicroLog log) throws IOException {
         final StringBuilder sb = startReport(context, subject);
         sb.append(": DICOM attribute ").append(e.getAttr());
@@ -524,7 +521,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         log.log(sb.toString());
     }
 
-    private static void report(final Object context, final Object subject,
+    private static void report(final Object context, final ExtAttrDef<?,?> subject,
             final NoUniqueValueException e, final MicroLog log) throws IOException {
         final StringBuilder sb = startReport(context, subject);
         if (0 == e.getValues().length) {
