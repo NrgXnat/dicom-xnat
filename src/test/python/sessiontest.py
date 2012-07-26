@@ -35,7 +35,7 @@ def study_to_session(datadir, mxlibdir, dst):
                      'org.nrg.dcm.xnat.DICOMSessionBuilder',
                      datadir])
     shutil.copytree(datadir, dst, ignore=ignore_dicom)
-    shutil.copy(datadir+'.xml', dst)
+    shutil.move(datadir+'.xml', dst)
 
     
 def build_mxlib(mxlibdir,
@@ -133,10 +133,11 @@ XNAT project archive directory."""
     sessiondirs = []
     for arc in os.listdir(projectdir):
         arcpath = os.path.join(projectdir, arc)
-        for f in os.listdir(arcpath):
-            path = os.path.join(arcpath, f)
-            if os.path.isdir(path):
-                sessiondirs.append(path)
+        if os.path.isdir(arcpath):
+            for f in os.listdir(arcpath):
+                path = os.path.join(arcpath, f)
+                if os.path.isdir(path):
+                    sessiondirs.append(path)
     if verbose:
         print 'Building translations for',len(sessiondirs),'sessions'
         sys.stdout.flush()
