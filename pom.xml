@@ -19,7 +19,7 @@
     <module>dicom-xnat-sop</module>
     <module>dicom-xnat-util</module>
     <module>dicom-xnat-mx</module>
-    <module>dicom-xnat-jmeter</module>
+<!--    <module>dicom-xnat-jmeter</module> -->
   </modules>
 
   <developers>
