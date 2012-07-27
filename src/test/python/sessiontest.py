@@ -7,8 +7,9 @@ import difflib, errno, os, shutil, string, subprocess, sys
 
 def ignore_non_dicom(dir, names):
     return [f for f in names if not
-            (os.path.isdir(os.path.join(dir, f)) or f.endswith('.dcm'))]
-
+            (os.path.isdir(os.path.join(dir, f))
+             or f.endswith('.dcm')
+             or f in ['resources', 'subjects'])]
 
 def ignore_dicom(dir, names):
     return [f for f in names if f.endswith('.dcm')]
@@ -19,7 +20,7 @@ def copy_dicom_tree(src, dst):
     # copy session to a study directory
     shutil.copytree(src, dst, ignore=ignore_non_dicom)
     # remove empty subdirectories
-    for root, dirnames, filenames in os.walk(dst):
+    for root, dirnames, filenames in os.walk(dst, topdown=False):
         if not dirnames and not filenames:
             os.rmdir(root)
 
@@ -34,9 +35,15 @@ def study_to_session(datadir, mxlibdir, dst):
     subprocess.call(['java', '-cp', classpath,
                      'org.nrg.dcm.xnat.DICOMSessionBuilder',
                      datadir])
-    shutil.copytree(datadir, dst, ignore=ignore_dicom)
-    shutil.move(datadir+'.xml', dst)
-
+    try:
+        shutil.copytree(datadir, dst, ignore=ignore_dicom)
+        shutil.move(datadir+'.xml', dst)
+    except OSError as exc:
+        if errno.ENOENT == exc.errno:
+            sys.stderr.write('unable to copy {}: {}\n'.format(
+                    os.path.basename(datadir), exc.strerror));
+        else:
+            raise
     
 def build_mxlib(mxlibdir,
                 repodir='/tmp/mx-test-repos',
@@ -58,7 +65,7 @@ def build_mxlib(mxlibdir,
                             stdout=buildout, stderr=builderr, cwd=repodir)
         mxsrcdir = os.path.join(dxsrcdir, 'dicom-xnat-mx')
         if testdata:
-            testflag = '-DargLine=-Dsample.data.dir=%s' % testdata
+            testflag = '-DargLine=-Dsample.data.dir={}'.format(testdata)
         else:
             testflag = '-Dmaven.test.skip'
         subprocess.call(['mvn', 'clean', 'package', testflag],
@@ -114,8 +121,12 @@ each of the named revisions."""
                 sys.stdout.flush()
             study_to_session(sessiondir, mxlibdir,
                              os.path.join(dst,session,rev))
-        if copydir:
-            shutil.rmtree(copydir)
+        if copydir and clean_cache:
+            try:
+                shutil.rmtree(copydir)
+            except OSError as exc:
+                sys.stderr.write('unable to remove {}: {}\n'.format(
+                        copydir, exc.strerror))
         if verbose:
             print 'done.'
             sys.stdout.flush()

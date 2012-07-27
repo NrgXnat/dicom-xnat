@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010,2011 Washington University
+ * Copyright (c) 2010-2012 Washington University
  */
 package org.nrg.dcm;
 
@@ -48,7 +48,11 @@ public final class SOPModel {
         UID.RTImageStorage,
         UID.RTDoseStorage,
         UID.ComputedRadiographyImageStorage,
-        UID.OphthalmicTomographyImageStorage
+        UID.OphthalmicTomographyImageStorage,
+        UID.DigitalMammographyXRayImageStorageForProcessing,
+        UID.DigitalMammographyXRayImageStorageForPresentation,
+        UID.DigitalXRayImageStorageForProcessing,
+        UID.DigitalXRayImageStorageForPresentation,
     };
 
 
@@ -61,12 +65,14 @@ public final class SOPModel {
         "rtImageScanData",
         "crScanData",
         "optScanData",
+        "mgScanData",
+        "dxScanData",
         "scScanData",
         "otherDicomScanData"
     };
 
     private static final String[] LEAD_MODALITIES = {
-        "PT", "MR", "CT", "XA", "US", "RT", "CR", "OPT", "SC", "OT"
+        "PT", "MR", "CT", "XA", "US", "RT", "CR", "OPT", "MG", "DX", "SC", "OT"
     };
 
     private static String getUIDForName(final String name) {

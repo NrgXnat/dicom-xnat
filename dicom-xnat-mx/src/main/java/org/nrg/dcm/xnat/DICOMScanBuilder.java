@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010,2011 Washington University
+ * Copyright (c) 2010-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -95,6 +95,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                 .putAll(imageScanBeanBuilders)
                 .putAll(CTScanAttributes.getBeanBuilders())
                 .build())
+                .put(XnatDxscandataBean.class,imageScanBeanBuilders)
                 .put(XnatDx3dcraniofacialscandataBean.class,imageScanBeanBuilders)
                 .put(XnatEcgscandataBean.class,imageScanBeanBuilders)
                 .put(XnatEpsscandataBean.class,imageScanBeanBuilders)
@@ -268,7 +269,6 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         return scan;
     }
 
-    @SuppressWarnings("unchecked")
     private static File getScanDir(final DicomMetadataStore store, final Map<DicomAttributeIndex,String> scanSpec)
     throws IOException,SQLException {
         final AttrAdapter fileAttrs = new AttrAdapter(store, scanSpec);

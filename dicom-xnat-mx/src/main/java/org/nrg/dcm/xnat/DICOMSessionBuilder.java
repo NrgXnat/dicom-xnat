@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2008-2011 Washington University
+ * Copyright (c) 2008-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -21,7 +21,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -59,8 +58,10 @@ import org.nrg.ulog.MicroLog;
 import org.nrg.ulog.MicroLogFactory;
 import org.nrg.xdat.bean.XnatCrsessiondataBean;
 import org.nrg.xdat.bean.XnatCtsessiondataBean;
+import org.nrg.xdat.bean.XnatDxsessiondataBean;
 import org.nrg.xdat.bean.XnatExperimentdataFieldBean;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
+import org.nrg.xdat.bean.XnatMgsessiondataBean;
 import org.nrg.xdat.bean.XnatMrsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
@@ -166,6 +167,18 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         sessionTypeAttrs.put(XnatOptsessiondataBean.class, OPTSessionAttributes.get());
         sessionBeanBuilders.put(XnatOptsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
 
+        sopSessionBeanClasses.put(UID.DigitalMammographyXRayImageStorageForPresentation, XnatMgsessiondataBean.class);
+        sopSessionBeanClasses.put(UID.DigitalMammographyXRayImageStorageForProcessing, XnatMgsessiondataBean.class);
+        modalitySessionBeanClasses.put("MG", XnatMgsessiondataBean.class);
+        sessionTypeAttrs.put(XnatMgsessiondataBean.class, MGSessionAttributes.get());
+        sessionBeanBuilders.put(XnatMgsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+
+        sopSessionBeanClasses.put(UID.DigitalXRayImageStorageForPresentation, XnatDxsessiondataBean.class);
+        sopSessionBeanClasses.put(UID.DigitalXRayImageStorageForProcessing, XnatDxsessiondataBean.class);
+        modalitySessionBeanClasses.put("DX", XnatDxsessiondataBean.class);
+        sessionTypeAttrs.put(XnatDxsessiondataBean.class, DXSessionAttributes.get());
+        sessionBeanBuilders.put(XnatDxsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.add(SOPClassUID);
         tags.add(SeriesNumber);
@@ -250,7 +263,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     @SuppressWarnings("unchecked")
     public DICOMSessionBuilder(final File fsdir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn) 
     throws IOException,NoUniqueSessionException,SQLException {
-        this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), fn),fsdir, null,Arrays.asList(sessionAttrs),new ArrayList<XnatAttrDef>());
+        this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), fn),fsdir, null,Arrays.asList(sessionAttrs),Collections.<XnatAttrDef>emptyList());
     }
 
     /**
@@ -262,7 +275,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      */
     public DICOMSessionBuilder(final File fsdir, final Writer writer, final XnatAttrDef...sessionAttrs)
     throws IOException,NoUniqueSessionException,SQLException {
-        this(fsdir, writer, Arrays.asList(sessionAttrs), new ArrayList<XnatAttrDef>());
+        this(fsdir, writer, Arrays.asList(sessionAttrs), Collections.<XnatAttrDef>emptyList());
     }
 
     /**

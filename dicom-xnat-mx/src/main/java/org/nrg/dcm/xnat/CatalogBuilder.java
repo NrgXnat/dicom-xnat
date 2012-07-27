@@ -85,7 +85,6 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean,CatD
         this(id, log, store, root, constraints, false);
     }
 
-    @SuppressWarnings("unchecked")
     private static ListMultimap<File,ExtAttrValue>
     getSortedFileValues(final DicomMetadataStore store, final Map<?,String> constraints)
     throws IOException,SQLException {
@@ -105,7 +104,6 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean,CatD
         return fileValues;
     }
 
-    @SuppressWarnings("unchecked")
     private List<ExtAttrValue>
     getCatalogValues(final Map<?,String> constraints) throws IOException {
         final AttrAdapter catalogAttrs = new AttrAdapter(store, constraints);

@@ -4,7 +4,7 @@
 
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat</artifactId>
-  <version>1.6.0-SNAPSHOT</version>
+  <version>1.6.0</version>
   <packaging>pom</packaging>
 
   <name>XNAT DICOM support</name>
@@ -12,7 +12,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <xnat.dicom.version>1.6.0-SNAPSHOT</xnat.dicom.version>
+    <xnat.dicom.version>1.6.0</xnat.dicom.version>
   </properties>
 
   <modules>
@@ -50,22 +50,23 @@
       <id>dcm4che</id>
       <url>http://www.dcm4che.org/maven2/</url>
     </repository>
+    <repository>
+      <id>XNAT Server</id>
+      <name>XNAT Maven Library Release</name>
+      <url>http://maven.xnat.org/libs-release-local</url>
+    </repository>
   </repositories>
 
   <distributionManagement>
     <repository>
       <id>XNAT Server</id>
       <name>XNAT Maven Library Release</name>
-      <url>
-	http://maven.xnat.org/libs-release-local
-      </url>
+      <url>http://maven.xnat.org/libs-release-local</url>
     </repository>
     <snapshotRepository>
       <id>XNAT Server</id>
       <name>XNAT Maven Library Snapshots</name>
-      <url>
-	http://maven.xnat.org/libs-snapshot-local
-      </url>
+      <url>http://maven.xnat.org/libs-snapshot-local</url>
     </snapshotRepository>
   </distributionManagement>
 </project>

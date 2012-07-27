@@ -3,14 +3,12 @@
  */
 package org.nrg.dcm.xnat;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.nrg.dcm.DicomAttributes.IMAGE_ORIENTATION_PATIENT;
 
-import java.util.Arrays;
 import java.util.Collections;
 
 import org.junit.Test;
-
-import static org.nrg.dcm.DicomAttributes.*;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
