@@ -3,30 +3,46 @@
  */
 package org.nrg.dcm.xnat;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 
 import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.attr.BasicExtAttrValue;
+import org.nrg.attr.NoUniqueValueException;
 import org.nrg.dcm.DicomAttributeIndex;
 
 import static org.nrg.dcm.DicomAttributes.*;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-final class VoxelResAttribute extends XnatAttrDef.Abstract {
+final class VoxelResAttribute extends XnatAttrDef.Abstract<Map<String,Double>> {
     VoxelResAttribute(final String name) {
         super(name, PIXEL_SPACING, SLICE_THICKNESS);
     }
 
-    @Override
-    public ExtAttrValue convert(final Map<DicomAttributeIndex,String> attrs)
-    throws ConversionFailureException {
-        final String vrxy = attrs.get(PIXEL_SPACING);
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.Foldable#start()
+     */
+    public Map<String,Double> start() { return Maps.newLinkedHashMap(); }
+
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String,Double> foldl(final Map<String,Double> a,
+            final Map<? extends DicomAttributeIndex,? extends String> m)
+                    throws ExtAttrException {
+        final String vrxy = m.get(PIXEL_SPACING);
         if (null == vrxy) {
             throw new ConversionFailureException(PIXEL_SPACING, null,
                     getName(), "Pixel Spacing attribute undefined");
@@ -36,32 +52,44 @@ final class VoxelResAttribute extends XnatAttrDef.Abstract {
             throw new ConversionFailureException(PIXEL_SPACING, vrxy,
                     "Expect two values separated by delimiter \\");
         }
-        final float x, y, z;
+        final double x, y, z;
         try {
-            x = Float.parseFloat(xy[0]);
-            y = Float.parseFloat(xy[1]);
+            x = Double.parseDouble(xy[0]);
+            y = Double.parseDouble(xy[1]);
         } catch (NumberFormatException e) {
             throw new ConversionFailureException(PIXEL_SPACING, vrxy,
                     getName(), "cannot be translated to real numbers");
         }
-        final String sliceThickness = attrs.get(SLICE_THICKNESS);
+        final String sliceThickness = m.get(SLICE_THICKNESS);
         if (null == sliceThickness) {
             throw new ConversionFailureException(SLICE_THICKNESS, null,
                     getName(), "Slice Thickness attribute undefined");
         }
         try {
-            z = Float.parseFloat(attrs.get(SLICE_THICKNESS));
+            z = Double.parseDouble(m.get(SLICE_THICKNESS));
         } catch (NumberFormatException e) {
             throw new ConversionFailureException(SLICE_THICKNESS,
-                    attrs.get(SLICE_THICKNESS), getName(),
-            "cannot be translated to a real number");
+                    m.get(SLICE_THICKNESS), getName(),
+                    "cannot be translated to a real number");
+        }   	
+        final Map<String,Double> v = ImmutableMap.of("x", x, "y", y, "z", z);
+        if (null == v) {
+            return a;
+        } else if (a.isEmpty() || a.equals(v)) {
+            return v;
+        } else {
+            throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
         }
-        return new BasicExtAttrValue(getName(), null,
-                ImmutableMap.of("x", Float.toString(x), "y", Float.toString(y), "z", Float.toString(z)));
     }
 
-    @Override
-    public String convertText(final Map<DicomAttributeIndex,String> attrs) {
-        return null;
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.EvaluableAttrDef#apply(java.lang.Object)
+     */
+    public Iterable<ExtAttrValue> apply(final Map<String,Double> a) {
+        return Collections.<ExtAttrValue>singletonList(new BasicExtAttrValue(getName(), null,
+                ImmutableMap.of("x", String.valueOf(a.get("x")),
+                        "y", String.valueOf(a.get("y")),
+                        "z", String.valueOf(a.get("z")))));
     }
 }

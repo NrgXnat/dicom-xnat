@@ -1,11 +1,14 @@
 /**
- * Copyright (c) 2008,2010 Washington University
+ * Copyright (c) 2008-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
+import java.util.Arrays;
 import java.util.Map;
 
-import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrException;
+import org.nrg.attr.ExtAttrValue;
+import org.nrg.attr.NoUniqueValueException;
 import org.nrg.dcm.DicomAttributeIndex;
 
 import com.google.common.base.Function;
@@ -14,7 +17,7 @@ import com.google.common.base.Function;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class MapperConditionalAttrDef extends AbstractConditionalAttrDef {
+public class MapperConditionalAttrDef extends AbstractConditionalAttrDef<String> {
     private final Function<String,String> mapper;
 
     /**
@@ -31,17 +34,41 @@ public class MapperConditionalAttrDef extends AbstractConditionalAttrDef {
 
     /*
      * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef.Abstract#convertText(java.util.Map)
+     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
      */
-    public String convertText(Map<DicomAttributeIndex,String> vals)
-    throws ConversionFailureException {
+    public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+        return applyString(a);
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+     */
+    public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+            throws ExtAttrException {
+        String v = null;
         for (final Rule rule : this) {
-            final String val = rule.getValue(vals);
+            final String val = rule.getValue(m);
             if (null != val) {
                 final String match = mapper.apply(val);
-                if (null != match) return match;
+                if (null != match) {
+                    v = match;
+                    break;
+                }
             }
         }
-        return null;
+        if (null == v) {
+            return a;
+        } else if (a == null || a.equals(v)) {
+            return v;
+        } else {
+            throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
+        }
     }
+
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.Foldable#start()
+     */
+    public String start() { return null; }
 }

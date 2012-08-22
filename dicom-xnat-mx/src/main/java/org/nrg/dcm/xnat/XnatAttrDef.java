@@ -3,14 +3,28 @@
  */
 package org.nrg.dcm.xnat;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 
+import org.nrg.attr.AbstractExtAttrDef;
+import org.nrg.attr.AttributesOnlyAttrDef;
+import org.nrg.attr.ConstantAttrDef;
 import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.EvaluableAttrDef;
 import org.nrg.attr.ExtAttrDef;
+import org.nrg.attr.ExtAttrException;
+import org.nrg.attr.ExtAttrValue;
+import org.nrg.attr.IntegerExtAttrDef;
+import org.nrg.attr.LabeledAttrDef;
+import org.nrg.attr.NoUniqueValueException;
+import org.nrg.attr.OptionalAttrDef;
+import org.nrg.attr.RealExtAttrDef;
+import org.nrg.attr.SingleValueTextAttr;
+import org.nrg.attr.TextWithAttrsAttrDef;
+import org.nrg.attr.Utils;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.FixedDicomAttributeIndex;
-
-import com.google.common.base.Strings;
 
 /**
  * Specifies an external (e.g., XNAT) attribute in terms of underlying
@@ -23,8 +37,8 @@ import com.google.common.base.Strings;
  *      each equal to the value of a single DICOM attribute
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
-public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
-    public abstract static class Abstract extends ExtAttrDef.Abstract<DicomAttributeIndex,String>
+public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
+    public abstract static class Abstract<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>
     implements XnatAttrDef {
         public Abstract(final String name, final DicomAttributeIndex...attrs) {
             super(name, attrs);
@@ -35,37 +49,44 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
         }
     }
 
-    public static class Constant extends ExtAttrDef.Constant<DicomAttributeIndex,String>
+    public static class Constant extends ConstantAttrDef<DicomAttributeIndex>
     implements XnatAttrDef {
         public Constant(final String name, final String value) {
             super(name,value);
         }
     }
 
-    public static class Empty extends ExtAttrDef.Empty<DicomAttributeIndex,String>
+    public static class Empty extends ConstantAttrDef<DicomAttributeIndex>
     implements XnatAttrDef {
-        public Empty(final String name) { super(name); }
+        public Empty(final String name) { super(name, null); }
     }
-    
-    public static class Labeled extends ExtAttrDef.Labeled<DicomAttributeIndex,String>
+
+    public static class Labeled<A> extends LabeledAttrDef<DicomAttributeIndex,String,A>
     implements XnatAttrDef {
-        public Labeled(final XnatAttrDef base, final Map<String,String> labels) {
+        public Labeled(final EvaluableAttrDef<DicomAttributeIndex,String,A> base, final Map<String,String> labels) {
             super(base, labels);
         }
 
-        public Labeled(final XnatAttrDef base, final String[] names, final String[] values) {
-            super(base, names, values);
+        public static <A> Labeled<A> wrap(final EvaluableAttrDef<DicomAttributeIndex,String,A> base,
+                final Map<String,String> labels) {
+            return new Labeled<A>(base, labels);
         }
 
-        public Labeled(final XnatAttrDef base, final String name, final String value) {
-            super(base, name, value);
+        public static <A> Labeled<A> wrap(final EvaluableAttrDef<DicomAttributeIndex,String,A> base,
+                final String[] names, final String[] values) {
+            return new Labeled<A>(base, Utils.zipmap(names, values));
+        }
+
+        public static <A> Labeled<A> wrap(final EvaluableAttrDef<DicomAttributeIndex,String,A> base,
+                final String name, final String value) {
+            return new Labeled<A>(base, Collections.singletonMap(name, value));
         }
     }
 
-    public static class Text extends ExtAttrDef.Text<DicomAttributeIndex,String>
+    public static class Text extends SingleValueTextAttr<DicomAttributeIndex>
     implements XnatAttrDef {
         public Text(final String name, final DicomAttributeIndex attr, final String format) {
-            super(name, attr, format);
+            super(name, attr, true, format);
         }
 
         public Text(final String name, final DicomAttributeIndex attr) {
@@ -79,11 +100,21 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
         public Text(final String name, final int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
+        
+        /*
+         * (non-Javadoc)
+         * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
+         *
+        @Override
+        public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+            return super.apply(a);
+        }
+        */
     }
 
-    public static final class OptionalWrapper
-    extends ExtAttrDef.OptionalWrapper<DicomAttributeIndex,String> implements XnatAttrDef {
-        public OptionalWrapper(final XnatAttrDef attr) {
+    public static final class Optional<A>
+    extends OptionalAttrDef<DicomAttributeIndex,String,A> implements XnatAttrDef {
+        public Optional(final EvaluableAttrDef<DicomAttributeIndex,String,A> attr) {
             super(attr);
         }
     }
@@ -92,43 +123,8 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
      * Defines a translation from one DICOM attribute to one external numeric
      * value; throws an exception if the value is not a valid number
      */
-    public static class Real extends ExtAttrDef.Abstract<DicomAttributeIndex,String>
+    public static class Real extends RealExtAttrDef<DicomAttributeIndex>
     implements XnatAttrDef {
-        private static final double DEFAULT_SCALE = 1.0;
-        private double scale = DEFAULT_SCALE;
-
-        protected double convertToDouble(final Map<DicomAttributeIndex,String> attrs)
-        throws ConversionFailureException {
-            final DicomAttributeIndex tag = getAttrs().get(0);
-            if (attrs.get(tag) == null)
-                throw new ConversionFailureException(tag, "null", getName(),
-                "undefined");
-            try {
-                return scale * Double.parseDouble(attrs.get(tag));
-            } catch (NumberFormatException e) {
-                throw new ConversionFailureException(tag, attrs.get(tag), getName(),
-                "not valid real number");
-            }
-        }
-
-        @Override
-        public String convertText(final Map<DicomAttributeIndex,String> attrs)
-        throws ConversionFailureException {
-            assert getAttrs().size() == 1 : "Real attribute must have exactly one tag";
-            return Double.toString(convertToDouble(attrs));
-        }
-
-        /**
-         * Sets a scaling factor to be applied to the value at extraction time.
-         * If not set, default scaling factor 1.0 is used.
-         * @param scale
-         * @return this (for method chaining)
-         */
-        public Real setScale(final double scale) {
-            this.scale = scale;
-            return this;
-        }
-        
         public Real(final String name, final DicomAttributeIndex attr) {
             super(name, attr);
         }   
@@ -136,39 +132,26 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
         public Real(final String name, final int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
+        
+        /*
+         * (non-Javadoc)
+         * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
+         *
+        @Override
+        public Iterable<ExtAttrValue> apply(final Double a) throws ExtAttrException {
+            return super.apply(a);
+        }
+        */
     }
-    
+
 
     /**
      * Defines a translation from one DICOM attribute to one external integer value.
      * Constructor throws ConversionFailureException if the value cannot be converted to an integer
      */
-    public static class Int
-    extends ExtAttrDef.Abstract<DicomAttributeIndex,String> implements XnatAttrDef {
-        private final String defaultValue;
-
-        @Override
-        public String convertText(final Map<DicomAttributeIndex,String> attrs)
-        throws ConversionFailureException {
-            assert getAttrs().size() == 1 : "Integer attribute must have exactly one tag";
-            final DicomAttributeIndex tag = getAttrs().get(0);
-            final String val = attrs.get(tag);
-            if (!Strings.isNullOrEmpty(val)) {
-                try {
-                    return Integer.toString(Integer.parseInt(val));
-                } catch (NumberFormatException e) {
-                    try {
-                        return Integer.toString((int)Float.parseFloat(val));
-                    } catch (NumberFormatException e1) {
-                        throw new ConversionFailureException(tag, val, getName(), "cannot be converted to valid integer");
-                    }
-                }				
-            } else if (null != defaultValue) {
-                return defaultValue;
-            } else {
-                throw new ConversionFailureException(tag, "null", getName(), "undefined");				
-            }
-        }
+    public static class Int extends IntegerExtAttrDef<DicomAttributeIndex>
+    implements XnatAttrDef {
+        private final Integer defaultValue;
 
         public Int(String name, DicomAttributeIndex index) {
             this(name, index, null);
@@ -184,7 +167,16 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
 
         public Int(String name, DicomAttributeIndex index, Integer defaultValue) {
             super(name, index);
-            this.defaultValue = null == defaultValue ? null : defaultValue.toString();
+            this.defaultValue = defaultValue;
+        }
+
+        /*
+         * (non-Javadoc)
+         * @see org.nrg.attr.NumericExtAttrDef#apply(java.lang.Number)
+         *
+         */
+        public Iterable<ExtAttrValue> apply(final Integer i) throws ExtAttrException {
+            return null == i ? super.apply(defaultValue) : super.apply(i);
         }
     }
 
@@ -193,38 +185,55 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
      * Defines a translation from DICOM to XML date format
      * Constructor throws ConversionFailureException if value cannot be converted
      */
-    public static class Date extends ExtAttrDef.Abstract<DicomAttributeIndex,String>
+    public static class Date extends AbstractExtAttrDef<DicomAttributeIndex,String,String>
     implements XnatAttrDef {
-        @SuppressWarnings("fallthrough")
-        @Override
-        public String convertText(final Map<DicomAttributeIndex,String> attrs)
-        throws ConversionFailureException {
-            final String format = "%1$4s-%2$2s-%3$2s";
-            assert getAttrs().size() == 1 : "Date attribute must have exactly one tag";
-            final DicomAttributeIndex tag = getAttrs().get(0);
-            final String dcm = attrs.get(tag);
-            if (dcm == null)
-                throw new ConversionFailureException(tag, "null", getName(), "undefined");
-            switch (dcm.length()) {
-            case 8: // DICOM v. 3.0 and later
-                return String.format(format, dcm.substring(0,4), dcm.substring(4,6), dcm.substring(6,8));
+        private final DicomAttributeIndex index;
 
-            case 10:  // old DICOM
-                if (dcm.charAt(4) == '.' && dcm.charAt(7) == '.')
-                    return String.format(format, dcm.substring(0,4), dcm.substring(5,7), dcm.substring(8,10));
-                // else fall through to throw exception
-
-            default:
-                throw new ConversionFailureException(tag, dcm, getName(), "invalid");
-            }
-        }
-
-        public Date(String name, DicomAttributeIndex index) {
+        public Date(final String name, final DicomAttributeIndex index) {
             super(name, index);
+            this.index = index;
         }
 
         public Date(String name, int tag) { 
             this(name, new FixedDicomAttributeIndex(tag));
+        }
+
+        public String start() { return null; }
+
+        public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+                throws ExtAttrException {
+            final String v = m.get(index);
+            if (null == v) {
+                return a;
+            } else if (null == a || a.equals(v)) {
+                return v;
+            } else {
+                throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
+            }   
+        }
+
+        public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+            if (a == null) {
+                throw new NoUniqueValueException(getName());
+            }
+            final String format = "%1$4s-%2$2s-%3$2s";
+            final String xsddate;
+            switch (a.length()) {
+            case 8: // DICOM v. 3.0 and later
+                xsddate = String.format(format, a.substring(0,4), a.substring(4,6), a.substring(6,8));
+                break;
+
+            case 10:  // old DICOM
+                if (a.charAt(4) == '.' && a.charAt(7) == '.') {
+                    xsddate = String.format(format, a.substring(0,4), a.substring(5,7), a.substring(8,10));
+                    break;
+                }
+                // else fall through to throw exception
+
+            default:
+                throw new ConversionFailureException(index, a, getName(), "invalid");
+            }
+            return applyString(xsddate);
         }
     }
 
@@ -232,34 +241,53 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
      * Defines a translation from DICOM to XML time format
      * Constructor throws ConversionFailureException if value cannot be converted
      */
-    public static class Time extends ExtAttrDef.Abstract<DicomAttributeIndex,String>
+    public static class Time extends AbstractExtAttrDef<DicomAttributeIndex,String,String>
     implements XnatAttrDef {
-        //   @SuppressWarnings("fallthrough")
-        @Override
-        public String convertText(final Map<DicomAttributeIndex,String> attrs)
-        throws ConversionFailureException {
-            final String format = "%1$2s:%2$2s:%3$2s";
-            assert getAttrs().size() == 1 : "Time attribute must have exactly one tag";
-            final DicomAttributeIndex tag = getAttrs().get(0);
-            final String dcm = attrs.get(tag);
-            if (dcm == null)
-                throw new ConversionFailureException(tag, "null", getName(), "undefined");
-            if (dcm.indexOf(':') > 0) {
-                // looks like old DICOM format
-                if (dcm.length() >= 8 && dcm.charAt(2) == ':' && dcm.charAt(4) == ':')
-                    return dcm.substring(0,9);    // essentially same as XML format
-            } else if (dcm.length() >= 6) {
-                return String.format(format, dcm.substring(0,2), dcm.substring(2,4), dcm.substring(4,6));
-            }
-            throw new ConversionFailureException(tag, dcm, getName(), "invalid");
-        }
+        private final DicomAttributeIndex index;
 
         public Time(String name, DicomAttributeIndex index) {
             super(name, index);
+            this.index = index;
         }
 
         public Time(String name, int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
+        }
+
+        public String start() { return null; }
+
+        public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+                throws ExtAttrException {
+            final String v = m.get(index);
+            if (null == v) {
+                return a;
+            } else if (null == a || a.equals(v)) {
+                return v;
+            } else {
+                throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
+            }   
+        }
+
+        public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+            if (a == null) {
+                throw new NoUniqueValueException(getName());
+            }
+            final String format = "%1$2s:%2$2s:%3$2s";
+            final String xsdtime;
+            if (a.indexOf(':') > 0) {
+                // looks like old DICOM format
+                if (a.length() >= 8 && a.charAt(2) == ':' && a.charAt(4) == ':') {
+                    xsdtime = a.substring(0,9);    // essentially same as XML format
+                } else {
+                    throw new ConversionFailureException(index, a, getName(), "invalid");
+                }
+            } else if (a.length() >= 6) {
+                xsdtime = String.format(format, a.substring(0,2), a.substring(2,4), a.substring(4,6));
+            } else {
+                throw new ConversionFailureException(index, a, getName(), "invalid");
+
+            }
+            return applyString(xsdtime);
         }
     }
 
@@ -268,9 +296,9 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
      * have no text, only attributes.
      */
     public static class AttributesOnly
-    extends ExtAttrDef.AttributesOnly<DicomAttributeIndex,String> implements XnatAttrDef{
+    extends AttributesOnlyAttrDef<DicomAttributeIndex,String> implements XnatAttrDef{
         public AttributesOnly(String name, String[] attrs, DicomAttributeIndex[] tags) {
-            super(name,attrs,tags);
+            super(name,attrs,tags,true);
         }
 
         public AttributesOnly(String name, String[] attrs, Integer[] tags) {
@@ -283,14 +311,14 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex,String> {
     }
 
     public static class ValueWithAttributes
-    extends ExtAttrDef.TextWithAttributes<DicomAttributeIndex,String> implements XnatAttrDef {
+    extends TextWithAttrsAttrDef<DicomAttributeIndex,String> implements XnatAttrDef {
         public ValueWithAttributes(String name, DicomAttributeIndex textindex,
                 final String[] attrs, final DicomAttributeIndex...indices) {
-            super(name, textindex, attrs, indices);
+            super(name, textindex, attrs, indices, true);
         }
 
         public ValueWithAttributes(String name, DicomAttributeIndex texti, final String attr, final DicomAttributeIndex...indices) {
-            super(name, texti, new String[]{attr}, indices);
+            super(name, texti, new String[]{attr}, indices, true);
         }
 
         public ValueWithAttributes(String name, Integer valuev, final String[] attrs, final Integer[] nattrs) {

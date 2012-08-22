@@ -1,12 +1,11 @@
 /**
- * Copyright (c) 2011 Washington University
+ * Copyright (c) 2011-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
-import java.util.Map;
-
 import org.dcm4che2.data.Tag;
-import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrException;
+import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.FixedDicomAttributeIndex;
 import org.nrg.dcm.xnat.XnatAttrDef.Real;
@@ -28,12 +27,6 @@ extends Real implements XnatAttrDef {
         super("fieldStrength", MAGNETIC_FIELD_STRENGTH);
     }
 
-    @Override
-    protected double convertToDouble(final Map<DicomAttributeIndex,String> attrs)
-    throws ConversionFailureException {
-        return roundToHalf(degauss(super.convertToDouble(attrs)));
-    }
-    
     /**
      * Some scanners use Gauss for magnetic field units even
      * though the standard requires Tesla. 
@@ -43,7 +36,7 @@ extends Real implements XnatAttrDef {
     private double degauss(final double f) {
         return f >= GAUSS_THRESH ? (f/10000.) : f;
     }
-    
+
     /**
      * Round to the nearest 0.5
      * @param f double value
@@ -52,4 +45,25 @@ extends Real implements XnatAttrDef {
     private double roundToHalf(final double f) {
         return Math.round(f*2.0)/2.0;
     }
+
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.RealExtAttrDef#valueOf(java.lang.String)
+     */
+    @Override
+    public Double valueOf(final String s) {
+        return roundToHalf(degauss(Double.valueOf(s)));
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
+     * 
+     * Another in-principle-unnecessary redefinition to avoid AbstractMethodError.
+     *
+    @Override
+    public Iterable<ExtAttrValue> apply(final Double d) throws ExtAttrException {
+        return super.apply(d);
+    }
+    */
 }

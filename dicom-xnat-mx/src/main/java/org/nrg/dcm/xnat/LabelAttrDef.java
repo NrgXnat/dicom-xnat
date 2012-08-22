@@ -1,32 +1,37 @@
 /**
- * Copyright (c) 2009,2010 Washington University
+ * Copyright (c) 2009-2012 Washington University
  */
 package org.nrg.dcm.xnat;
 
-import java.util.Map;
-
-import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.BasicExtAttrValue;
+import org.nrg.attr.EvaluableAttrDef;
+import org.nrg.attr.ExtAttrValue;
+import org.nrg.attr.TransformingExtAttrDef;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.xnat.Labels;
 
+import com.google.common.base.Function;
+
 /**
- * Attribute value is changed to be a valid XNAT label.
+ * Changes contained attribute value to a valid XNAT label.
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public final class LabelAttrDef extends XnatAttrDef.Abstract implements XnatAttrDef {
-	private final XnatAttrDef underlying;
+public final class LabelAttrDef<A> extends TransformingExtAttrDef<DicomAttributeIndex,String,A> implements XnatAttrDef {
+    public LabelAttrDef(final EvaluableAttrDef<DicomAttributeIndex,String,A> underlying) {
+        super(underlying, new Function<ExtAttrValue,ExtAttrValue>() {
+            public ExtAttrValue apply(final ExtAttrValue v) {
+                return new BasicExtAttrValue(v.getName(), Labels.toLabelChars(v.getText()), v.getAttrs());
+            }
+        });
+    }
 
-	public LabelAttrDef(final XnatAttrDef underlying) {
-		super(underlying.getName(), underlying.getAttrs().toArray(new DicomAttributeIndex[0]));
-		this.underlying = underlying;
-	}
+    public static <A> LabelAttrDef<A> wrap(final EvaluableAttrDef<DicomAttributeIndex,String,A> underlying) {
+        return new LabelAttrDef<A>(underlying);
+    }
 
-	/* (non-Javadoc)
-	 * @see org.nrg.attr.ExtAttrDef#convertText(java.util.Map)
-	 */
-	public String convertText(final Map<DicomAttributeIndex,String> vals)
-	throws ConversionFailureException {
-		return Labels.toLabelChars(underlying.convertText(vals));
-	}
+    @SuppressWarnings("unchecked")
+    public static LabelAttrDef<?> wrap(final XnatAttrDef underlying) {
+        return wrap((EvaluableAttrDef<DicomAttributeIndex,String,?>)underlying);
+    }
 }

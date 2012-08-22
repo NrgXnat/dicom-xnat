@@ -229,9 +229,9 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
 
         final Map<DicomAttributeIndex,String> scanSpec = Collections.singletonMap(SeriesInstanceUID, series.getUID());
 
-        final Map<ExtAttrDef<DicomAttributeIndex,String>,Exception> scanFailures = Maps.newHashMap();
+        final Map<ExtAttrDef<DicomAttributeIndex>,Throwable> scanFailures = Maps.newHashMap();
         final List<ExtAttrValue> scanValues = org.nrg.session.SessionBuilder.getValues(scanAttrs, scanSpec, scanFailures);
-        for (final Map.Entry<ExtAttrDef<DicomAttributeIndex,String>,Exception> me: scanFailures.entrySet()) {
+        for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>,Throwable> me: scanFailures.entrySet()) {
             DICOMSessionBuilder.report("scan " + id, me.getKey(), me.getValue(), ulog);
         }
 

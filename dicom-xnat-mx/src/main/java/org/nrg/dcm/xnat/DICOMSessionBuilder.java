@@ -85,7 +85,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     private static final String XML_SUFFIX = ".xml";
 
     private static final SortedSet<DicomAttributeIndex> ALL_TAGS;
-    
+
     // Helpers for building subbeans
     private static final ImmutableMap<String,? extends BeanBuilder> imageSessionBeanBuilders = ImmutableMap.of("fields/field",
             new BeanBuilder() {
@@ -178,7 +178,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         modalitySessionBeanClasses.put("DX", XnatDxsessiondataBean.class);
         sessionTypeAttrs.put(XnatDxsessiondataBean.class, DXSessionAttributes.get());
         sessionBeanBuilders.put(XnatDxsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
-        
+
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.add(SOPClassUID);
         tags.add(SeriesNumber);
@@ -246,7 +246,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             final File fsdir, final Writer writer,
             final Collection<XnatAttrDef> sessionAttrDefs,
             final Collection<XnatAttrDef> scanAttrDefs)
-    throws IOException,NoUniqueSessionException,SQLException {
+                    throws IOException,NoUniqueSessionException,SQLException {
         this(store, getStudyInstanceUID(store), fsdir, writer, sessionAttrDefs, scanAttrDefs);
     }
 
@@ -254,7 +254,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     public DICOMSessionBuilder(final File fsdir, final Writer writer,
             final Collection<XnatAttrDef> sessionAttrDefs,
             final Collection<XnatAttrDef> scanAttrDefs)
-    throws IOException,NoUniqueSessionException,SQLException {
+                    throws IOException,NoUniqueSessionException,SQLException {
         this(getStore(fsdir, getTags(sessionAttrDefs, scanAttrDefs)),
                 fsdir, writer,
                 sessionAttrDefs, scanAttrDefs);
@@ -262,7 +262,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
     @SuppressWarnings("unchecked")
     public DICOMSessionBuilder(final File fsdir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn) 
-    throws IOException,NoUniqueSessionException,SQLException {
+            throws IOException,NoUniqueSessionException,SQLException {
         this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), fn),fsdir, null,Arrays.asList(sessionAttrs),Collections.<XnatAttrDef>emptyList());
     }
 
@@ -274,7 +274,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * @throws IOException
      */
     public DICOMSessionBuilder(final File fsdir, final Writer writer, final XnatAttrDef...sessionAttrs)
-    throws IOException,NoUniqueSessionException,SQLException {
+            throws IOException,NoUniqueSessionException,SQLException {
         this(fsdir, writer, Arrays.asList(sessionAttrs), Collections.<XnatAttrDef>emptyList());
     }
 
@@ -286,12 +286,12 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * @throws IOException
      */
     public DICOMSessionBuilder(final File fsdir, final XnatAttrDef...sessionAttrs)
-    throws IOException,NoUniqueSessionException,SQLException {
+            throws IOException,NoUniqueSessionException,SQLException {
         this(fsdir, null, sessionAttrs);
     }
 
     private static String getStudyInstanceUID(final DicomMetadataStore store)
-    throws IOException,NoUniqueSessionException,SQLException {
+            throws IOException,NoUniqueSessionException,SQLException {
         try {
             final Set<String> uids = store.getUniqueValues(StudyInstanceUID);
             if (uids.isEmpty()) {
@@ -309,7 +309,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     }
 
     private static DicomMetadataStore createStore(final File root, final Collection<DicomAttributeIndex> extraTags) 
-    throws IOException,SQLException {
+            throws IOException,SQLException {
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.addAll(ALL_TAGS);
         tags.addAll(extraTags);
@@ -317,7 +317,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     }
 
     private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags)
-    throws IOException,SQLException {
+            throws IOException,SQLException {
         DicomMetadataStore s = createStore(root,extraTags);
         s.add(Collections.singleton(root));
         return s;
@@ -325,7 +325,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
     private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
             Function<DicomObject,DicomObject> op) 
-    throws IOException, SQLException {
+                    throws IOException, SQLException {
         DicomMetadataStore s = createStore(root, extraTags);
         s.add(Collections.singleton(root),op);
         return s;
@@ -352,7 +352,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * @see java.util.concurrent.Callable#call()
      */
     public XnatImagesessiondataBean call()
-    throws IOException,NoUniqueSessionException,SQLException {
+            throws IOException,NoUniqueSessionException,SQLException {
         logger.info("Building session for {}", studyInstanceUID);
         final MicroLog sessionLog = logWriterFactory.getLog("dcmtoxnat.log");
         try {
@@ -367,8 +367,8 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
                     if (null == session) {
                         final String message = "Session builder not implemented for SOP class "
-                            + store.getUniqueValues(SOPClassUID)
-                            + " or modality " + store.getUniqueValues(Modality);
+                                + store.getUniqueValues(SOPClassUID)
+                                + " or modality " + store.getUniqueValues(Modality);
                         logger.error(message);
                         sessionLog.log(message);
                         return null;
@@ -385,11 +385,11 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             sessionAttrs.add(sessionAttrDefs);
             sessionAttrs.add(sessionTypeAttrs.get(session.getClass()));
 
-            final Map<ExtAttrDef<DicomAttributeIndex,String>,Exception> failures = Maps.newHashMap();
+            final Map<ExtAttrDef<DicomAttributeIndex>,Throwable> failures = Maps.newHashMap();
             final List<ExtAttrValue> sessionValues = getValues(sessionAttrs, failures);
-            for (final Map.Entry<ExtAttrDef<DicomAttributeIndex,String>,Exception> me: failures.entrySet()) {
+            for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>,Throwable> me: failures.entrySet()) {
                 if ("UID".equals(me.getKey().getName())) {
-                    final Exception cause = me.getValue();
+                    final Throwable cause = me.getValue();
                     if (cause instanceof NoUniqueValueException) {
                         throw new NoUniqueSessionException(((NoUniqueValueException)cause).getValues());
                     } else {
@@ -505,19 +505,19 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         store.close();
     }
 
-    private static StringBuilder startReport(final Object context, final ExtAttrDef<?,?> subject) {
+    private static StringBuilder startReport(final Object context, final ExtAttrDef<?> subject) {
         return new StringBuilder(context.toString()).append(" attribute ").append(subject.getName());
     }
 
-    static void report(final Object context, final ExtAttrDef<?,?> subject, final Exception e, final MicroLog log) {
+    static void report(final Object context, final ExtAttrDef<?> subject, final Throwable t, final MicroLog log) {
         try {
-            if (e instanceof ConversionFailureException) {
-                report(context, subject, (ConversionFailureException)e, log);
-            } else if (e instanceof NoUniqueValueException) {
-                report(context, subject, (NoUniqueValueException)e, log);
+            if (t instanceof ConversionFailureException) {
+                report(context, subject, (ConversionFailureException)t, log);
+            } else if (t instanceof NoUniqueValueException) {
+                report(context, subject, (NoUniqueValueException)t, log);
             } else {
                 final StringBuilder sb = startReport(context, subject);
-                sb.append(" could not be resolved :").append(e);
+                sb.append(" could not be resolved :").append(t);
                 log.log(sb.toString());
             }
         } catch (IOException e1) {
@@ -525,7 +525,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         }
     }
 
-    static void report(final Object context, final ExtAttrDef<?,?> subject,
+    static void report(final Object context, final ExtAttrDef<?> subject,
             final ConversionFailureException e, final MicroLog log) throws IOException {
         final StringBuilder sb = startReport(context, subject);
         sb.append(": DICOM attribute ").append(e.getAttr());
@@ -534,7 +534,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         log.log(sb.toString());
     }
 
-    private static void report(final Object context, final ExtAttrDef<?,?> subject,
+    private static void report(final Object context, final ExtAttrDef<?> subject,
             final NoUniqueValueException e, final MicroLog log) throws IOException {
         final StringBuilder sb = startReport(context, subject);
         if (0 == e.getValues().length) {
@@ -643,7 +643,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             }
             LoggerFactory.getLogger(DICOMSessionBuilder.class).debug("starting");
             final DICOMSessionBuilder psb = new DICOMSessionBuilder(f, new FileWriter(out),
-                    new LabelAttrDef(project), new LabelAttrDef(subject), new LabelAttrDef(session));
+                    LabelAttrDef.wrap(project), LabelAttrDef.wrap(subject), LabelAttrDef.wrap(session));
             psb.setIsInPrearchive(Boolean.parseBoolean(System.getProperty("is.prearc", "true")));
             psb.run();
             psb.close();

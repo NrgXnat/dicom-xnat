@@ -6,13 +6,16 @@ package org.nrg.dcm.xnat;
 import static org.junit.Assert.*;
 
 import java.util.Arrays;
+import java.util.Collections;
 
 import org.junit.Test;
+import org.nrg.attr.AbstractExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
 
 import static org.nrg.dcm.Attributes.*;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -25,7 +28,7 @@ public class ImageFOVAttributeTest {
     @Test
     public void testImageFOVAttribute() {
         final XnatAttrDef imageFOV = new ImageFOVAttribute("fov");
-        assertEquals(Arrays.asList(Rows, Cols), imageFOV.getAttrs());
+        assertEquals(ImmutableSet.of(Rows, Cols), imageFOV.getAttrs());
     }
 
     /**
@@ -35,19 +38,9 @@ public class ImageFOVAttributeTest {
     public void testConvertMapOfDicomAttributeIndexString() throws Exception {
         final XnatAttrDef fovDef = new ImageFOVAttribute("fov");
 
-        final ExtAttrValue fov = fovDef.convert(ImmutableMap.of(Rows, "64", Cols, "80"));
+        final Iterable<ExtAttrValue> fovseq = AbstractExtAttrDef.foldl(fovDef, Collections.singleton(ImmutableMap.of(Rows, "64", Cols, "80")));
+        final ExtAttrValue fov = fovseq.iterator().next();
         assertEquals(ImmutableMap.of("x", "80", "y", "64"), fov.getAttrs());
         assertNull(fov.getText());
     }
-
-    /**
-     * Test method for {@link org.nrg.dcm.xnat.ImageFOVAttribute#convertText(java.util.Map)}.
-     */
-    @Test
-    public void testConvertTextMapOfDicomAttributeIndexString() throws Exception {
-        final XnatAttrDef fovDef = new ImageFOVAttribute("fov");
-        final String text = fovDef.convertText(ImmutableMap.of(Rows, "64", Cols, "80"));
-        assertNull(text);
-    }
-
 }

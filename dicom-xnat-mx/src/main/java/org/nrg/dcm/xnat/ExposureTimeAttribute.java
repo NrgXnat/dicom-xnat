@@ -3,10 +3,14 @@
  */
 package org.nrg.dcm.xnat;
 
+import java.util.Arrays;
 import java.util.Map;
 
 import org.dcm4che2.data.Tag;
 import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrException;
+import org.nrg.attr.ExtAttrValue;
+import org.nrg.attr.NoUniqueValueException;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomAttributes;
 import org.slf4j.Logger;
@@ -18,7 +22,7 @@ import com.google.common.base.Strings;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-class ExposureTimeAttribute extends XnatAttrDef.Abstract {
+class ExposureTimeAttribute extends XnatAttrDef.Abstract<Double> {
     private final Logger logger = LoggerFactory.getLogger(ExposureTimeAttribute.class);
 
     public ExposureTimeAttribute(final String name, final String modality, int functionalSequenceTag) {
@@ -31,32 +35,56 @@ class ExposureTimeAttribute extends XnatAttrDef.Abstract {
         }
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#convertText(java.util.Map)
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
      */
-    public String convertText(Map<DicomAttributeIndex,String> vals)
-    throws ConversionFailureException {
+    @Override
+    public Iterable<ExtAttrValue> apply(final Double a) throws ExtAttrException {
+        return super.apply(a);
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+     */
+    public Double foldl(final Double a, final Map<? extends DicomAttributeIndex,? extends String> m)
+    throws ExtAttrException {
+        Double dv = null;
         ConversionFailureException cfe = null;
-        for (final Map.Entry<DicomAttributeIndex,String> me : vals.entrySet()) {
+        for (final Map.Entry<? extends DicomAttributeIndex,? extends String> me : m.entrySet()) {
             final String v = me.getValue();
             if (!Strings.isNullOrEmpty(v)) {
                 try {
                     final String name = me.getKey().getAttributeName(null);
                     if (name.endsWith("Time") || name.endsWith("Time_ms")) {
-                        return Double.toString(Double.parseDouble(v));
+                        dv = Double.parseDouble(v);
                     } else if (name.endsWith("Time_us")) {
-                        return Double.toString(Double.parseDouble(v)/1000.0);
+                        dv = Double.parseDouble(v)/1000.0;
                     }
-                 } catch (NumberFormatException e) {
+                    break;
+                } catch (NumberFormatException e) {
                     logger.debug("couldn't parse exposure time from " + v, e);
                     cfe = new ConversionFailureException(me.getKey(), v, "not a valid number");
                 }
             }
         }
-        if (null != cfe) {
-            throw cfe;
+        if (null == dv) {
+            if (null != cfe) {
+                throw cfe;
+            } else {
+                return a;
+            }
+        } else if (null == a || a.equals(dv)) {
+            return dv;
         } else {
-            throw new ConversionFailureException(this, null, "no exposure time defined");
-        }
+            throw new NoUniqueValueException(getName(), Arrays.asList(a, dv));
+        }        
     }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.attr.Foldable#start()
+     */
+    public Double start() { return null; }
 }

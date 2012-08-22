@@ -3,18 +3,26 @@
  */
 package org.nrg.dcm.xnat;
 
+import static org.nrg.dcm.Attributes.EchoNumbers;
+import static org.nrg.dcm.Attributes.EchoTime;
+
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import org.nrg.attr.BasicExtAttrValue;
 import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
-import org.nrg.attr.ExtAttrDef.Multiplex;
+import org.nrg.attr.NoUniqueValueException;
 import org.nrg.dcm.DicomAttributeIndex;
-import org.nrg.dcm.xnat.XnatAttrDef.Abstract;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import static org.nrg.dcm.Attributes.*;
+import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 
 /**
  * Multiplex attribute for Echo Time (TE).  If multiple values are present, this is
@@ -23,9 +31,9 @@ import static org.nrg.dcm.Attributes.*;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public final class MREchoTimeAttribute extends Abstract implements XnatAttrDef,
-Multiplex<DicomAttributeIndex,String> {
-    private static final String meFormat = "MultiEcho_TE%s";
+public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,Double>> {
+    private static final String meFormat = "MultiEcho_TE%d";
+    private final Logger logger = LoggerFactory.getLogger(MREchoTimeAttribute.class);
 
     /**
      * @param name
@@ -35,42 +43,58 @@ Multiplex<DicomAttributeIndex,String> {
         super("parameters/te", EchoTime, EchoNumbers);
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef.Abstract#convertText(java.util.Map)
-     */
-    @Override
-    public String convertText(final Map<DicomAttributeIndex,String> attrs)
-    throws ConversionFailureException {
-        if (null == attrs.get(EchoTime)) {
-            throw new ConversionFailureException(EchoTime, "null", getName(), "undefined");
+    public Map<Integer,Double> start() { return Maps.newTreeMap(); }
+
+    public Map<Integer,Double> foldl(final Map<Integer,Double> a, final Map<? extends DicomAttributeIndex,? extends String> m)
+            throws ExtAttrException {
+        final String sTE = m.get(EchoTime);
+        if (null == sTE) {
+            return a;
         }
+        final Double te;
         try {
-            final float val = Float.parseFloat(attrs.get(EchoTime));
-            return Float.toString(val);
+            te = Double.parseDouble(sTE);
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(EchoTime, attrs.get(EchoTime), getName(),
-            "not valid real number");
+            throw new ConversionFailureException(EchoTime, sTE, getName(), "not valid real number");
+        }
+        final String sEchoNum = m.get(EchoNumbers);
+        Integer echoNum;
+        if (Strings.isNullOrEmpty(sEchoNum)) {
+            echoNum = 0;
+        } else {
+            try {
+                echoNum = Integer.parseInt(sEchoNum);
+            } catch (NumberFormatException e) {
+                logger.error("unable to parse DICOM attribute Echo Numbers", e);
+                echoNum = 0;
+            }
+        }
+        if (!a.containsKey(echoNum)) {
+            a.put(echoNum, te);
+            return a;
+        } else if (te.equals(a.get(echoNum))) {
+            return a;
+        } else {
+            throw new NoUniqueValueException(getName() + "[" + echoNum + "]", Arrays.asList(a.get(echoNum), te));
         }
     }
 
-
-    private static final Pattern nonWordCharsPattern = Pattern.compile("[^\\w]");
-
-    private static String toWordChars(final String in) {
-        return null == in ? null : nonWordCharsPattern.matcher(in).replaceAll("_");
+    public Iterable<ExtAttrValue> apply(final Map<Integer,Double> a) throws ExtAttrException {
+        final List<ExtAttrValue> vals = Lists.newArrayList();
+        if (a.isEmpty()) {
+            throw new NoUniqueValueException(getName());
+        } else if (1 == a.size()) {
+            for (final Map.Entry<Integer,Double> me : a.entrySet()) {
+                vals.add(new BasicExtAttrValue(getName(), String.valueOf(me.getValue())));
+            }
+        } else {
+            for (final Map.Entry<Integer,Double> me : a.entrySet()) {
+                vals.add(new BasicExtAttrValue("parameters/addParam", 
+                        String.valueOf(me.getValue()),
+                        Collections.singletonMap("name",
+                                String.format(meFormat, me.getKey()))));
+            }
+        }
+        return vals;
     }
-
-    /* (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef.Multiplex#demultiplex(java.util.Map)
-     */
-    public ExtAttrValue demultiplex(Map<DicomAttributeIndex,String> vals)
-    throws ConversionFailureException {
-        return new BasicExtAttrValue("parameters/addParam", convertText(vals),
-                Collections.singletonMap("name", String.format(meFormat, toWordChars(vals.get(EchoNumbers)))));
-    }
-
-    /* (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef.Multiplex#getIndexAttribute()
-     */
-    public DicomAttributeIndex getIndexAttribute() { return EchoNumbers; }
 }

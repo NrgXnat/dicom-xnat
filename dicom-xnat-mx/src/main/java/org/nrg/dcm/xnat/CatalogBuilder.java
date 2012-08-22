@@ -108,9 +108,9 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean,CatD
     getCatalogValues(final Map<?,String> constraints) throws IOException {
         final AttrAdapter catalogAttrs = new AttrAdapter(store, constraints);
         catalogAttrs.add(CatalogAttributes.get());
-        final Map<ExtAttrDef<DicomAttributeIndex,String>,Exception> catalogFailures = Maps.newHashMap();
+        final Map<ExtAttrDef<DicomAttributeIndex>,Throwable> catalogFailures = Maps.newHashMap();
         final List<ExtAttrValue> catalogValues = org.nrg.session.SessionBuilder.getValues(catalogAttrs, catalogFailures);
-        for (final Map.Entry<ExtAttrDef<DicomAttributeIndex,String>,Exception> me: catalogFailures.entrySet()) {
+        for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>,Throwable> me: catalogFailures.entrySet()) {
             DICOMSessionBuilder.report(id, me.getKey(), me.getValue(), log);
         }
         return catalogValues;
