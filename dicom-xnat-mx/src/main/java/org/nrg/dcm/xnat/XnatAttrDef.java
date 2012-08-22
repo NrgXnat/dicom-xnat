@@ -16,6 +16,7 @@ import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.attr.IntegerExtAttrDef;
+import org.nrg.attr.KeyValueAttrDef;
 import org.nrg.attr.LabeledAttrDef;
 import org.nrg.attr.NoUniqueValueException;
 import org.nrg.attr.OptionalAttrDef;
@@ -327,6 +328,26 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
 
         public ValueWithAttributes(String name, Integer valuev, String attr, Integer...tags) {
             this(name, valuev, new String[]{attr}, tags);
+        }
+    }
+    
+    public static class AddParam<A>
+    extends KeyValueAttrDef<DicomAttributeIndex,Object,A> implements XnatAttrDef {
+        public AddParam(final EvaluableAttrDef<DicomAttributeIndex,Object,A> base) {
+            super("parameters/addParam", base);
+        }
+        
+        @SuppressWarnings("unchecked")
+        public static <A> AddParam<A> wrap(final EvaluableAttrDef<DicomAttributeIndex,?,A> base) {
+            return new AddParam<A>((EvaluableAttrDef<DicomAttributeIndex,Object,A>)base);
+        }
+        
+        public static AddParam<?> wrap(final String name, final DicomAttributeIndex attr) {
+            return wrap(new SingleValueTextAttr<DicomAttributeIndex>(name, attr));
+        }
+        
+        public static AddParam<?> wrap(final DicomAttributeIndex attr) {
+            return wrap(new SingleValueTextAttr<DicomAttributeIndex>(attr.getAttributeName(null), attr));
         }
     }
 }
