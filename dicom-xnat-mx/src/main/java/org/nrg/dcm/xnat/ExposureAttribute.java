@@ -39,9 +39,8 @@ class ExposureAttribute extends XnatAttrDef.Abstract<Double> {
      * (non-Javadoc)
      * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
      */
-    @Override
     public Iterable<ExtAttrValue> apply(final Double a) throws ExtAttrException {
-        return super.apply(a);
+        return applyDouble(a);
     }
     
     /*
