@@ -2,18 +2,18 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <xnat.dicom.version>1.6.2-SNAPSHOT</xnat.dicom.version>
+  </properties>
+
   <groupId>org.nrg</groupId>
   <artifactId>dicom-xnat</artifactId>
-  <version>1.6.0</version>
+  <version>1.6.2-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>XNAT DICOM support</name>
   <url>http://www.xnat.org</url>
-
-  <properties>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <xnat.dicom.version>1.6.0</xnat.dicom.version>
-  </properties>
 
   <modules>
     <module>dicom-xnat-sop</module>

@@ -34,7 +34,6 @@ import java.util.SortedSet;
 import java.util.regex.Pattern;
 
 import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.UID;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
@@ -53,9 +52,8 @@ import org.nrg.dcm.xnat.AbstractConditionalAttrDef.Rule;
 import org.nrg.io.RelativePathWriterFactory;
 import org.nrg.io.ScanCatalogFileWriterFactory;
 import org.nrg.session.BeanBuilder;
-import org.nrg.ulog.FileMicroLogFactory;
+import org.nrg.sl4fj.PrintWriterLogger;
 import org.nrg.ulog.MicroLog;
-import org.nrg.ulog.MicroLogFactory;
 import org.nrg.xdat.bean.XnatCrsessiondataBean;
 import org.nrg.xdat.bean.XnatCtsessiondataBean;
 import org.nrg.xdat.bean.XnatDxsessiondataBean;
@@ -64,6 +62,7 @@ import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.XnatMgsessiondataBean;
 import org.nrg.xdat.bean.XnatMrsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
+import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
 import org.nrg.xdat.bean.XnatUssessiondataBean;
@@ -74,7 +73,9 @@ import org.slf4j.LoggerFactory;
 import com.google.common.base.Function;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.SetMultimap;
 import com.google.common.collect.Sets;
 
 /**
@@ -112,72 +113,45 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     private final MutableAttrDefs sessionAttrDefs = new MutableAttrDefs();
     private final MutableAttrDefs scanAttrDefs = new MutableAttrDefs();
     private final RelativePathWriterFactory catalogWriterFactory;
-    private final MicroLogFactory logWriterFactory;
 
-    private final static Map<String,Class<? extends XnatImagesessiondataBean>> modalitySessionBeanClasses = Maps.newHashMap();
-    private final static Map<String,Class<? extends XnatImagesessiondataBean>> sopSessionBeanClasses = Maps.newHashMap();
     private final static Map<Class<? extends XnatImagesessiondataBean>,AttrDefs> sessionTypeAttrs = Maps.newHashMap();
     private final static Map<Class<? extends XnatImagesessiondataBean>,Map<String,BeanBuilder>> sessionBeanBuilders = Maps.newHashMap();
 
     private final static String UNKNOWN_MODALITY = "OT";  // DICOM: Other
 
     static {
-        sopSessionBeanClasses.put(UID.MRImageStorage, XnatMrsessiondataBean.class);
-        sopSessionBeanClasses.put(UID.EnhancedMRImageStorage, XnatMrsessiondataBean.class);
-        modalitySessionBeanClasses.put("MR", XnatMrsessiondataBean.class);
         sessionTypeAttrs.put(XnatMrsessiondataBean.class, MRSessionAttributes.get());
-        sessionBeanBuilders.put(XnatMrsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatMrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.PositronEmissionTomographyImageStorage, XnatPetsessiondataBean.class);
-        sopSessionBeanClasses.put(UID.EnhancedPETImageStorage, XnatPetsessiondataBean.class);
-        modalitySessionBeanClasses.put("PT", XnatPetsessiondataBean.class);
         sessionTypeAttrs.put(XnatPetsessiondataBean.class, PETSessionAttributes.get());
-        sessionBeanBuilders.put(XnatPetsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatPetsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.CTImageStorage, XnatCtsessiondataBean.class);
-        sopSessionBeanClasses.put(UID.EnhancedCTImageStorage, XnatCtsessiondataBean.class);
-        modalitySessionBeanClasses.put("CT", XnatCtsessiondataBean.class);
+        sessionTypeAttrs.put(XnatPetmrsessiondataBean.class, PETMRSessionAttributes.get());
+        sessionBeanBuilders.put(XnatPetmrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
         sessionTypeAttrs.put(XnatCtsessiondataBean.class, CTSessionAttributes.get());
-        sessionBeanBuilders.put(XnatCtsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatCtsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.XRayAngiographicImageStorage, XnatXasessiondataBean.class);
-        modalitySessionBeanClasses.put("XA", XnatXasessiondataBean.class);
         sessionTypeAttrs.put(XnatXasessiondataBean.class, XASessionAttributes.get());
-        sessionBeanBuilders.put(XnatXasessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatXasessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.UltrasoundImageStorage, XnatUssessiondataBean.class);
-        sopSessionBeanClasses.put(UID.UltrasoundMultiframeImageStorage, XnatUssessiondataBean.class);
-        modalitySessionBeanClasses.put("US", XnatUssessiondataBean.class);
         sessionTypeAttrs.put(XnatUssessiondataBean.class, USSessionAttributes.get());
-        sessionBeanBuilders.put(XnatUssessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatUssessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.RTImageStorage, XnatRtsessiondataBean.class);
-        sopSessionBeanClasses.put(UID.RTDoseStorage, XnatRtsessiondataBean.class);
-        modalitySessionBeanClasses.put("RT", XnatRtsessiondataBean.class);
         sessionTypeAttrs.put(XnatRtsessiondataBean.class, RTSessionAttributes.get());
-        sessionBeanBuilders.put(XnatRtsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatRtsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.ComputedRadiographyImageStorage, XnatCrsessiondataBean.class);
-        modalitySessionBeanClasses.put("CR", XnatCrsessiondataBean.class);
         sessionTypeAttrs.put(XnatCrsessiondataBean.class, CRSessionAttributes.get());
-        sessionBeanBuilders.put(XnatCrsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatCrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.OphthalmicTomographyImageStorage, XnatOptsessiondataBean.class);
-        modalitySessionBeanClasses.put("OPT", XnatOptsessiondataBean.class);
         sessionTypeAttrs.put(XnatOptsessiondataBean.class, OPTSessionAttributes.get());
-        sessionBeanBuilders.put(XnatOptsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatOptsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.DigitalMammographyXRayImageStorageForPresentation, XnatMgsessiondataBean.class);
-        sopSessionBeanClasses.put(UID.DigitalMammographyXRayImageStorageForProcessing, XnatMgsessiondataBean.class);
-        modalitySessionBeanClasses.put("MG", XnatMgsessiondataBean.class);
         sessionTypeAttrs.put(XnatMgsessiondataBean.class, MGSessionAttributes.get());
-        sessionBeanBuilders.put(XnatMgsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatMgsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-        sopSessionBeanClasses.put(UID.DigitalXRayImageStorageForPresentation, XnatDxsessiondataBean.class);
-        sopSessionBeanClasses.put(UID.DigitalXRayImageStorageForProcessing, XnatDxsessiondataBean.class);
-        modalitySessionBeanClasses.put("DX", XnatDxsessiondataBean.class);
         sessionTypeAttrs.put(XnatDxsessiondataBean.class, DXSessionAttributes.get());
-        sessionBeanBuilders.put(XnatDxsessiondataBean.class, Maps.newHashMap(imageSessionBeanBuilders));
+        sessionBeanBuilders.put(XnatDxsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.add(SOPClassUID);
@@ -195,27 +169,12 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     }
 
 
-    private static <K,C> C getInstance(final K key,
-            final Map<String,Class<? extends C>> classes) {
-        final Class<? extends C> clazz = classes.get(key);
-        if (null == clazz) {
-            return null;
-        } else {
-            try {
-                return clazz.newInstance();
-            } catch (InstantiationException e) {
-                throw new RuntimeException(e);
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }
-
-
     private static final Comparator<DicomAttributeIndex> COMPARATOR = new DicomAttributeIndex.Comparator();
     private static SortedSet<DicomAttributeIndex> newAttributeIndexSortedSet() {
         return Sets.newTreeSet(null == COMPARATOR ? new DicomAttributeIndex.Comparator() : COMPARATOR);
     }
+
+    private final List<XnatImagesessiondataBeanFactory> sessionBeanFactories = Lists.newArrayList();
 
     /**
      * Creates a session builder that sends output to the given Writer.
@@ -239,7 +198,6 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         this.sessionAttrDefs.addAll(sessionAttrDefs);
         this.scanAttrDefs.addAll(scanAttrDefs);
         this.catalogWriterFactory = new ScanCatalogFileWriterFactory(fsdir);
-        this.logWriterFactory = new FileMicroLogFactory(fsdir);
     }
 
     public DICOMSessionBuilder(final DicomMetadataStore store,
@@ -346,6 +304,38 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         return ALL_TAGS;
     }
 
+    /**
+     * Creates a session bean object for the named study
+     * @param store
+     * @param ulog
+     * @return
+     * @throws IOException
+     * @throws SQLException
+     */
+    private XnatImagesessiondataBean makeSessionBean(final Iterable<XnatImagesessiondataBeanFactory> factories,
+            final String studyInstanceUID,
+            final Logger sessionLogger)
+            throws IOException,SQLException {
+        // Try complex and custom rules first
+        for (final XnatImagesessiondataBeanFactory factory : factories) {
+            final XnatImagesessiondataBean sessionbean = factory.create(store, studyInstanceUID);
+            if (null != sessionbean) {
+                return sessionbean;
+            }
+        }
+
+        // Nothing worked; try to explain what happened.
+        final Map<DicomAttributeIndex,ConversionFailureException> failures = Maps.newLinkedHashMap();
+        final SetMultimap<DicomAttributeIndex,String> vals = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID),
+                Arrays.asList(SOPClassUID, Modality), failures);
+        for (final Map.Entry<DicomAttributeIndex,ConversionFailureException> fme : failures.entrySet()) {
+            sessionLogger.error("unable to convert attribute " + fme.getKey(), fme.getValue());
+        }
+
+        sessionLogger.error("Session builder not implemented for SOP class {} or modality {}", vals.get(SOPClassUID), vals.get(Modality));
+        return null;
+    }
+
 
     /*
      * (non-Javadoc)
@@ -354,32 +344,15 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     public XnatImagesessiondataBean call()
             throws IOException,NoUniqueSessionException,SQLException {
         logger.info("Building session for {}", studyInstanceUID);
-        final MicroLog sessionLog = logWriterFactory.getLog("dcmtoxnat.log");
+        final PrintWriterLogger sessionLog = new PrintWriterLogger(new File(fsdir, "dcmtoxnat.log"));
+        sessionBeanFactories.add(new XnatPetmrImagesessiondataBeanFactory());
+        sessionBeanFactories.add(new SOPMapXnatImagesessiondataBeanFactory(sessionLog));
+        sessionBeanFactories.add(new ModalityMapXnatImagesessiondataBeanFactory(sessionLog));
         try {
-            final XnatImagesessiondataBean session;
-            try {
-                final String leadSOPClass = SOPModel.getLeadSOPClass(store.getUniqueValues(SOPClassUID));
-                final XnatImagesessiondataBean sopSession = getInstance(leadSOPClass, sopSessionBeanClasses);
-                if (null == sopSession) {
-                    // SOP Class doesn't determine a session type.  Let's try the lead modality.
-                    final String modality = SOPModel.getLeadModality(store.getUniqueValues(Modality));
-                    session = getInstance(modality, modalitySessionBeanClasses);
-
-                    if (null == session) {
-                        final String message = "Session builder not implemented for SOP class "
-                                + store.getUniqueValues(SOPClassUID)
-                                + " or modality " + store.getUniqueValues(Modality);
-                        logger.error(message);
-                        sessionLog.log(message);
-                        return null;
-                    }
-                } else {
-                    session = sopSession;
-                }
-            } catch (ConversionFailureException e) {
-                throw new RuntimeException("no conversion necessary for SOP Class UID", e);
+            final XnatImagesessiondataBean session = makeSessionBean(sessionBeanFactories, studyInstanceUID, logger);
+            if (null == session) {
+                throw new NoUniqueSessionException("no session type identified");
             }
-
             final AttrAdapter sessionAttrs = new AttrAdapter(store,
                     Collections.singletonMap(StudyInstanceUID, studyInstanceUID));
             sessionAttrs.add(sessionAttrDefs);
