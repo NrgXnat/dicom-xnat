@@ -18,6 +18,7 @@ import org.nrg.xdat.bean.XnatMrsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
+import org.nrg.xdat.bean.XnatSrsessiondataBean;
 import org.nrg.xdat.bean.XnatUssessiondataBean;
 import org.nrg.xdat.bean.XnatXasessiondataBean;
 import org.slf4j.Logger;
@@ -50,6 +51,7 @@ public final class SOPMapXnatImagesessiondataBeanFactory extends
             .put(UID.DigitalMammographyXRayImageStorageForProcessing, XnatMgsessiondataBean.class)
             .put(UID.DigitalXRayImageStorageForPresentation, XnatDxsessiondataBean.class)
             .put(UID.DigitalXRayImageStorageForProcessing, XnatDxsessiondataBean.class)
+            .put(UID.EnhancedSRStorage, XnatSrsessiondataBean.class)
             .build();
 
     private final static Function<Set<String>,String> LEAD_SOP_EXTRACTOR = new Function<Set<String>,String>() {

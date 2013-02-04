@@ -3,6 +3,11 @@
  */
 package org.nrg.dcm.xnat;
 
+import static org.nrg.dcm.Attributes.Modality;
+import static org.nrg.dcm.Attributes.SOPClassUID;
+import static org.nrg.dcm.Attributes.SeriesInstanceUID;
+import static org.nrg.dcm.Attributes.SeriesNumber;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -59,14 +64,12 @@ import org.nrg.xdat.bean.XnatRfscandataBean;
 import org.nrg.xdat.bean.XnatRtimagescandataBean;
 import org.nrg.xdat.bean.XnatScscandataBean;
 import org.nrg.xdat.bean.XnatSmscandataBean;
+import org.nrg.xdat.bean.XnatSrscandataBean;
 import org.nrg.xdat.bean.XnatUsscandataBean;
 import org.nrg.xdat.bean.XnatXascandataBean;
 import org.nrg.xdat.bean.XnatXcscandataBean;
 import org.nrg.xdat.bean.XnatXcvscandataBean;
 import org.nrg.xdat.bean.base.BaseElement;
-
-import static org.nrg.dcm.Attributes.*;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,6 +117,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                 .put(XnatRfscandataBean.class,imageScanBeanBuilders)
                 .put(XnatRtimagescandataBean.class,imageScanBeanBuilders)
                 .put(XnatScscandataBean.class,imageScanBeanBuilders)
+                .put(XnatSrscandataBean.class,imageScanBeanBuilders)
                 .put(XnatSmscandataBean.class,imageScanBeanBuilders)
                 .put(XnatUsscandataBean.class,imageScanBeanBuilders)
                 .put(XnatXcscandataBean.class,imageScanBeanBuilders)
@@ -144,6 +148,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         .put(XnatRfscandataBean.class, ImageScanAttributes.get())
         .put(XnatRtimagescandataBean.class, ImageScanAttributes.get())
         .put(XnatScscandataBean.class, ImageScanAttributes.get())
+        .put(XnatSrscandataBean.class, ImageScanAttributes.get())
         .put(XnatSmscandataBean.class, ImageScanAttributes.get())
         .put(XnatUsscandataBean.class, ImageScanAttributes.get())
         .put(XnatXascandataBean.class, ImageScanAttributes.get())

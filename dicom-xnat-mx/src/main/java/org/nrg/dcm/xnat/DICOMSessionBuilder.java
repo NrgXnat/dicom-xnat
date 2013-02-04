@@ -65,6 +65,7 @@ import org.nrg.xdat.bean.XnatOptsessiondataBean;
 import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
+import org.nrg.xdat.bean.XnatSrsessiondataBean;
 import org.nrg.xdat.bean.XnatUssessiondataBean;
 import org.nrg.xdat.bean.XnatXasessiondataBean;
 import org.slf4j.Logger;
@@ -152,6 +153,9 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
         sessionTypeAttrs.put(XnatDxsessiondataBean.class, DXSessionAttributes.get());
         sessionBeanBuilders.put(XnatDxsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatSrsessiondataBean.class, SRSessionAttributes.get());
+        sessionBeanBuilders.put(XnatSrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.add(SOPClassUID);

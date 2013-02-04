@@ -17,6 +17,7 @@ import org.nrg.xdat.bean.XnatMrsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
+import org.nrg.xdat.bean.XnatSrsessiondataBean;
 import org.nrg.xdat.bean.XnatUssessiondataBean;
 import org.nrg.xdat.bean.XnatXasessiondataBean;
 import org.slf4j.Logger;
@@ -41,6 +42,7 @@ public class ModalityMapXnatImagesessiondataBeanFactory extends AttributeMapXnat
     .put("OPT", XnatOptsessiondataBean.class)
     .put("MG", XnatMgsessiondataBean.class)
     .put("DX", XnatDxsessiondataBean.class)
+    .put("SR", XnatSrsessiondataBean.class)
     .build();
 
     private final static Function<Set<String>,String> LEAD_MODALITY = new Function<Set<String>,String>() {

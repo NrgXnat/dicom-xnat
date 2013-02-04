@@ -3,7 +3,9 @@
  */
 package org.nrg.dcm;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.dcm4che2.data.UID;
 import org.junit.Test;
@@ -43,7 +45,7 @@ public class SOPModelTest {
 		assertEquals("scScanData", SOPModel.getScanType(UID.SecondaryCaptureImageStorage));
 		
 		assertEquals("otherDicomScanData", SOPModel.getScanType(UID.BasicTextSRStorage));
-		assertEquals("otherDicomScanData", SOPModel.getScanType(UID.EnhancedSRStorage));
+		assertEquals("srScanData", SOPModel.getScanType(UID.EnhancedSRStorage));
 		assertEquals("otherDicomScanData", SOPModel.getScanType(UID.SiemensCSANonImageStorage));
 		
 		assertEquals(null, SOPModel.getScanType("NoSuchSOPClass"));
