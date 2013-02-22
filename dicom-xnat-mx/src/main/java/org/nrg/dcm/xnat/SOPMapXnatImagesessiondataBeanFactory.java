@@ -15,6 +15,7 @@ import org.nrg.xdat.bean.XnatDxsessiondataBean;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.XnatMgsessiondataBean;
 import org.nrg.xdat.bean.XnatMrsessiondataBean;
+import org.nrg.xdat.bean.XnatNmsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
@@ -51,6 +52,8 @@ public final class SOPMapXnatImagesessiondataBeanFactory extends
             .put(UID.DigitalMammographyXRayImageStorageForProcessing, XnatMgsessiondataBean.class)
             .put(UID.DigitalXRayImageStorageForPresentation, XnatDxsessiondataBean.class)
             .put(UID.DigitalXRayImageStorageForProcessing, XnatDxsessiondataBean.class)
+            .put(UID.NuclearMedicineImageStorage, XnatNmsessiondataBean.class)
+            .put(UID.BasicTextSRStorage, XnatSrsessiondataBean.class)
             .put(UID.EnhancedSRStorage, XnatSrsessiondataBean.class)
             .build();
 

@@ -61,6 +61,7 @@ import org.nrg.xdat.bean.XnatExperimentdataFieldBean;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.XnatMgsessiondataBean;
 import org.nrg.xdat.bean.XnatMrsessiondataBean;
+import org.nrg.xdat.bean.XnatNmsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
 import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
@@ -153,6 +154,9 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
         sessionTypeAttrs.put(XnatDxsessiondataBean.class, DXSessionAttributes.get());
         sessionBeanBuilders.put(XnatDxsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+	sessionTypeAttrs.put(XnatNmsessiondataBean.class, NMSessionAttributes.get());
+	sessionBeanBuilders.put(XnatNmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
         sessionTypeAttrs.put(XnatSrsessiondataBean.class, SRSessionAttributes.get());
         sessionBeanBuilders.put(XnatSrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));

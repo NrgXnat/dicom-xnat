@@ -44,7 +44,8 @@ public class SOPModelTest {
 		
 		assertEquals("scScanData", SOPModel.getScanType(UID.SecondaryCaptureImageStorage));
 		
-		assertEquals("otherDicomScanData", SOPModel.getScanType(UID.BasicTextSRStorage));
+		assertEquals("nmScanData", SOPModel.getScanType(UID.NuclearMedicineImageStorage));
+		assertEquals("srScanData", SOPModel.getScanType(UID.BasicTextSRStorage));
 		assertEquals("srScanData", SOPModel.getScanType(UID.EnhancedSRStorage));
 		assertEquals("otherDicomScanData", SOPModel.getScanType(UID.SiemensCSANonImageStorage));
 		

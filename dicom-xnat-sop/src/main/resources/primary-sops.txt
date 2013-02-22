@@ -1,4 +1,5 @@
 AmbulatoryECGWaveformStorage
+BasicTextSRStorage
 CTImageStorage
 CardiacElectrophysiologyWaveformStorage
 ComputedRadiographyImageStorage

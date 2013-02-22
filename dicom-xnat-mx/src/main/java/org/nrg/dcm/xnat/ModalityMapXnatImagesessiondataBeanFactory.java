@@ -14,6 +14,7 @@ import org.nrg.xdat.bean.XnatDxsessiondataBean;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.XnatMgsessiondataBean;
 import org.nrg.xdat.bean.XnatMrsessiondataBean;
+import org.nrg.xdat.bean.XnatNmsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
@@ -42,6 +43,7 @@ public class ModalityMapXnatImagesessiondataBeanFactory extends AttributeMapXnat
     .put("OPT", XnatOptsessiondataBean.class)
     .put("MG", XnatMgsessiondataBean.class)
     .put("DX", XnatDxsessiondataBean.class)
+    .put("NM", XnatNmsessiondataBean.class)
     .put("SR", XnatSrsessiondataBean.class)
     .build();
 

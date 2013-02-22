@@ -53,6 +53,8 @@ public final class SOPModel {
         UID.DigitalMammographyXRayImageStorageForPresentation,
         UID.DigitalXRayImageStorageForProcessing,
         UID.DigitalXRayImageStorageForPresentation,
+        UID.NuclearMedicineImageStorage,
+        UID.BasicTextSRStorage,
         UID.EnhancedSRStorage,
     };
 
@@ -68,13 +70,14 @@ public final class SOPModel {
         "optScanData",
         "mgScanData",
         "dxScanData",
+        "nmScanData",
         "srScanData",
         "scScanData",
         "otherDicomScanData"
     };
 
     private static final String[] LEAD_MODALITIES = {
-        "PT", "MR", "CT", "XA", "US", "RT", "CR", "OPT", "MG", "DX", "SR", "SC", "OT"
+        "PT", "MR", "CT", "XA", "US", "RT", "CR", "OPT", "MG", "DX", "NM", "SR", "SC", "OT"
     };
 
     private static String getUIDForName(final String name) {
