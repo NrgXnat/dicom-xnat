@@ -1,0 +1,14 @@
+petScanData
+mrScanData
+ctScanData
+xaScanData
+usScanData
+rtImageScanData
+crScanData
+optScanData
+mgScanData
+dxScanData
+nmScanData
+srScanData
+scScanData
+otherDicomScanData

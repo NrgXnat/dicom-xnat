@@ -28,17 +28,18 @@ public class AttributeMapXnatImagesessiondataBeanFactory implements
         XnatImagesessiondataBeanFactory {
     private final Logger logger;
     private final DicomAttributeIndex attribute;
-    private final Map<String,Class<? extends XnatImagesessiondataBean>> m;
+    private final Map<String,Class<? extends XnatImagesessiondataBean>> classes;
     private final Function<Set<String>,String> leadExtractor;
     
     public AttributeMapXnatImagesessiondataBeanFactory(final DicomAttributeIndex attribute,
-            final Map<String,Class<? extends XnatImagesessiondataBean>> m,
+            final Map<String,String> keysToDataTypes,
             final Function<Set<String>,String> leadExtractor,
             final Logger logger) {
         this.attribute = attribute;
-        this.m = m;
         this.leadExtractor = leadExtractor;
         this.logger = logger;
+        
+        this.classes = ImmutableMap.copyOf(Maps.transformValues(keysToDataTypes, XnatClassMapping.forBaseClass(XnatImagesessiondataBean.class)));
     }
 
     private static <K,C> C getInstance(final K key, final Map<? extends K,Class<? extends C>> classes) {
@@ -84,6 +85,6 @@ public class AttributeMapXnatImagesessiondataBeanFactory implements
         if (null == v || v.isEmpty()) {
             return null;
         }
-        return getInstance(leadExtractor.apply(v), m);
+        return getInstance(leadExtractor.apply(v), classes);
     }
 }

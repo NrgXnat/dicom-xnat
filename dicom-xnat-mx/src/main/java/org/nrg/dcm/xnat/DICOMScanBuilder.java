@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010-2012 Washington University
+ * Copyright (c) 2010-2013 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -69,7 +69,6 @@ import org.nrg.xdat.bean.XnatUsscandataBean;
 import org.nrg.xdat.bean.XnatXascandataBean;
 import org.nrg.xdat.bean.XnatXcscandataBean;
 import org.nrg.xdat.bean.XnatXcvscandataBean;
-import org.nrg.xdat.bean.base.BaseElement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -208,14 +207,9 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
     }
 
 
-
-
     private static XnatImagescandataBean createScanBean(final String scanType) {
         try {
-            final Class<? extends BaseElement> clazz = XnatClassMapping.getBeanClass(scanType);
-            final BaseElement bean = clazz.newInstance();
-            assert bean instanceof XnatImagescandataBean;
-            return (XnatImagescandataBean) bean;
+            return XnatClassMapping.forBaseClass(XnatImagescandataBean.class).create(scanType);
         } catch (InstantiationException e) {
             throw new RuntimeException(e);
         } catch (IllegalAccessException e) {

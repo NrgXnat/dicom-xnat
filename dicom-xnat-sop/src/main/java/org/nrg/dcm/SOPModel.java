@@ -9,16 +9,21 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
 import org.dcm4che2.data.UID;
 
+import com.google.common.base.Function;
+import com.google.common.base.Functions;
+import com.google.common.base.Predicates;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -29,78 +34,84 @@ public final class SOPModel {
 
     private SOPModel() {}
 
+    private static final String LEAD_SCAN_TYPE_R = "/lead-scan-types.txt";
+    private static final String LEAD_SESSION_TYPE_R = "/lead-session-types.txt";
+    private static final String LEAD_MODALITY_R = "/lead-modalities.txt";
     private static final String SOP_TO_SCAN_TYPE_R = "/series-scans.properties";
+    private static final String SOP_TO_SESSION_TYPE_R = "/study-sessions.properties";
+    private static final String MODALITY_TO_SESSION_TYPE_R = "/modality-sessions.properties";
     private static final String PRIMARY_SOP_UID_R = "/primary-sops.txt";
 
-    private static final ImmutableMap<String,String> SOP_TO_SCAN_TYPE = buildSOPtoScanType();
-    private static final Set<String> PRIMARY_SOP_UIDS = getPrimarySOPUIDs();
-
-    private static final String[] LEAD_SOP_CLASSES = {
-        UID.EnhancedPETImageStorage,
-        UID.PositronEmissionTomographyImageStorage,
-        UID.EnhancedMRImageStorage,
-        UID.MRImageStorage,
-        UID.EnhancedCTImageStorage,
-        UID.CTImageStorage,
-        UID.XRayAngiographicImageStorage,
-        UID.UltrasoundImageStorage,
-        UID.UltrasoundMultiframeImageStorage,
-        UID.RTImageStorage,
-        UID.RTDoseStorage,
-        UID.ComputedRadiographyImageStorage,
-        UID.OphthalmicTomographyImageStorage,
-        UID.DigitalMammographyXRayImageStorageForProcessing,
-        UID.DigitalMammographyXRayImageStorageForPresentation,
-        UID.DigitalXRayImageStorageForProcessing,
-        UID.DigitalXRayImageStorageForPresentation,
-        UID.NuclearMedicineImageStorage,
-        UID.BasicTextSRStorage,
-        UID.EnhancedSRStorage,
+    private static final Function<String,String> uidForName = new Function<String,String>() {
+        public String apply(final String name) {
+            try {
+                final Field f = UID.class.getDeclaredField(name);
+                return (String)f.get(null);
+            } catch (SecurityException e) {
+                throw new RuntimeException(e);
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException(e);
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            } catch (NoSuchFieldException e) {
+                return name;
+            }         
+        }
     };
+    
+    private static final ImmutableMap<String,String> SOP_TO_SCAN_TYPE = getStringMapFromResource(SOP_TO_SCAN_TYPE_R, uidForName);
+    private static final ImmutableMap<String,String> SOP_TO_SESSION_TYPE = getStringMapFromResource(SOP_TO_SESSION_TYPE_R, uidForName);
+    private static final ImmutableMap<String,String> MODALITY_TO_SESSION_TYPE = getStringMapFromResource(MODALITY_TO_SESSION_TYPE_R, null);
+    
 
+    private static final Set<String> PRIMARY_SOP_UIDS = ImmutableSet.copyOf(Lists.transform(getStringsFromResource(PRIMARY_SOP_UID_R), uidForName));
+    private static final List<String> LEAD_SCAN_TYPES = getStringsFromResource(LEAD_SCAN_TYPE_R);
+    private static final List<String> LEAD_SESSION_TYPES = getStringsFromResource(LEAD_SESSION_TYPE_R);
+    private static final List<String> LEAD_MODALITIES = getStringsFromResource(LEAD_MODALITY_R);
 
-    private static final String[] LEAD_SCAN_TYPES = {
-        "petScanData",
-        "mrScanData",
-        "ctScanData",
-        "xaScanData",
-        "usScanData",
-        "rtImageScanData",
-        "crScanData",
-        "optScanData",
-        "mgScanData",
-        "dxScanData",
-        "nmScanData",
-        "srScanData",
-        "scScanData",
-        "otherDicomScanData"
-    };
-
-    private static final String[] LEAD_MODALITIES = {
-        "PT", "MR", "CT", "XA", "US", "RT", "CR", "OPT", "MG", "DX", "NM", "SR", "SC", "OT"
-    };
-
-    private static String getUIDForName(final String name) {
+    private static final ImmutableList<String> getStringsFromResource(final String path) {
         try {
-            final Field f = UID.class.getDeclaredField(name);
-            return (String)f.get(null);
-        } catch (SecurityException e) {
-            throw new RuntimeException(e);
-        } catch (IllegalArgumentException e) {
-            throw new RuntimeException(e);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        } catch (NoSuchFieldException e) {
-            return name;
+            final InputStream in = SOPModel.class.getResourceAsStream(path);
+            if (null == in) {
+                throw new RuntimeException("resource " + PRIMARY_SOP_UID_R + " not found");
+            }
+            IOException ioexception = null;
+            try {
+                final ImmutableList.Builder<String> builder = ImmutableList.builder();
+                final BufferedReader reader = new BufferedReader(new InputStreamReader(in));
+                try {
+                    for (String line = reader.readLine(); null != line; line = reader.readLine()) {
+                        builder.add(line.trim());
+                    }
+                    return builder.build();
+                } catch (IOException e) {
+                    throw ioexception = e;
+                } finally {
+                    try {
+                        reader.close();
+                    } catch (IOException e) {
+                        throw ioexception = null == ioexception ? e : ioexception;
+                    }
+                }
+            } finally {
+                try {
+                    in.close();
+                } catch (IOException e) {
+                    throw null == ioexception ? e : ioexception;
+                }
+            } 
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to read resource " + path, e);
         }
     }
 
-    private static ImmutableMap<String,String> buildSOPtoScanType() {
+    private static final ImmutableMap<String,String> getStringMapFromResource(final String path,
+            final Function<String,String> keyXform) {
         try {
             final Properties p = new Properties();
-            final InputStream in = SOPModel.class.getResourceAsStream(SOP_TO_SCAN_TYPE_R);
+            final InputStream in = SOPModel.class.getResourceAsStream(path);
             if (null == in) {
-                throw new RuntimeException("resource " + SOP_TO_SCAN_TYPE_R + " not found");
+                throw new RuntimeException("resource " + path + " not found");
             }
             IOException ioexception = null;
             try {
@@ -117,53 +128,18 @@ public final class SOPModel {
 
             final ImmutableMap.Builder<String,String> builder = ImmutableMap.builder();
             for (final Map.Entry<Object,Object> me : p.entrySet()) {
-                final String uidName = me.getKey().toString();
-                final String uid = getUIDForName(uidName);
-                builder.put(uid, me.getValue().toString());
+                final String key = me.getKey().toString();
+                final String k = null == keyXform ? key : keyXform.apply(key);
+                builder.put(k, me.getValue().toString());
             }
             return builder.build();
         } catch (IOException e) {
             throw new RuntimeException("Unable to initialize SOP to XNAT model conversion", e);
-        }
+        }       
     }
 
-    private static final Set<String> getPrimarySOPUIDs() {
-        try {
-            final InputStream in = SOPModel.class.getResourceAsStream(PRIMARY_SOP_UID_R);
-            if (null == in) {
-                throw new RuntimeException("resource " + PRIMARY_SOP_UID_R + " not found");
-            }
-            IOException ioexception = null;
-            try {
-                final BufferedReader reader = new BufferedReader(new InputStreamReader(in));
-                try {
-                    final Set<String> types = new HashSet<String>();
-                    for (String line = reader.readLine(); null != line; line = reader.readLine()) {
-                        types.add(getUIDForName(line.trim()));
-                    }
-                    return Collections.unmodifiableSet(types);
-                } catch (IOException e) {
-                    throw ioexception = e;
-                } finally {
-                    try {
-                        reader.close();
-                    } catch (IOException e) {
-                        throw ioexception = null == ioexception ? e : ioexception;
-                    }
-                }
-            } finally {
-                try {
-                    in.close();
-                } catch (IOException e) {
-                    throw null == ioexception ? e : ioexception;
-                }
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Unable to read primary imaging types", e);
-        }
-    }
 
-    private static <T> T getLead(final T[] options, final Set<? extends T> values) {
+    private static <T> T getLead(final Iterable<T> options, final Set<? extends T> values) {
         for (final T t : options) {
             if (values.contains(t)) {
                 return t;
@@ -173,6 +149,11 @@ public final class SOPModel {
     }
 
 
+    private static String getType(final Iterable<String> sopClassUIDs, final List<String> leadTypes, final Map<String,String> types) {
+        return getLead(leadTypes,
+                ImmutableSet.copyOf(Iterables.filter(Iterables.transform(sopClassUIDs, Functions.forMap(types, null)), Predicates.notNull())));
+    }
+
     /**
      * Returns the XSD type of the XNAT scan model corresponding
      * to the given SOP Class UID
@@ -181,7 +162,7 @@ public final class SOPModel {
      */
     public static String getScanType(final String sopClassUID) {
         return SOP_TO_SCAN_TYPE.get(sopClassUID);
-    }
+    }   
 
     /**
      * Returns the XSD type of the XNAT scan model for a series
@@ -200,11 +181,17 @@ public final class SOPModel {
      * @return XNAT scan model type (with no namespace prefix)
      */
     public static String getScanType(final Iterable<String> sopClassUIDs) {
-        final Set<String> scanTypes = new LinkedHashSet<String>();
-        for (final String uid : sopClassUIDs) {
-            scanTypes.add(SOP_TO_SCAN_TYPE.get(uid));
-        }
-        return getLead(LEAD_SCAN_TYPES, scanTypes);		
+        return getType(sopClassUIDs, LEAD_SCAN_TYPES, SOP_TO_SCAN_TYPE);	
+    }
+
+    /**
+     * Returns the XSD type of the XNAT session model for a study
+     * containing the given SOP Class UIDs.
+     * @param sopClassUIDs
+     * @return XNAT session model type (with no namespace prefix)
+     */
+    public static String getSessionType(final Iterable<String> sopClassUIDs) {
+        return getType(sopClassUIDs, LEAD_SESSION_TYPES, SOP_TO_SESSION_TYPE);
     }
 
     /**
@@ -226,13 +213,21 @@ public final class SOPModel {
         return getLead(LEAD_MODALITIES, modalities);
     }
 
-
     /**
-     * Returns the DICOM SOP Class UID dominant among the given class UIDs.
-     * @param classes Set of DICOM SOP Class UIDs
-     * @return DICOM SOP Class UID that dominates in an XNAT representation
+     * Returns the map from DICOM Modality string to XNAT session model type
+     * (with no namespace prefix).
+     * @return
      */
-    public static String getLeadSOPClass(final Set<String> classes) {
-        return getLead(LEAD_SOP_CLASSES, classes);
+    public static ImmutableMap<String,String> getModalityToSessionTypes() {
+        return MODALITY_TO_SESSION_TYPE;
+    }
+    
+    /**
+     * Returns the map from SOP Class UID to XNAT session model type
+     * (with no namespace prefix).
+     * @return
+     */
+    public static ImmutableMap<String,String> getSOPClassToSessionTypes() {
+        return SOP_TO_SESSION_TYPE;
     }
 }

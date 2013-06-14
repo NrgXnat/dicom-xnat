@@ -49,6 +49,7 @@ import org.nrg.xdat.bean.XnatXascandataBean;
 import org.nrg.xdat.bean.XnatXasessiondataBean;
 import org.nrg.xdat.bean.XnatXcvscandataBean;
 import org.nrg.xdat.bean.XnatXcvsessiondataBean;
+import org.nrg.xdat.bean.base.BaseElement;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -61,56 +62,56 @@ public class XnatClassMappingTest {
 	 */
 	@Test
 	public void testgetBeanClass() throws ClassNotFoundException {
-		assertEquals(XnatMrscandataBean.class, XnatClassMapping.getBeanClass("mrScanData"));
-		assertEquals(XnatCrscandataBean.class, XnatClassMapping.getBeanClass("crScanData"));
-		assertEquals(XnatCtscandataBean.class, XnatClassMapping.getBeanClass("ctScanData"));
-		assertEquals(XnatDx3dcraniofacialscandataBean.class, XnatClassMapping.getBeanClass("dx3DCraniofacialScanData"));
-		assertEquals(XnatEcgscandataBean.class, XnatClassMapping.getBeanClass("ecgScanData"));
-		assertEquals(XnatEpsscandataBean.class, XnatClassMapping.getBeanClass("epsScanData"));
-		assertEquals(XnatEsvscandataBean.class, XnatClassMapping.getBeanClass("esvScanData"));
-		assertEquals(XnatGmvscandataBean.class, XnatClassMapping.getBeanClass("gmvScanData"));
-		assertEquals(XnatHdscandataBean.class, XnatClassMapping.getBeanClass("hdScanData"));
-		assertEquals(XnatIoscandataBean.class, XnatClassMapping.getBeanClass("ioScanData"));
-		assertEquals(XnatMgscandataBean.class, XnatClassMapping.getBeanClass("mgScanData"));
-		assertEquals(XnatNmscandataBean.class, XnatClassMapping.getBeanClass("nmScanData"));
-		assertEquals(XnatOpscandataBean.class, XnatClassMapping.getBeanClass("opScanData"));
-		assertEquals(XnatMgscandataBean.class, XnatClassMapping.getBeanClass("mgScanData"));
-		assertEquals(XnatOptscandataBean.class, XnatClassMapping.getBeanClass("optScanData"));
-		assertEquals(XnatOtherdicomscandataBean.class, XnatClassMapping.getBeanClass("otherDicomScanData"));
-		assertEquals(XnatPetscandataBean.class, XnatClassMapping.getBeanClass("petScanData"));
-		assertEquals(XnatRfscandataBean.class, XnatClassMapping.getBeanClass("rfScanData"));
-		assertEquals(XnatRtimagescandataBean.class, XnatClassMapping.getBeanClass("rtImageScanData"));
-		assertEquals(XnatScscandataBean.class, XnatClassMapping.getBeanClass("scScanData"));
-		assertEquals(XnatUsscandataBean.class, XnatClassMapping.getBeanClass("usScanData"));
-		assertEquals(XnatXascandataBean.class, XnatClassMapping.getBeanClass("xaScanData"));
-		assertEquals(XnatXcvscandataBean.class, XnatClassMapping.getBeanClass("xcvScanData"));
+		assertEquals(XnatMrscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("mrScanData"));
+		assertEquals(XnatCrscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("crScanData"));
+		assertEquals(XnatCtscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("ctScanData"));
+		assertEquals(XnatDx3dcraniofacialscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("dx3DCraniofacialScanData"));
+		assertEquals(XnatEcgscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("ecgScanData"));
+		assertEquals(XnatEpsscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("epsScanData"));
+		assertEquals(XnatEsvscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("esvScanData"));
+		assertEquals(XnatGmvscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("gmvScanData"));
+		assertEquals(XnatHdscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("hdScanData"));
+		assertEquals(XnatIoscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("ioScanData"));
+		assertEquals(XnatMgscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("mgScanData"));
+		assertEquals(XnatNmscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("nmScanData"));
+		assertEquals(XnatOpscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("opScanData"));
+		assertEquals(XnatMgscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("mgScanData"));
+		assertEquals(XnatOptscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("optScanData"));
+		assertEquals(XnatOtherdicomscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("otherDicomScanData"));
+		assertEquals(XnatPetscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("petScanData"));
+		assertEquals(XnatRfscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("rfScanData"));
+		assertEquals(XnatRtimagescandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("rtImageScanData"));
+		assertEquals(XnatScscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("scScanData"));
+		assertEquals(XnatUsscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("usScanData"));
+		assertEquals(XnatXascandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("xaScanData"));
+		assertEquals(XnatXcvscandataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("xcvScanData"));
 		
-		assertEquals(XnatMrsessiondataBean.class, XnatClassMapping.getBeanClass("mrSessionData"));
-		assertEquals(XnatCrsessiondataBean.class, XnatClassMapping.getBeanClass("crSessionData"));
-		assertEquals(XnatCtsessiondataBean.class, XnatClassMapping.getBeanClass("ctSessionData"));
-		assertEquals(XnatDx3dcraniofacialsessiondataBean.class, XnatClassMapping.getBeanClass("dx3DCraniofacialSessionData"));
-		assertEquals(XnatEcgsessiondataBean.class, XnatClassMapping.getBeanClass("ecgSessionData"));
-		assertEquals(XnatEpssessiondataBean.class, XnatClassMapping.getBeanClass("epsSessionData"));
-		assertEquals(XnatEsvsessiondataBean.class, XnatClassMapping.getBeanClass("esvSessionData"));
-		assertEquals(XnatGmvsessiondataBean.class, XnatClassMapping.getBeanClass("gmvSessionData"));
-		assertEquals(XnatHdsessiondataBean.class, XnatClassMapping.getBeanClass("hdSessionData"));
-		assertEquals(XnatIosessiondataBean.class, XnatClassMapping.getBeanClass("ioSessionData"));
-		assertEquals(XnatMgsessiondataBean.class, XnatClassMapping.getBeanClass("mgSessionData"));
-		assertEquals(XnatNmsessiondataBean.class, XnatClassMapping.getBeanClass("nmSessionData"));
-		assertEquals(XnatOpsessiondataBean.class, XnatClassMapping.getBeanClass("opSessionData"));
-		assertEquals(XnatMgsessiondataBean.class, XnatClassMapping.getBeanClass("mgSessionData"));
-		assertEquals(XnatOptsessiondataBean.class, XnatClassMapping.getBeanClass("optSessionData"));
-		assertEquals(XnatOtherdicomsessiondataBean.class, XnatClassMapping.getBeanClass("otherDicomSessionData"));
-		assertEquals(XnatPetsessiondataBean.class, XnatClassMapping.getBeanClass("petSessionData"));
-		assertEquals(XnatRfsessiondataBean.class, XnatClassMapping.getBeanClass("rfSessionData"));
-		assertEquals(XnatRtsessiondataBean.class, XnatClassMapping.getBeanClass("rtSessionData"));
-		assertEquals(XnatUssessiondataBean.class, XnatClassMapping.getBeanClass("usSessionData"));
-		assertEquals(XnatXasessiondataBean.class, XnatClassMapping.getBeanClass("xaSessionData"));
-		assertEquals(XnatXcvsessiondataBean.class, XnatClassMapping.getBeanClass("xcvSessionData"));
+		assertEquals(XnatMrsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("mrSessionData"));
+		assertEquals(XnatCrsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("crSessionData"));
+		assertEquals(XnatCtsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("ctSessionData"));
+		assertEquals(XnatDx3dcraniofacialsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("dx3DCraniofacialSessionData"));
+		assertEquals(XnatEcgsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("ecgSessionData"));
+		assertEquals(XnatEpssessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("epsSessionData"));
+		assertEquals(XnatEsvsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("esvSessionData"));
+		assertEquals(XnatGmvsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("gmvSessionData"));
+		assertEquals(XnatHdsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("hdSessionData"));
+		assertEquals(XnatIosessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("ioSessionData"));
+		assertEquals(XnatMgsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("mgSessionData"));
+		assertEquals(XnatNmsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("nmSessionData"));
+		assertEquals(XnatOpsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("opSessionData"));
+		assertEquals(XnatMgsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("mgSessionData"));
+		assertEquals(XnatOptsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("optSessionData"));
+		assertEquals(XnatOtherdicomsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("otherDicomSessionData"));
+		assertEquals(XnatPetsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("petSessionData"));
+		assertEquals(XnatRfsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("rfSessionData"));
+		assertEquals(XnatRtsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("rtSessionData"));
+		assertEquals(XnatUssessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("usSessionData"));
+		assertEquals(XnatXasessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("xaSessionData"));
+		assertEquals(XnatXcvsessiondataBean.class, XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("xcvSessionData"));
 	}
 	
 	@Test(expected=ClassNotFoundException.class)
 	public void testNoSuchBeanClass() throws ClassNotFoundException {
-		XnatClassMapping.getBeanClass("scSessionData");
+		XnatClassMapping.forBaseClass(BaseElement.class).getBeanClass("scSessionData");
 	}
 }

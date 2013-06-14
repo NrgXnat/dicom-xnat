@@ -63,6 +63,7 @@ import org.nrg.xdat.bean.XnatMgsessiondataBean;
 import org.nrg.xdat.bean.XnatMrsessiondataBean;
 import org.nrg.xdat.bean.XnatNmsessiondataBean;
 import org.nrg.xdat.bean.XnatOptsessiondataBean;
+import org.nrg.xdat.bean.XnatOtherdicomsessiondataBean;
 import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
 import org.nrg.xdat.bean.XnatRtsessiondataBean;
@@ -155,11 +156,14 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         sessionTypeAttrs.put(XnatDxsessiondataBean.class, DXSessionAttributes.get());
         sessionBeanBuilders.put(XnatDxsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
-	sessionTypeAttrs.put(XnatNmsessiondataBean.class, NMSessionAttributes.get());
-	sessionBeanBuilders.put(XnatNmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+        sessionTypeAttrs.put(XnatNmsessiondataBean.class, NMSessionAttributes.get());
+        sessionBeanBuilders.put(XnatNmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
         sessionTypeAttrs.put(XnatSrsessiondataBean.class, SRSessionAttributes.get());
         sessionBeanBuilders.put(XnatSrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatOtherdicomsessiondataBean.class, OtherDICOMSessionAttributes.get());
+        sessionBeanBuilders.put(XnatOtherdicomsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.add(SOPClassUID);
@@ -323,7 +327,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
     private XnatImagesessiondataBean makeSessionBean(final Iterable<XnatImagesessiondataBeanFactory> factories,
             final String studyInstanceUID,
             final Logger sessionLogger)
-            throws IOException,SQLException {
+                    throws IOException,SQLException {
         // Try complex and custom rules first
         for (final XnatImagesessiondataBeanFactory factory : factories) {
             final XnatImagesessiondataBean sessionbean = factory.create(store, studyInstanceUID);

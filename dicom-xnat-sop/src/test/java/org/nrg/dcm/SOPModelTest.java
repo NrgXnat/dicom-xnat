@@ -3,12 +3,16 @@
  */
 package org.nrg.dcm;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
 
 import org.dcm4che2.data.UID;
 import org.junit.Test;
+
+import com.google.common.collect.ImmutableSet;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -62,4 +66,36 @@ public class SOPModelTest {
 		assertTrue(SOPModel.isPrimaryImagingSOP(UID.CTImageStorage));
 		assertFalse(SOPModel.isPrimaryImagingSOP(UID.SecondaryCaptureImageStorage));
 	}
+	
+	@Test
+	public void testGetLeadModality() {
+		assertEquals("MR", SOPModel.getLeadModality(ImmutableSet.of("MR", "SC", "OT")));
+		assertEquals("PT", SOPModel.getLeadModality(ImmutableSet.of("MR", "PT")));
+		assertNull(SOPModel.getLeadModality(Collections.<String>emptySet()));
+	}
+		
+	@Test
+	public void testGetModalityToSessionTypes() {
+	    final Map<String,String> m = SOPModel.getModalityToSessionTypes();
+	    assertEquals("mrSessionData", m.get("MR"));
+	    assertEquals("petSessionData", m.get("PT"));
+	    assertNull(m.get("PET"));
+	}
+	
+	@Test
+	public void testGetSOPClassToSessionTypes() {
+	    final Map<String,String> m = SOPModel.getSOPClassToSessionTypes();
+        assertEquals("mrSessionData", m.get(UID.EnhancedMRImageStorage));
+        assertEquals("petSessionData", m.get(UID.PositronEmissionTomographyImageStorage));
+        assertNull(m.get(UID.ExplicitVRBigEndian));
+	}
+	
+	@Test
+	public void testGetSessionType() {
+	    assertEquals("petSessionData", SOPModel.getSessionType(Arrays.asList(UID.MRImageStorage, UID.PositronEmissionTomographyImageStorage)));
+	    assertEquals("mrSessionData", SOPModel.getSessionType(Collections.singleton(UID.EnhancedMRColorImageStorage)));
+	    assertNull(SOPModel.getSessionType(Collections.singleton(UID.ImplicitVRLittleEndian)));
+	    assertNull(SOPModel.getSessionType(Collections.<String>emptySet()));
+	}
 }
+
