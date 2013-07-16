@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2012 Washington University
+ * Copyright (c) 2012,2013 Washington University School of Medicine
  */
 package org.nrg.dcm.xnat;
 
@@ -17,7 +17,6 @@ import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -44,7 +43,11 @@ public final class XnatPetmrImagesessiondataBeanFactory implements XnatImagesess
         SOP_COMBINATIONS = builder.build();
     }
     
-    private final Logger logger = LoggerFactory.getLogger(XnatPetmrImagesessiondataBeanFactory.class);
+    private final Logger logger;
+    
+    public XnatPetmrImagesessiondataBeanFactory(final Logger logger) {
+        this.logger = logger;
+    }
     
     /* (non-Javadoc)
      * @see org.nrg.dcm.xnat.XnatImagesessiondataBeanFactory#create(org.nrg.dcm.DicomMetadataStore, java.lang.String)

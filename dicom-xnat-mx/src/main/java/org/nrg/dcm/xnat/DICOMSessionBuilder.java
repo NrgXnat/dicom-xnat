@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2008-2012 Washington University
+ * Copyright (c) 2008-2013 Washington University
  */
 package org.nrg.dcm.xnat;
 
@@ -76,6 +76,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.base.Function;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.SetMultimap;
@@ -186,7 +187,14 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         return Sets.newTreeSet(null == COMPARATOR ? new DicomAttributeIndex.Comparator() : COMPARATOR);
     }
 
-    private final List<XnatImagesessiondataBeanFactory> sessionBeanFactories = Lists.newArrayList();
+    private final List<Class<? extends XnatImagesessiondataBeanFactory>> sessionBeanFactoryClasses = Lists.newArrayList();
+
+    @SuppressWarnings("unchecked")
+    private final static List<Class<? extends XnatImagesessiondataBeanFactory>> DEFAULT_SESSIONDATABEAN_FACTORIES = Lists.newArrayList(
+            XnatPetmrImagesessiondataBeanFactory.class,
+            SOPMapXnatImagesessiondataBeanFactory.class,
+            ModalityMapXnatImagesessiondataBeanFactory.class);
+    
 
     /**
      * Creates a session builder that sends output to the given Writer.
@@ -348,6 +356,47 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         return null;
     }
 
+    /**
+     * Append to the list of session bean factory classes.
+     * @param classes session bean factory classes to append
+     * @return this
+     */
+    public DICOMSessionBuilder
+    setSessionBeanFactories(Iterable<Class<? extends XnatImagesessiondataBeanFactory>> classes) {
+        sessionBeanFactoryClasses.clear();
+        Iterables.addAll(sessionBeanFactoryClasses, classes);
+        return this;
+    }
+    
+    /**
+     * Build the session bean factories.
+     * Each class must have a constructor of form SessionBeanFactoryClass(org.slf4j.Logger)
+     *
+     * @param classes Session bean factory classes
+     * @param logger logger to which each factory class will report
+     * @return session bean factory instances
+     */
+    private static List<XnatImagesessiondataBeanFactory>
+    makeSessionBeanFactories(final List<Class<? extends XnatImagesessiondataBeanFactory>> classes,
+            final Logger logger) {
+        if (classes.isEmpty()) {
+            classes.addAll(DEFAULT_SESSIONDATABEAN_FACTORIES);
+        }
+        
+        final List<XnatImagesessiondataBeanFactory> factories = Lists.newArrayList();
+        for (final Class<? extends XnatImagesessiondataBeanFactory> clazz : classes) {            
+            try {
+                factories.add(clazz.getConstructor(Logger.class).newInstance(logger));
+            } catch (final RuntimeException e) {
+                throw e;
+            } catch (final Exception e) {
+                // Every possible exception here is programmer error; don't use checked exceptions.
+                throw new RuntimeException(e);
+            }
+        }
+        return factories;
+    }
+    
 
     /*
      * (non-Javadoc)
@@ -357,9 +406,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             throws IOException,NoUniqueSessionException,SQLException {
         logger.info("Building session for {}", studyInstanceUID);
         final PrintWriterLogger sessionLog = new PrintWriterLogger(new File(fsdir, "dcmtoxnat.log"));
-        sessionBeanFactories.add(new XnatPetmrImagesessiondataBeanFactory());
-        sessionBeanFactories.add(new SOPMapXnatImagesessiondataBeanFactory(sessionLog));
-        sessionBeanFactories.add(new ModalityMapXnatImagesessiondataBeanFactory(sessionLog));
+        final List<XnatImagesessiondataBeanFactory> sessionBeanFactories = makeSessionBeanFactories(sessionBeanFactoryClasses, sessionLog);
         try {
             final XnatImagesessiondataBean session = makeSessionBean(sessionBeanFactories, studyInstanceUID, logger);
             if (null == session) {

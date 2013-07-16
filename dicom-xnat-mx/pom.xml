@@ -5,7 +5,7 @@
     <parent>
         <artifactId>dicom-xnat</artifactId>
         <groupId>org.nrg</groupId>
-        <version>1.6.2</version>
+        <version>1.6.3-SNAPSHOT</version>
     </parent>
 
     <artifactId>dicom-xnat-mx</artifactId>
@@ -56,7 +56,10 @@
         <dependency>
             <groupId>org.nrg.xdat</groupId>
             <artifactId>beans</artifactId>
+            <!-- 
             <version>${project.version}</version>
+             -->
+             <version>[1.6.2,1.7.0)</version>
         </dependency>
         <dependency>
             <groupId>org.nrg</groupId>

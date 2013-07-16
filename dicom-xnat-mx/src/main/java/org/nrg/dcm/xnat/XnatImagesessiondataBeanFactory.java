@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2012 Washington University
+ * Copyright (c) 2012,2013 Washington University School of Medicine
  */
 package org.nrg.dcm.xnat;
 
@@ -7,8 +7,13 @@ import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 
 /**
+ * DICOMSessionBuilder uses a chain of these Factories to build the scan bean.
+ * The first one in the chain to succeed (i.e., return non-null) wins.
+ * The factory class must have a constructor of the form:
+ * public MySessiondataBeanFactory(org.slf4j.Logger logger)
+ * where the logger will append to dcm_to_xnat.log
+ * 
  * @author Kevin A. Archie <karchie@wustl.edu>
- *
  */
 public interface XnatImagesessiondataBeanFactory {
     /**
