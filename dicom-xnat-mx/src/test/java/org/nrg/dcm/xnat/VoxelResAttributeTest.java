@@ -1,9 +1,14 @@
 /**
- * Copyright (c) 2010-2012 Washington University
+ * Copyright (c) 2010-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.xnat;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.nrg.dcm.DicomAttributes.PIXEL_SPACING;
+import static org.nrg.dcm.DicomAttributes.SLICE_THICKNESS;
 
 import java.util.Collections;
 import java.util.Iterator;
@@ -15,9 +20,8 @@ import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.DicomAttributeIndex;
 
-import static org.nrg.dcm.DicomAttributes.*;
-
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Iterables;
 
 /**
  * 
@@ -47,5 +51,17 @@ public class VoxelResAttributeTest {
         final XnatAttrDef voxelResDef = new VoxelResAttribute("voxelRes");
         final String text = getValue(voxelResDef, ImmutableMap.of(PIXEL_SPACING, "1\\1.5", SLICE_THICKNESS, "2")).getText();
         assertNull(text);
+    }
+    
+    @Test
+    public void testAggregateWithNullValues() throws ExtAttrException {
+        final VoxelResAttribute vresdef = new VoxelResAttribute("voxelRes");
+        final Map<String,Double> m0 = vresdef.foldl(Collections.<String,Double>emptyMap(), ImmutableMap.<DicomAttributeIndex,String>of());
+        assertTrue(m0.isEmpty());
+        final Map<String,Double> m1 = vresdef.foldl(m0, ImmutableMap.of(PIXEL_SPACING, "2\\1", SLICE_THICKNESS, "1.5"));
+        assertFalse(m1.isEmpty());
+        final Map<String,Double> m2 = vresdef.foldl(m1,  ImmutableMap.<DicomAttributeIndex,String>of());
+        assertEquals(m1, m2);
+        assertEquals(ImmutableMap.of("x", "2.0", "y", "1.0", "z", "1.5"), Iterables.getOnlyElement(vresdef.apply(m2)).getAttrs());
     }
 }
