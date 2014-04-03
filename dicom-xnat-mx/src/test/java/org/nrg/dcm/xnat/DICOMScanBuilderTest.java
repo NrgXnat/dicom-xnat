@@ -104,7 +104,7 @@ public class DICOMScanBuilderTest {
         assertEquals("DICOM", catResource.getLabel());
         assertEquals("RAW", catResource.getContent());
         final String catalogPath = catResource.getUri();
-        assertTrue(catalogPath.startsWith("/"));
+        assertTrue(catalogPath.matches("^([A-z]:[/\\\\\\\\].*)|(/.*)$"));
         final File catalogFile = new File(catalogPath);
         assertTrue(catalogFile.exists());
     }

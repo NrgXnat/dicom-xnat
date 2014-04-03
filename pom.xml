@@ -4,7 +4,7 @@
 
     <groupId>org.nrg</groupId>
     <artifactId>dicom-xnat</artifactId>
-    <version>1.6.3</version>
+    <version>1.6.4-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM support</name>
