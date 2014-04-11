@@ -10,6 +10,7 @@ import java.util.Set;
 import org.dcm4che2.data.Tag;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrValue;
+import org.nrg.attr.TransformingExtAttrDef;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.xnat.XnatAttrDef;
@@ -48,7 +49,8 @@ final class CTScanAttributes {
         s.add("parameters/distanceSourceToPatient", Tag.DistanceSourceToPatient);
         s.add("parameters/gantryTilt", CT_GANTRY_DETECTOR_TILT);
         s.add("parameters/tableHeight", CT_TABLE_HEIGHT);
-        s.add("parameters/rotationDirection", CT_ROTATION_DIRECTION);
+        // Neurologica CereTom produces noncompliant DICOM. Thanks, Neurologica.
+        s.add(TransformingExtAttrDef.wrap(new XnatAttrDef.Text("parameters/rotationDirection", CT_ROTATION_DIRECTION), "CCW", "CC"));
         s.add(new ExposureTimeAttribute("parameters/exposureTime", "CT", Tag.CTExposureSequence));
         s.add(new XRayTubeCurrentAttribute("parameters/xrayTubeCurrent", "CT", Tag.CTExposureSequence));
         s.add(new ExposureAttribute("parameters/exposure", "CT", Tag.CTExposureSequence));
