@@ -3,8 +3,8 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <artifactId>dicom-xnat</artifactId>
         <groupId>org.nrg</groupId>
+        <artifactId>dicom-xnat</artifactId>
         <version>1.6.4-SNAPSHOT</version>
     </parent>
 
@@ -20,14 +20,12 @@
         <plugins>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>2.3.2</version>
-                <configuration>
-                    <source>${xnat.compiler.version}</source>
-                    <target>${xnat.compiler.version}</target>
-                </configuration>
             </plugin>
             <plugin>
                 <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <artifactId>maven-javadoc-plugin</artifactId>
             </plugin>
             <plugin>
                 <artifactId>maven-assembly-plugin</artifactId>
@@ -43,20 +41,24 @@
 
     <dependencies>
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.8.2</version>
-            <scope>test</scope>
+            <groupId>org.nrg.xdat</groupId>
+            <artifactId>beans</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.nrg</groupId>
+            <artifactId>dicom-xnat-sop</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.nrg</groupId>
+            <artifactId>dicom-xnat-util</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>dcm4che</groupId>
             <artifactId>dcm4che-core</artifactId>
             <version>2.0.25</version>
-        </dependency>
-        <dependency>
-            <groupId>org.nrg.xdat</groupId>
-            <artifactId>beans</artifactId>
-             <version>[1.6.3,1.7.0)</version>
         </dependency>
         <dependency>
             <groupId>org.nrg</groupId>
@@ -67,16 +69,6 @@
             <groupId>org.nrg</groupId>
             <artifactId>DicomDB</artifactId>
             <version>[4.0.0,5.0.0)</version>
-        </dependency>
-        <dependency>
-            <groupId>org.nrg</groupId>
-            <artifactId>dicom-xnat-sop</artifactId>
-            <version>[1.6.3,1.7.0)</version>
-        </dependency>
-        <dependency>
-            <groupId>org.nrg</groupId>
-            <artifactId>dicom-xnat-util</artifactId>
-            <version>[1.6.3,1.7.0)</version>
         </dependency>
         <dependency>
             <groupId>org.nrg</groupId>
@@ -96,7 +88,7 @@
         <dependency>
             <groupId>log4j</groupId>
             <artifactId>log4j</artifactId>
-            <version>1.2.15</version>
+            <version>1.2.17</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.sun.jdmk</groupId>
@@ -115,6 +107,12 @@
                     <artifactId>jmxri</artifactId>
                 </exclusion>
             </exclusions>     
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.8.2</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.ant</groupId>

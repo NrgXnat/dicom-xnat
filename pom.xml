@@ -2,9 +2,13 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.nrg</groupId>
+    <parent>
+        <groupId>org.nrg</groupId>
+        <artifactId>nrg</artifactId>
+        <version>1.6.4-SNAPSHOT</version>
+        </parent>
+
     <artifactId>dicom-xnat</artifactId>
-    <version>1.6.4-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM support</name>
@@ -46,26 +50,6 @@
         <url>http://nrg.wustl.edu</url>
     </organization>
 
-    <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <artifactId>maven-source-plugin</artifactId>
-                    <version>2.2.1</version>
-                    <executions>
-                        <execution>
-                            <id>attach-sources</id>
-                            <phase>verify</phase>
-                            <goals>
-                                <goal>jar</goal>
-                            </goals>
-                        </execution>
-                    </executions>
-                </plugin>
-            </plugins>
-        </pluginManagement>
-    </build>
-
     <repositories>
         <repository>
             <id>dcm4che</id>
@@ -82,18 +66,5 @@
             <url>http://maven.xnat.org/libs-release</url>
         </repository>
     </repositories>
-
-    <distributionManagement>
-        <repository>
-            <id>XNAT Server</id>
-            <name>XNAT Maven Library Release</name>
-            <url>http://maven.xnat.org/libs-release-local</url>
-        </repository>
-        <snapshotRepository>
-            <id>XNAT Server</id>
-            <name>XNAT Maven Library Snapshots</name>
-            <url>http://maven.xnat.org/libs-snapshot-local</url>
-        </snapshotRepository>
-    </distributionManagement>
 
 </project>
