@@ -4,21 +4,11 @@ Overview
 dicom-xnat is the parent project for bridging between the DICOM and
 XNAT data models.
 
-<table>
-<tr>
-<td><b>dicom-xnat-mx</b></td>
-<td>translates metadata from a DICOM study into an XNAT experiment</td>
-</tr>
-<tr>
-<td><b>dicom-xnat-sop</b></td>
-<td>defines the relationship between DICOM SOPs and the XNAT data model</td>
-</tr>
-<tr>
-<td><b>dicom-xnat-util</b></td>
-<td>contains utility functions for DICOM data</td>
-</tr>
-</table>
-
+Project | Description
+----- | -----
+dicom-xnat-mx | translates metadata from a DICOM study into an XNAT experiment
+dicom-xnat-sop | defines the relationship between DICOM SOPs and the XNAT data model
+dicom-xnat-util | contains utility functions for DICOM data
 
 Instructions
 ============
