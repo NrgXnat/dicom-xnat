@@ -2,25 +2,22 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.nrg</groupId>
+    <parent>
+        <groupId>org.nrg</groupId>
+        <artifactId>nrg</artifactId>
+        <version>1.6.5-SNAPSHOT</version>
+    </parent>
+
     <artifactId>dicom-xnat</artifactId>
-    <version>1.6.5-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM support</name>
     <url>http://www.xnat.org</url>
 
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <xnat.dicom.version>${project.version}</xnat.dicom.version>
-        <xnat.compiler.version>1.6</xnat.compiler.version>
-    </properties>
-
     <modules>
         <module>dicom-xnat-sop</module>
         <module>dicom-xnat-util</module>
         <module>dicom-xnat-mx</module>
-        <!-- <module>dicom-xnat-jmeter</module> -->
     </modules>
 
     <developers>
@@ -47,23 +44,20 @@
     </organization>
 
     <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <artifactId>maven-source-plugin</artifactId>
-                    <version>2.2.1</version>
-                    <executions>
-                        <execution>
-                            <id>attach-sources</id>
-                            <phase>verify</phase>
-                            <goals>
-                                <goal>jar</goal>
-                            </goals>
-                        </execution>
-                    </executions>
-                </plugin>
-            </plugins>
-        </pluginManagement>
+        <plugins>
+            <plugin>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
     <repositories>
