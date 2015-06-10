@@ -3,95 +3,44 @@
  */
 package org.nrg.dcm.xnat;
 
-import static org.nrg.dcm.Attributes.AccessionNumber;
-import static org.nrg.dcm.Attributes.Modality;
-import static org.nrg.dcm.Attributes.PatientComments;
-import static org.nrg.dcm.Attributes.PatientID;
-import static org.nrg.dcm.Attributes.PatientName;
-import static org.nrg.dcm.Attributes.SOPClassUID;
-import static org.nrg.dcm.Attributes.SeriesInstanceUID;
-import static org.nrg.dcm.Attributes.SeriesNumber;
-import static org.nrg.dcm.Attributes.StudyComments;
-import static org.nrg.dcm.Attributes.StudyDescription;
-import static org.nrg.dcm.Attributes.StudyInstanceUID;
-
-import java.io.Closeable;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.Writer;
-import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.SortedMap;
-import java.util.SortedSet;
-import java.util.regex.Pattern;
-
+import com.google.common.base.Function;
+import com.google.common.base.Strings;
+import com.google.common.collect.*;
 import org.dcm4che2.data.DicomObject;
-import org.nrg.attr.ConversionFailureException;
-import org.nrg.attr.ExtAttrDef;
-import org.nrg.attr.ExtAttrValue;
-import org.nrg.attr.NoUniqueValueException;
-import org.nrg.attr.Utils;
+import org.nrg.attr.*;
 import org.nrg.dcm.AttrAdapter;
 import org.nrg.dcm.AttrDefs;
-import org.nrg.dcm.DicomAttributeIndex;
-import org.nrg.dcm.DicomMetadataStore;
-import org.nrg.dcm.EnumeratedMetadataStore;
+import org.nrg.dcm.*;
 import org.nrg.dcm.MutableAttrDefs;
-import org.nrg.dcm.SOPModel;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
-import org.nrg.dcm.xnat.AbstractConditionalAttrDef.Rule;
 import org.nrg.io.RelativePathWriterFactory;
 import org.nrg.io.ScanCatalogFileWriterFactory;
 import org.nrg.session.BeanBuilder;
+import org.nrg.session.SessionBuilder;
 import org.nrg.sl4fj.PrintWriterLogger;
 import org.nrg.ulog.MicroLog;
-import org.nrg.xdat.bean.XnatCrsessiondataBean;
-import org.nrg.xdat.bean.XnatCtsessiondataBean;
-import org.nrg.xdat.bean.XnatDxsessiondataBean;
-import org.nrg.xdat.bean.XnatExperimentdataFieldBean;
-import org.nrg.xdat.bean.XnatImagesessiondataBean;
-import org.nrg.xdat.bean.XnatMgsessiondataBean;
-import org.nrg.xdat.bean.XnatMrsessiondataBean;
-import org.nrg.xdat.bean.XnatNmsessiondataBean;
-import org.nrg.xdat.bean.XnatOptsessiondataBean;
-import org.nrg.xdat.bean.XnatOtherdicomsessiondataBean;
-import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
-import org.nrg.xdat.bean.XnatPetsessiondataBean;
-import org.nrg.xdat.bean.XnatRtsessiondataBean;
-import org.nrg.xdat.bean.XnatSrsessiondataBean;
-import org.nrg.xdat.bean.XnatUssessiondataBean;
-import org.nrg.xdat.bean.XnatXasessiondataBean;
+import org.nrg.xdat.bean.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.base.Function;
-import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.SetMultimap;
-import com.google.common.collect.Sets;
+import java.io.*;
+import java.sql.SQLException;
+import java.util.*;
+import java.util.regex.Pattern;
+
+import static org.nrg.dcm.Attributes.*;
 
 /**
  * Generates an XNAT session metadata XML from a DICOM study.
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
-public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implements Closeable {
+public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     private static final String XML_SUFFIX = ".xml";
 
     private static final SortedSet<DicomAttributeIndex> ALL_TAGS;
 
-    // Helpers for building subbeans
+    // Helpers for building sub-beans
     private static final ImmutableMap<String,? extends BeanBuilder> imageSessionBeanBuilders = ImmutableMap.of("fields/field",
             new BeanBuilder() {
         public Collection<XnatExperimentdataFieldBean> buildBeans(final ExtAttrValue value) {
@@ -107,15 +56,14 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         }
     });
 
-    private final Logger logger = LoggerFactory.getLogger(DICOMSessionBuilder.class);
+    private static final Logger logger = LoggerFactory.getLogger(DICOMSessionBuilder.class);
 
     private final DicomMetadataStore store;
-    private final File fsdir;
+    private final File fileSetDir;
     private final String studyInstanceUID;
 
     private Integer nScans = null;
     private final MutableAttrDefs sessionAttrDefs = new MutableAttrDefs();
-    private final MutableAttrDefs scanAttrDefs = new MutableAttrDefs();
     private final RelativePathWriterFactory catalogWriterFactory;
 
     private final static Map<Class<? extends XnatImagesessiondataBean>,AttrDefs> sessionTypeAttrs = Maps.newHashMap();
@@ -171,6 +119,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         tags.add(SeriesNumber);
         tags.add(StudyInstanceUID);
         tags.add(SeriesInstanceUID);
+        tags.add(SeriesDescription);
         tags.add(Modality);
         tags.addAll(CatalogAttributes.get().getNativeAttrs());
         tags.addAll(ImageFileAttributes.get().getNativeAttrs());
@@ -198,7 +147,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
     /**
      * Creates a session builder that sends output to the given Writer.
-     * @param fsdir Root directory of the DICOM fileset
+     * @param fileSetDir Root directory of the DICOM fileset
      * @param writer Where the XML session document gets written;
      *   if null, the document is written to a file with the same name as the root directory,
      *   plus the .xml suffix
@@ -207,65 +156,66 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * @throws IOException
      */
     public DICOMSessionBuilder(final DicomMetadataStore store, final String studyInstanceUID,
-            final File fsdir, final Writer writer,
+            final File fileSetDir, final Writer writer,
             final Collection<XnatAttrDef> sessionAttrDefs,
             final Collection<XnatAttrDef> scanAttrDefs) throws IOException {
-        super(fsdir, fsdir.getPath(), writer, new File(fsdir.getPath() + XML_SUFFIX));
+        super(fileSetDir, fileSetDir.getPath(), writer, new File(fileSetDir.getPath() + XML_SUFFIX));
         this.store = store;
         this.studyInstanceUID = studyInstanceUID;
 
-        this.fsdir = fsdir.getCanonicalFile();
+        this.fileSetDir = fileSetDir.getCanonicalFile();
         this.sessionAttrDefs.addAll(sessionAttrDefs);
-        this.scanAttrDefs.addAll(scanAttrDefs);
-        this.catalogWriterFactory = new ScanCatalogFileWriterFactory(fsdir);
+        final MutableAttrDefs scanAttrDefs1 = new MutableAttrDefs();
+        scanAttrDefs1.addAll(scanAttrDefs);
+        this.catalogWriterFactory = new ScanCatalogFileWriterFactory(fileSetDir);
     }
 
     public DICOMSessionBuilder(final DicomMetadataStore store,
-            final File fsdir, final Writer writer,
+            final File fileSetDir, final Writer writer,
             final Collection<XnatAttrDef> sessionAttrDefs,
             final Collection<XnatAttrDef> scanAttrDefs)
                     throws IOException,NoUniqueSessionException,SQLException {
-        this(store, getStudyInstanceUID(store), fsdir, writer, sessionAttrDefs, scanAttrDefs);
+        this(store, getStudyInstanceUID(store), fileSetDir, writer, sessionAttrDefs, scanAttrDefs);
     }
 
     @SuppressWarnings("unchecked")
-    public DICOMSessionBuilder(final File fsdir, final Writer writer,
+    public DICOMSessionBuilder(final File fileSetDir, final Writer writer,
             final Collection<XnatAttrDef> sessionAttrDefs,
             final Collection<XnatAttrDef> scanAttrDefs)
                     throws IOException,NoUniqueSessionException,SQLException {
-        this(getStore(fsdir, getTags(sessionAttrDefs, scanAttrDefs)),
-                fsdir, writer,
+        this(getStore(fileSetDir, getTags(sessionAttrDefs, scanAttrDefs)),
+                fileSetDir, writer,
                 sessionAttrDefs, scanAttrDefs);
     }
 
     @SuppressWarnings("unchecked")
-    public DICOMSessionBuilder(final File fsdir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn) 
+    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn)
             throws IOException,NoUniqueSessionException,SQLException {
-        this(getStore(fsdir, getTags(Arrays.asList(sessionAttrs)), fn),fsdir, null,Arrays.asList(sessionAttrs),Collections.<XnatAttrDef>emptyList());
+        this(getStore(fileSetDir, getTags(Arrays.asList(sessionAttrs)), fn), fileSetDir, null,Arrays.asList(sessionAttrs),Collections.<XnatAttrDef>emptyList());
     }
 
     /**
      * Creates a session builder that sends output to the given Writer.
-     * @param fsdir Root directory of the DICOM fileset
+     * @param fileSetDir Root directory of the DICOM fileset
      * @param writer Where the XML session document gets written
      * @param sessionAttrs additional definitions for session-level attributes
      * @throws IOException
      */
-    public DICOMSessionBuilder(final File fsdir, final Writer writer, final XnatAttrDef...sessionAttrs)
+    public DICOMSessionBuilder(final File fileSetDir, final Writer writer, final XnatAttrDef...sessionAttrs)
             throws IOException,NoUniqueSessionException,SQLException {
-        this(fsdir, writer, Arrays.asList(sessionAttrs), Collections.<XnatAttrDef>emptyList());
+        this(fileSetDir, writer, Arrays.asList(sessionAttrs), Collections.<XnatAttrDef>emptyList());
     }
 
     /**
      * Creates a session builder that writes output to a file with the
      * same name as the file set root, plus a '.xml' suffix.
-     * @param fsdir Root directory of the DICOM fileset
-     * @param sessionAttrs additiona definitions for session-level attributes
+     * @param fileSetDir Root directory of the DICOM fileset
+     * @param sessionAttrs additional definitions for session-level attributes
      * @throws IOException
      */
-    public DICOMSessionBuilder(final File fsdir, final XnatAttrDef...sessionAttrs)
+    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef...sessionAttrs)
             throws IOException,NoUniqueSessionException,SQLException {
-        this(fsdir, null, sessionAttrs);
+        this(fileSetDir, null, sessionAttrs);
     }
 
     private static String getStudyInstanceUID(final DicomMetadataStore store)
@@ -273,12 +223,12 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         try {
             final Set<String> uids = store.getUniqueValues(StudyInstanceUID);
             if (uids.isEmpty()) {
-                throw new NoUniqueSessionException(new String[0]);
+                throw new NoUniqueSessionException();
             }
             final Iterator<String> i = uids.iterator();
             final String uid = i.next();
             if (i.hasNext()) {
-                throw new NoUniqueSessionException(uids.toArray(new String[0]));
+                throw new NoUniqueSessionException(uids.toArray(new String[uids.size()]));
             }
             return uid;
         } catch (ConversionFailureException e) {
@@ -286,29 +236,26 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         }
     }
 
-    private static DicomMetadataStore createStore(final File root, final Collection<DicomAttributeIndex> extraTags) 
-            throws IOException,SQLException {
+    private static DicomMetadataStore createStore(final Collection<DicomAttributeIndex> extraTags) throws IOException,SQLException {
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.addAll(ALL_TAGS);
         tags.addAll(extraTags);
         return EnumeratedMetadataStore.createHSQLDBBacked(tags);
     }
 
-    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags)
-            throws IOException,SQLException {
-        DicomMetadataStore s = createStore(root,extraTags);
+    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags) throws IOException,SQLException {
+        DicomMetadataStore s = createStore(extraTags);
         s.add(Collections.singleton(root));
         return s;
     }
 
-    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
-            Function<DicomObject,DicomObject> op) 
-                    throws IOException, SQLException {
-        DicomMetadataStore s = createStore(root, extraTags);
+    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags, Function<DicomObject,DicomObject> op) throws IOException, SQLException {
+        DicomMetadataStore s = createStore(extraTags);
         s.add(Collections.singleton(root),op);
         return s;
     }
 
+    @SafeVarargs
     private static SortedSet<DicomAttributeIndex> getTags(final Collection<XnatAttrDef>...attrDefs) {
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         for (final Collection<XnatAttrDef> defs : attrDefs) {
@@ -319,40 +266,33 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
         return tags;
     }
 
-
-    public static SortedSet<DicomAttributeIndex> getAttributeTags() {
-        return ALL_TAGS;
-    }
-
     /**
      * Creates a session bean object for the named study
-     * @param store
-     * @param ulog
-     * @return
+     * @param factories           The list of factories available for creating image session beans.
+     * @param studyInstanceUID    The study instance UID of the imaging session.
+     * @return An image session bean as created by the appropriate factory.
      * @throws IOException
      * @throws SQLException
      */
-    private XnatImagesessiondataBean makeSessionBean(final Iterable<XnatImagesessiondataBeanFactory> factories,
-            final String studyInstanceUID,
-            final Logger sessionLogger)
-                    throws IOException,SQLException {
+    private XnatImagesessiondataBean makeSessionBean(final Iterable<XnatImagesessiondataBeanFactory> factories, final String studyInstanceUID)
+            throws IOException,SQLException {
         // Try complex and custom rules first
         for (final XnatImagesessiondataBeanFactory factory : factories) {
-            final XnatImagesessiondataBean sessionbean = factory.create(store, studyInstanceUID);
-            if (null != sessionbean) {
-                return sessionbean;
+            final XnatImagesessiondataBean bean = factory.create(store, studyInstanceUID, getParameters());
+            if (null != bean) {
+                return bean;
             }
         }
 
         // Nothing worked; try to explain what happened.
         final Map<DicomAttributeIndex,ConversionFailureException> failures = Maps.newLinkedHashMap();
-        final SetMultimap<DicomAttributeIndex,String> vals = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID),
+        final SetMultimap<DicomAttributeIndex,String> values = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID),
                 Arrays.asList(SOPClassUID, Modality), failures);
         for (final Map.Entry<DicomAttributeIndex,ConversionFailureException> fme : failures.entrySet()) {
-            sessionLogger.error("unable to convert attribute " + fme.getKey(), fme.getValue());
+            logger.error("unable to convert attribute " + fme.getKey(), fme.getValue());
         }
 
-        sessionLogger.error("Session builder not implemented for SOP class {} or modality {}", vals.get(SOPClassUID), vals.get(Modality));
+        logger.error("Session builder not implemented for SOP class {} or modality {}", values.get(SOPClassUID), values.get(Modality));
         return null;
     }
 
@@ -376,9 +316,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * @param logger logger to which each factory class will report
      * @return session bean factory instances
      */
-    private static List<XnatImagesessiondataBeanFactory>
-    makeSessionBeanFactories(final List<Class<? extends XnatImagesessiondataBeanFactory>> classes,
-            final Logger logger) {
+    private static List<XnatImagesessiondataBeanFactory> makeSessionBeanFactories(final List<Class<? extends XnatImagesessiondataBeanFactory>> classes, final Logger logger) {
         if (classes.isEmpty()) {
             classes.addAll(DEFAULT_SESSIONDATABEAN_FACTORIES);
         }
@@ -402,18 +340,16 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * (non-Javadoc)
      * @see java.util.concurrent.Callable#call()
      */
-    public XnatImagesessiondataBean call()
-            throws IOException,NoUniqueSessionException,SQLException {
+    public XnatImagesessiondataBean call() throws IOException,NoUniqueSessionException,SQLException {
         logger.info("Building session for {}", studyInstanceUID);
-        final PrintWriterLogger sessionLog = new PrintWriterLogger(new File(fsdir, "dcmtoxnat.log"));
+        final PrintWriterLogger sessionLog = new PrintWriterLogger(new File(fileSetDir, "dcmtoxnat.log"));
         final List<XnatImagesessiondataBeanFactory> sessionBeanFactories = makeSessionBeanFactories(sessionBeanFactoryClasses, sessionLog);
         try {
-            final XnatImagesessiondataBean session = makeSessionBean(sessionBeanFactories, studyInstanceUID, logger);
+            final XnatImagesessiondataBean session = makeSessionBean(sessionBeanFactories, studyInstanceUID);
             if (null == session) {
                 throw new NoUniqueSessionException("no session type identified");
             }
-            final AttrAdapter sessionAttrs = new AttrAdapter(store,
-                    Collections.singletonMap(StudyInstanceUID, studyInstanceUID));
+            final AttrAdapter sessionAttrs = new AttrAdapter(store, Collections.singletonMap(StudyInstanceUID, studyInstanceUID));
             sessionAttrs.add(sessionAttrDefs);
             sessionAttrs.add(sessionTypeAttrs.get(session.getClass()));
 
@@ -433,8 +369,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             }
 
             // prearchivePath is a special case; we set this by hand.
-            for (final ExtAttrValue val : setValues(session, sessionValues,
-                    sessionBeanBuilders.get(session.getClass()), "prearchivePath")) {
+            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()), "prearchivePath")) {
                 final String name = val.getName();
                 if ("prearchivePath".equals(name)) {
                     setPrearchivePath(session);
@@ -445,9 +380,8 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
 
             // Identify the scans -- one scan per value of Series Instance UID
             final SortedMap<String,Map<String,Series>> seriesToUID = Maps.newTreeMap(new Utils.MaybeNumericStringComparator());
-            final Set<Map<DicomAttributeIndex,String>> seriesIds;
             final Map<DicomAttributeIndex,ConversionFailureException> failed = Maps.newHashMap();
-            seriesIds = store.getUniqueCombinations(Arrays.asList(SeriesNumber, SeriesInstanceUID, SOPClassUID, Modality), failed);
+            final Set<Map<DicomAttributeIndex,String>> seriesIds = store.getUniqueCombinations(Arrays.asList(SeriesNumber, SeriesInstanceUID, SOPClassUID, Modality), failed);
             if (!failed.isEmpty()) {
                 sessionLog.log("Unable to retrieve some series-identifying attributes: " + failed);
             }
@@ -475,9 +409,9 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             }
 
             final Map<String,Series> scanToSeries = Maps.newLinkedHashMap();
-            for (final Map.Entry<String,Map<String,Series>> nuse : seriesToUID.entrySet()) {  // Number->UID->Series entry
-                final String seriesNumber = nuse.getKey();
-                final Map<String,Series> uids = nuse.getValue();
+            for (final Map.Entry<String,Map<String,Series>> numberUidSeriesEntry : seriesToUID.entrySet()) {  // Number->UID->Series entry
+                final String seriesNumber = numberUidSeriesEntry.getKey();
+                final Map<String,Series> uids = numberUidSeriesEntry.getValue();
                 assert !uids.isEmpty();
                 if (uids.size() > 1) {  // each study ID looks like "{SeriesNum}-{Modality}{index}"
                     final Map<String,Integer> modalityCounts = Maps.newHashMap();
@@ -494,7 +428,7 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
                             index = 1;
                             modalityCounts.put(modality, index);
                         }
-                        final String scanID = new StringBuilder(seriesNumber).append("-").append(modality).append(index).toString();
+                        final String scanID = seriesNumber + "-" + modality + index;
                         scanToSeries.put(scanID, series);
                     }
                 } else {
@@ -519,18 +453,14 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
             return session;
         } finally {
             if (sessionLog.hasMessages()) {
-                logger.info("Warnings occured in processing " + fsdir.getPath() + "; see " + sessionLog);
+                logger.info("Warnings occurred in processing " + fileSetDir.getPath() + "; see " + sessionLog);
                 sessionLog.close();
             }
         }
     }
 
-
     public final String getSessionInfo() {
-        final StringBuilder sb = new StringBuilder();
-        sb.append(null == nScans ? "(undetermined)" : nScans);
-        sb.append(" scans");
-        return sb.toString();
+        return (null == nScans ? "(undetermined)" : nScans) + " scans";
     }
 
     public final void close() throws IOException {
@@ -609,37 +539,25 @@ public class DICOMSessionBuilder extends org.nrg.session.SessionBuilder implemen
      * Runs the session XML builder on the named files.
      * Uses properties to control behavior:
      * output.dir is the pathname of a directory where XML should be saved
-     * @param args roots (directory pathnames) for which XML should be written
+     * @param args roots (directory paths) for which XML should be written
      */
     public static void main(String[] args) throws IOException,NoUniqueSessionException,SQLException {
-        final XnatAttrDef defaultProjectAttrDef = new ConditionalAttrDef("project",
-                new Rule[] {
-                new ContainsAssignmentRule(PatientComments,
-                        PROJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-                        new ContainsAssignmentRule(StudyComments,
-                                PROJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-                                new EqualsRule(StudyDescription),
-                                new EqualsRule(AccessionNumber),
-
-        });
+        final XnatAttrDef defaultProjectAttrDef;
+        defaultProjectAttrDef = new ConditionalAttrDef("project",
+                new ContainsAssignmentRule(PatientComments, PROJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
+                new ContainsAssignmentRule(StudyComments, PROJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
+                new EqualsRule(StudyDescription),
+                new EqualsRule(AccessionNumber));
 
         final XnatAttrDef defaultSubjectAttrDef = new ConditionalAttrDef("subject_ID",
-                new Rule[] {
-                new ContainsAssignmentRule(PatientComments,
-                        SUBJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-                        new ContainsAssignmentRule(StudyComments,
-                                SUBJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-                                new EqualsRule(PatientName)
-        });
+                new ContainsAssignmentRule(PatientComments, SUBJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
+                new ContainsAssignmentRule(StudyComments, SUBJECT_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
+                new EqualsRule(PatientName));
 
         final XnatAttrDef defaultSessionAttrDef = new ConditionalAttrDef("label",
-                new Rule[] {
-                new ContainsAssignmentRule(PatientComments,
-                        SESSION_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-                        new ContainsAssignmentRule(StudyComments,
-                                SESSION_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
-                                new EqualsRule(PatientID)
-        });
+                new ContainsAssignmentRule(PatientComments, SESSION_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
+                new ContainsAssignmentRule(StudyComments, SESSION_SPEC_LABEL, ASSIGNMENT, LABEL_PATTERN, Pattern.CASE_INSENSITIVE),
+                new EqualsRule(PatientID));
 
         final String outputRootName = System.getProperty("output.dir");
         final File outputRoot = (outputRootName == null) ? null : new File(outputRootName);

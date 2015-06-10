@@ -3,29 +3,27 @@
  */
 package org.nrg.dcm.xnat;
 
-import static org.nrg.dcm.Attributes.StudyInstanceUID;
-
-import java.util.Collections;
-import java.util.Map;
-import java.util.Set;
-
+import com.google.common.base.Function;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
+import com.google.common.collect.SetMultimap;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.slf4j.Logger;
 
-import com.google.common.base.Function;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-import com.google.common.collect.SetMultimap;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+
+import static org.nrg.dcm.Attributes.StudyInstanceUID;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class AttributeMapXnatImagesessiondataBeanFactory implements
-        XnatImagesessiondataBeanFactory {
+public class AttributeMapXnatImagesessiondataBeanFactory implements XnatImagesessiondataBeanFactory {
     private final Logger logger;
     private final DicomAttributeIndex attribute;
     private final Map<String,Class<? extends XnatImagesessiondataBean>> classes;
@@ -52,9 +50,7 @@ public class AttributeMapXnatImagesessiondataBeanFactory implements
         }
         try {
             return clazz.newInstance();
-        } catch (InstantiationException e) {
-            throw new RuntimeException(e);
-        } catch (IllegalAccessException e) {
+        } catch (InstantiationException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
     }
@@ -62,12 +58,18 @@ public class AttributeMapXnatImagesessiondataBeanFactory implements
     /* (non-Javadoc)
      * @see org.nrg.dcm.xnat.XnatImagesessiondataBeanFactory#create(org.nrg.dcm.DicomMetadataStore, java.lang.String)
      */
+    @Override
     public XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID) {
+        return create(store, studyInstanceUID, null);
+    }
+
+    @Override
+    public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
         // Next try simple SOP class mapping
         final Map<DicomAttributeIndex,ConversionFailureException> failures = Maps.newLinkedHashMap();
-        SetMultimap<DicomAttributeIndex, String> vals;
+        SetMultimap<DicomAttributeIndex, String> values;
         try {
-            vals = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID),
+            values = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID),
                     Collections.singleton(attribute), failures);
         } catch (Throwable t) {
             logger.error("unable to convert attribute " + attribute, t);
@@ -78,10 +80,10 @@ public class AttributeMapXnatImagesessiondataBeanFactory implements
             logger.error("unable to convert " + fme.getKey(), fme.getValue());
         }
         
-        if (null == vals) {
+        if (null == values) {
             return null;
         }
-        final Set<String> v = vals.get(attribute);
+        final Set<String> v = values.get(attribute);
         if (null == v || v.isEmpty()) {
             return null;
         }

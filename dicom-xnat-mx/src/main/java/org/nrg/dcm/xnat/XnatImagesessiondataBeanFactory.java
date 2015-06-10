@@ -6,6 +6,8 @@ package org.nrg.dcm.xnat;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 
+import java.util.Map;
+
 /**
  * DICOMSessionBuilder uses a chain of these Factories to build the scan bean.
  * The first one in the chain to succeed (i.e., return non-null) wins.
@@ -25,4 +27,15 @@ public interface XnatImagesessiondataBeanFactory {
      *  the provided study.
      */
     XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID);
+
+    /**
+     * Attempt to create a XnatImagesessiondataBean, given the provided metadata.
+     * @param store            DicomMetadataStore containing the study metadata
+     * @param studyInstanceUID Study to be translated to a session
+     * @param parameters       Parameters to be used for the create operation.
+     * @return a XnatImagesessiondataBean (subclass) instance, of type determined by
+     *  the study metadata; or null if this factory does not create sessions matching
+     *  the provided study.
+     */
+    XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID, Map<String, String> parameters);
 }

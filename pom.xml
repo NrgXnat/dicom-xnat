@@ -11,7 +11,7 @@
     <artifactId>dicom-xnat</artifactId>
     <packaging>pom</packaging>
 
-    <name>XNAT DICOM support</name>
+    <name>DICOM support libraries for XNAT</name>
     <url>http://www.xnat.org</url>
 
     <modules>
@@ -35,7 +35,7 @@
     </developers>
 
     <scm>
-        <url>http://hg.xnat.org/dicom-xnat</url>
+        <url>https://bitbucket.org/nrg/dicom-xnat</url>
     </scm>
 
     <organization>
@@ -45,6 +45,9 @@
 
     <build>
         <plugins>
+            <plugin>
+                <artifactId>maven-javadoc-plugin</artifactId>
+            </plugin>
             <plugin>
                 <artifactId>maven-source-plugin</artifactId>
                 <executions>

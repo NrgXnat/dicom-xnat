@@ -9,7 +9,8 @@
     </parent>
 
     <artifactId>dicom-xnat-util</artifactId>
-    <url>http://maven.apache.org</url>
+    <name>DICOM utilities for XNAT</name>
+    <description>Tools for working with DICOM metadata in XNAT</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

@@ -3,14 +3,13 @@
  */
 package org.nrg.dcm.xnat;
 
-import static org.nrg.dcm.Attributes.Modality;
-
-import java.util.Set;
-
+import com.google.common.base.Function;
 import org.nrg.dcm.SOPModel;
 import org.slf4j.Logger;
 
-import com.google.common.base.Function;
+import java.util.Set;
+
+import static org.nrg.dcm.Attributes.Modality;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -24,7 +23,7 @@ public class ModalityMapXnatImagesessiondataBeanFactory extends AttributeMapXnat
     };
 
     /**
-      * @param logger
+      * @param logger The logger to be used for logging operations.
      */
     public ModalityMapXnatImagesessiondataBeanFactory(final Logger logger) {
         super(Modality, SOPModel.getModalityToSessionTypes(), LEAD_MODALITY, logger);

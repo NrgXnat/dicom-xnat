@@ -10,6 +10,9 @@
 
     <artifactId>dicom-xnat-sop</artifactId>
 
+    <name>DICOM SOP support for XNAT</name>
+    <description>Tools for managing DICOM SOPs in XNAT</description>
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
