@@ -368,13 +368,13 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
                 }
             }
 
-            // prearchivePath is a special case; we set this by hand.
-            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()), "prearchivePath")) {
+            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()), "prearchivePath", "SOURCE")) {
                 final String name = val.getName();
+                // prearchivePath is a special case; we set this by hand. SOURCE is just ignored.
                 if ("prearchivePath".equals(name)) {
                     setPrearchivePath(session);
-                } else {
-                    throw new RuntimeException("attribute " + val.getName() + " unexpectedly skipped");
+                } else if (!"SOURCE".equals(name)){
+                    throw new RuntimeException("Attribute " + val.getName() + " unexpectedly skipped");
                 }
             }
 
