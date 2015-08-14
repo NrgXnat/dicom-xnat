@@ -136,14 +136,20 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         return Sets.newTreeSet(null == COMPARATOR ? new DicomAttributeIndex.Comparator() : COMPARATOR);
     }
 
+    private final List<String> excludedFields = new ArrayList<>();
+
+    private final static List<String> DEFAULT_EXCLUDED_FIELDS = Lists.newArrayList(
+            "SOURCE",
+            "separatePetMr",
+            "prearchivePath");
+
     private final List<Class<? extends XnatImagesessiondataBeanFactory>> sessionBeanFactoryClasses = Lists.newArrayList();
 
-    @SuppressWarnings("unchecked")
     private final static List<Class<? extends XnatImagesessiondataBeanFactory>> DEFAULT_SESSIONDATABEAN_FACTORIES = Lists.newArrayList(
             XnatPetmrImagesessiondataBeanFactory.class,
             SOPMapXnatImagesessiondataBeanFactory.class,
             ModalityMapXnatImagesessiondataBeanFactory.class);
-    
+
 
     /**
      * Creates a session builder that sends output to the given Writer.
@@ -251,7 +257,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
     private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags, Function<DicomObject,DicomObject> op) throws IOException, SQLException {
         DicomMetadataStore s = createStore(extraTags);
-        s.add(Collections.singleton(root),op);
+        s.add(Collections.singleton(root), op);
         return s;
     }
 
@@ -286,7 +292,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
         // Nothing worked; try to explain what happened.
         final Map<DicomAttributeIndex,ConversionFailureException> failures = Maps.newLinkedHashMap();
-        final SetMultimap<DicomAttributeIndex,String> values = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID),
+        final SetMultimap<DicomAttributeIndex,String> values = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID, studyInstanceUID),
                 Arrays.asList(SOPClassUID, Modality), failures);
         for (final Map.Entry<DicomAttributeIndex,ConversionFailureException> fme : failures.entrySet()) {
             logger.error("unable to convert attribute " + fme.getKey(), fme.getValue());
@@ -334,7 +340,18 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         }
         return factories;
     }
-    
+
+    public List<String> getExcludedFields() {
+        if (excludedFields.isEmpty()) {
+            excludedFields.addAll(DEFAULT_EXCLUDED_FIELDS);
+        }
+        return excludedFields;
+    }
+
+    public void setExcludedFields(final List<String> fields) {
+        excludedFields.clear();
+        excludedFields.addAll(fields);
+    }
 
     /*
      * (non-Javadoc)
@@ -368,12 +385,13 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
                 }
             }
 
-            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()), "prearchivePath", "SOURCE")) {
+            final List<String> excludedFields = getExcludedFields();
+            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()), excludedFields.toArray(new String[excludedFields.size()]))) {
                 final String name = val.getName();
                 // prearchivePath is a special case; we set this by hand. SOURCE is just ignored.
                 if ("prearchivePath".equals(name)) {
                     setPrearchivePath(session);
-                } else if (!"SOURCE".equals(name)){
+                } else if (!excludedFields.contains(name)){
                     throw new RuntimeException("Attribute " + val.getName() + " unexpectedly skipped");
                 }
             }
