@@ -3,9 +3,9 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <artifactId>dicom-xnat</artifactId>
         <groupId>org.nrg</groupId>
-        <version>1.6.5-SNAPSHOT</version>
+        <artifactId>dicom-xnat</artifactId>
+        <version>1.6.5</version>
     </parent>
 
     <artifactId>dicom-xnat-sop</artifactId>

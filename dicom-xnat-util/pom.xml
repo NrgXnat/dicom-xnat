@@ -5,7 +5,7 @@
     <parent>
         <artifactId>dicom-xnat</artifactId>
         <groupId>org.nrg</groupId>
-        <version>1.6.5-SNAPSHOT</version>
+        <version>1.6.5</version>
     </parent>
 
     <artifactId>dicom-xnat-util</artifactId>
@@ -43,8 +43,7 @@
         </dependency>
         <dependency>
             <groupId>org.nrg</groupId>
-            <artifactId>nrgutil</artifactId>
-            <scope>compile</scope>
+            <artifactId>framework</artifactId>
         </dependency>
         <dependency>
             <groupId>junit</groupId>

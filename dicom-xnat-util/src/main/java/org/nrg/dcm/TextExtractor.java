@@ -6,7 +6,7 @@ package org.nrg.dcm;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
-import org.nrg.util.SortedSets;
+import org.nrg.framework.utilities.SortedSets;
 
 /**
  * 
