@@ -5,12 +5,12 @@
     <parent>
         <artifactId>dicom-xnat</artifactId>
         <groupId>org.nrg</groupId>
-        <version>1.6.5</version>
+        <version>1.7.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>dicom-xnat-util</artifactId>
-    <name>DICOM utilities for XNAT</name>
-    <description>Tools for working with DICOM metadata in XNAT</description>
+    <name>XNAT DICOM Utility Library</name>
+    <description>Tools for working with DICOM objects and metadata in XNAT</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -21,10 +21,17 @@
             <plugin>
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
+        <plugin>
+                <artifactId>maven-javadoc-plugin</artifactId>
+            </plugin>
         </plugins>
     </build>
 
     <dependencies>
+        <dependency>
+            <groupId>org.nrg</groupId>
+            <artifactId>framework</artifactId>
+        </dependency>
         <dependency>
             <groupId>javax.inject</groupId>
             <artifactId>javax.inject</artifactId>
@@ -40,10 +47,6 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.nrg</groupId>
-            <artifactId>framework</artifactId>
         </dependency>
         <dependency>
             <groupId>junit</groupId>

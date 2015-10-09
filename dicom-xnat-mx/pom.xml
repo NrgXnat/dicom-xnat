@@ -5,11 +5,11 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>dicom-xnat</artifactId>
-        <version>1.6.5</version>
+        <version>1.7.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>dicom-xnat-mx</artifactId>
-    <name>DICOM metadata translation for XNAT</name>
+    <name>XNAT DICOM Metadata Translation Library</name>
     <description>Tools for translating DICOM metadata to XNAT</description>
 
     <properties>
@@ -25,6 +25,9 @@
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
             <plugin>
+                <artifactId>maven-javadoc-plugin</artifactId>
+            </plugin>
+            <plugin>
                 <artifactId>maven-assembly-plugin</artifactId>
                 <configuration>
                     <descriptors>
@@ -37,17 +40,20 @@
 
     <dependencies>
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <scope>test</scope>
+            <groupId>org.nrg.xdat</groupId>
+            <artifactId>beans</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.nrg</groupId>
+            <artifactId>dicom-xnat-sop</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.nrg</groupId>
+            <artifactId>dicom-xnat-util</artifactId>
         </dependency>
         <dependency>
             <groupId>dcm4che</groupId>
             <artifactId>dcm4che-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.nrg.xdat</groupId>
-            <artifactId>beans</artifactId>
         </dependency>
         <dependency>
             <groupId>org.nrg</groupId>
@@ -60,14 +66,6 @@
         <dependency>
             <groupId>org.nrg</groupId>
             <artifactId>DicomUtils</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.nrg</groupId>
-            <artifactId>dicom-xnat-sop</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.nrg</groupId>
-            <artifactId>dicom-xnat-util</artifactId>
         </dependency>
         <dependency>
             <groupId>org.nrg</groupId>
@@ -104,8 +102,8 @@
             </exclusions>     
         </dependency>
         <dependency>
-            <groupId>org.apache.ant</groupId>
-            <artifactId>ant</artifactId>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -114,5 +112,28 @@
             <version>1.8.0.10</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.apache.ant</groupId>
+            <artifactId>ant</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+    
+    <repositories>
+        <repository>
+            <id>dcm4che</id>
+            <url>http://www.dcm4che.org/maven2/</url>
+        </repository>
+        <repository>
+            <id>org.nrg.maven.artifacts.snapshot</id>
+            <name>XNAT Snapshot Maven Repo</name>
+            <url>http://maven.xnat.org/libs-snapshot</url>
+        </repository>
+        <repository>
+            <id>org.nrg.maven.artifacts.release</id>
+            <name>XNAT Release Maven Repo</name>
+            <url>http://maven.xnat.org/libs-release</url>
+        </repository>
+    </repositories>
+
 </project>

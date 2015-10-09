@@ -11,8 +11,14 @@
     <artifactId>dicom-xnat</artifactId>
     <packaging>pom</packaging>
 
-    <name>DICOM support libraries for XNAT</name>
+    <name>XNAT DICOM Support Libraries</name>
     <url>http://www.xnat.org</url>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <xnat.dicom.version>${project.version}</xnat.dicom.version>
+        <xnat.compiler.version>1.7</xnat.compiler.version>
+    </properties>
 
     <modules>
         <module>dicom-xnat-sop</module>
