@@ -9,7 +9,7 @@ import java.util.Iterator;
 
 /**
  * Iterator<File> wrapper for an Iterator<URI>.
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class URIFileIterator implements Iterator<File> {

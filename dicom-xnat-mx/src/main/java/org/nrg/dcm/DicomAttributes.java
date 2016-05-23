@@ -6,7 +6,7 @@ package org.nrg.dcm;
 import org.dcm4che2.data.Tag;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class DicomAttributes {

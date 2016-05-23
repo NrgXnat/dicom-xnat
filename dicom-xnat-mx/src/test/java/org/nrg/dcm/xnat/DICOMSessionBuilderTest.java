@@ -25,7 +25,7 @@ import org.nrg.xdat.bean.XnatMrsessiondataBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class DICOMSessionBuilderTest {

@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.base.Strings;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 class ExposureAttribute extends XnatAttrDef.Abstract<Double> {

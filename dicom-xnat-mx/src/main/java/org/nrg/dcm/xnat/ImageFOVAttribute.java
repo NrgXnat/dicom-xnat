@@ -22,7 +22,7 @@ import com.google.common.collect.Maps;
 
 /**
  * 
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 final class ImageFOVAttribute extends XnatAttrDef.Abstract<Map<?,Integer>> {

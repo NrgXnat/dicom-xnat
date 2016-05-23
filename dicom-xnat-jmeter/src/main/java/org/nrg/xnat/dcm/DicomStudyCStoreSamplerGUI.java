@@ -18,7 +18,7 @@ import org.apache.jmeter.testelement.TestElement;
 
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class DicomStudyCStoreSamplerGUI extends AbstractSamplerGui {

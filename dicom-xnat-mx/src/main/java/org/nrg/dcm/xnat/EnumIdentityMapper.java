@@ -11,7 +11,7 @@ import java.util.Set;
 import com.google.common.base.Function;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class EnumIdentityMapper<T> implements Function<T,T> {

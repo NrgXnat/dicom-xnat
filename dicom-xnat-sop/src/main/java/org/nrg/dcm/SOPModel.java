@@ -26,8 +26,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
- *
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 public final class SOPModel {
     public static final String XNAT_SCAN_COLUMN = "XNAT_SCAN_ID";
@@ -157,7 +156,8 @@ public final class SOPModel {
     /**
      * Returns the XSD type of the XNAT scan model corresponding
      * to the given SOP Class UID
-     * @param sopClassUID
+     * @param sopClassUID The SOP class UID.
+
      * @return XNAT scan model type (with no namespace prefix)
      */
     public static String getScanType(final String sopClassUID) {
@@ -167,7 +167,7 @@ public final class SOPModel {
     /**
      * Returns the XSD type of the XNAT scan model for a series
      * containing the given SOP Class UIDs.
-     * @param sopClassUIDs
+     * @param sopClassUIDs    The list of SOP class UIDs.
      * @return XNAT scan model type (with no namespace prefix)
      */
     public static String getScanType(final String...sopClassUIDs) {
@@ -177,7 +177,7 @@ public final class SOPModel {
     /**
      * Returns the XSD type of the XNAT scan model for a series
      * containing the given SOP Class UIDs.
-     * @param sopClassUIDs
+     * @param sopClassUIDs    The list of SOP class UIDs.
      * @return XNAT scan model type (with no namespace prefix)
      */
     public static String getScanType(final Iterable<String> sopClassUIDs) {
@@ -187,7 +187,7 @@ public final class SOPModel {
     /**
      * Returns the XSD type of the XNAT session model for a study
      * containing the given SOP Class UIDs.
-     * @param sopClassUIDs
+     * @param sopClassUIDs    The list of SOP class UIDs.
      * @return XNAT session model type (with no namespace prefix)
      */
     public static String getSessionType(final Iterable<String> sopClassUIDs) {
@@ -196,7 +196,7 @@ public final class SOPModel {
 
     /**
      * Is the given SOP class a primary imaging type?
-     * @param sopClassUID
+     * @param sopClassUID    The SOP class UID to test.
      * @return true if the named SOP class is a primary imaging type
      */
     public static boolean isPrimaryImagingSOP(final String sopClassUID) {
@@ -216,7 +216,7 @@ public final class SOPModel {
     /**
      * Returns the map from DICOM Modality string to XNAT session model type
      * (with no namespace prefix).
-     * @return
+     * @return The map of DICOM modalities to XNAT session model types.
      */
     public static ImmutableMap<String,String> getModalityToSessionTypes() {
         return MODALITY_TO_SESSION_TYPE;
@@ -225,7 +225,7 @@ public final class SOPModel {
     /**
      * Returns the map from SOP Class UID to XNAT session model type
      * (with no namespace prefix).
-     * @return
+     * @return The map of SOP class UIDs to XNAT session model types.
      */
     public static ImmutableMap<String,String> getSOPClassToSessionTypes() {
         return SOP_TO_SESSION_TYPE;

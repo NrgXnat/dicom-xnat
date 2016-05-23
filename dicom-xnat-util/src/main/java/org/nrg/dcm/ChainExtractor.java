@@ -17,7 +17,7 @@ import com.google.common.collect.Sets;
 /**
  * Extractor that applies its constituent Extractors in order until
  * one produces a non-null-or-empty value.
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class ChainExtractor implements Extractor {

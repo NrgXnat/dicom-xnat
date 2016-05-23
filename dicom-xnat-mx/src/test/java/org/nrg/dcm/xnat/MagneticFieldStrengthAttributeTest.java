@@ -21,7 +21,7 @@ import org.nrg.dcm.DicomAttributeIndex;
 import static org.nrg.dcm.xnat.MagneticFieldStrengthAttribute.*;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class MagneticFieldStrengthAttributeTest {

@@ -18,7 +18,7 @@ import org.nrg.dcm.DicomAttributeIndex;
 import com.google.common.collect.Sets;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public abstract class AbstractConditionalAttrDef<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>

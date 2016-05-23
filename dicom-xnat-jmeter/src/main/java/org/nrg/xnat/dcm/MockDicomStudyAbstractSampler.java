@@ -27,7 +27,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public abstract class MockDicomStudyAbstractSampler

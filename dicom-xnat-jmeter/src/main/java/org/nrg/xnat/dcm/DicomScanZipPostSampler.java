@@ -39,7 +39,7 @@ import com.google.common.collect.Sets;
 import com.google.common.io.ByteStreams;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class DicomScanZipPostSampler extends MockDicomStudyAbstractSampler implements Sampler {

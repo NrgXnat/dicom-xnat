@@ -13,7 +13,7 @@ import org.nrg.dcm.FixedDicomAttributeIndex;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.Rule;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class ConditionalAttrDefContainsAssignmentRuleTest {

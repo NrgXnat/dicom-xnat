@@ -33,7 +33,7 @@ import static org.nrg.dcm.Attributes.*;
 
 /**
  * Generates an XNAT session metadata XML from a DICOM study.
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     private static final String XML_SUFFIX = ".xml";

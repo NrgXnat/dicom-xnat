@@ -7,7 +7,7 @@ import java.net.Authenticator;
 import java.net.PasswordAuthentication;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class SimpleAuthenticator extends Authenticator {

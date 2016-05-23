@@ -13,7 +13,7 @@ import org.nrg.dcm.xnat.XnatAttrDef.Real;
  *  * some scanners use Gauss instead of Tesla
  *  * rounds to nearest 0.5 T
  *  
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class MagneticFieldStrengthAttribute

@@ -13,7 +13,7 @@ import static org.nrg.dcm.DicomAttributes.*;
 
 /**
  * mrScanData attributes
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 class MRScanAttributes {
     private MRScanAttributes() {} // no instantiation

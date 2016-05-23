@@ -52,7 +52,7 @@ import org.nrg.xdat.bean.XnatXcvsessiondataBean;
 import org.nrg.xdat.bean.base.BaseElement;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class XnatClassMappingTest {

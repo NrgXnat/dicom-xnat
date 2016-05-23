@@ -9,7 +9,7 @@ import java.io.IOException;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class FilesTest extends TestCase {

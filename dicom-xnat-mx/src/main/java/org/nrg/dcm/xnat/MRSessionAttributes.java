@@ -8,7 +8,7 @@ import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * mrSessionData attributes
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 final class MRSessionAttributes {
     private MRSessionAttributes() {}    // no instantiation

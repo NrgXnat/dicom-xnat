@@ -27,7 +27,7 @@ import org.nrg.xdat.bean.XnatResourcecatalogBean;
 import com.google.common.collect.ImmutableSet;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class DICOMScanBuilderTest {

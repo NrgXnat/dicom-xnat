@@ -14,7 +14,7 @@ import com.google.common.base.Function;
 
 /**
  * Changes contained attribute value to a valid XNAT label.
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class LabelAttrDef<A> extends TransformingExtAttrDef<DicomAttributeIndex,String,A> implements XnatAttrDef {

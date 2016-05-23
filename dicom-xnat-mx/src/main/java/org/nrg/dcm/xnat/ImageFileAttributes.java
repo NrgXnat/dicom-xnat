@@ -10,7 +10,7 @@ import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * Attributes for a dcmEntry (DICOM file entry for catalog)
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 public class ImageFileAttributes {
 	private ImageFileAttributes() {}    // no instantiation

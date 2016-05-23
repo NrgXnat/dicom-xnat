@@ -37,7 +37,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimaps;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean,CatDcmcatalogBean>> {

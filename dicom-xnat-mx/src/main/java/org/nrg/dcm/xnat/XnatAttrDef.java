@@ -36,7 +36,7 @@ import org.nrg.dcm.FixedDicomAttributeIndex;
  *      equal to the value of a single DICOM attribute
  * AttributesOnly defines an element that has only attributes (no text),
  *      each equal to the value of a single DICOM attribute
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
     public abstract static class Abstract<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>

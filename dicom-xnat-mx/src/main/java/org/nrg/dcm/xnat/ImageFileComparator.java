@@ -17,7 +17,7 @@ import com.google.common.collect.Multimaps;
  * Orders Files by DICOM Instance Number.
  * Files without an instance number always compare larger than Files with an instance number.
  * Files with equal instance number are ordered lexicographically by pathname.
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class ImageFileComparator implements Comparator<File> {

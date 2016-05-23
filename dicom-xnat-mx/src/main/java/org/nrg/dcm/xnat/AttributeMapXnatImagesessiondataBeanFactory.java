@@ -20,7 +20,7 @@ import java.util.Set;
 import static org.nrg.dcm.Attributes.StudyInstanceUID;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public class AttributeMapXnatImagesessiondataBeanFactory implements XnatImagesessiondataBeanFactory {

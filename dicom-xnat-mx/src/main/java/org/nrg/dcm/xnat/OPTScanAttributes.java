@@ -10,7 +10,7 @@ import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * optScanData attributes
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 class OPTScanAttributes {
     private OPTScanAttributes() {} // no instantiation

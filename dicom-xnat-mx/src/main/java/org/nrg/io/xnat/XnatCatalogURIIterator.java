@@ -19,7 +19,7 @@ import org.xml.sax.SAXException;
 
 /**
  * Iterator over the URIs enumerated in an XNAT catalog file
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 public final class XnatCatalogURIIterator implements Iterator<URI> {

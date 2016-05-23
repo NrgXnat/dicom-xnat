@@ -10,7 +10,7 @@ import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  *
  */
 class ImageSessionAttributes {

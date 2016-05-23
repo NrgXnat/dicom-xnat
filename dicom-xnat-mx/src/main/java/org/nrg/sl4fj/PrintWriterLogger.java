@@ -113,7 +113,7 @@ import org.slf4j.spi.LocationAwareLogger;
  * @author Rod Waldhoff
  * @author Robert Burrell Donkin
  * @author C&eacute;drik LIME
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 public class PrintWriterLogger extends MarkerIgnoringBase implements MicroLog,Closeable {
     private static final long serialVersionUID = -2450461596883086074L;

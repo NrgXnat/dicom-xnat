@@ -15,7 +15,7 @@ import java.util.Map;
  * public MySessiondataBeanFactory(org.slf4j.Logger logger)
  * where the logger will append to dcm_to_xnat.log
  * 
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  */
 public interface XnatImagesessiondataBeanFactory {
     /**

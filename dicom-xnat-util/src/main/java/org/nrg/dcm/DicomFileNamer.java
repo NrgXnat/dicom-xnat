@@ -6,7 +6,7 @@ package org.nrg.dcm;
 import org.dcm4che2.data.DicomObject;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie (karchie@wustl.edu)
  * Makes up a filename for a DICOM object.
  */
 public interface DicomFileNamer {
