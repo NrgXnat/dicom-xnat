@@ -42,6 +42,12 @@
         <dependency>
             <groupId>org.nrg.xnat</groupId>
             <artifactId>xnat-data-models</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.nrg.xdat</groupId>

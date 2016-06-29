@@ -5,6 +5,7 @@ package org.nrg.dcm.xnat;
 
 import com.google.common.base.Function;
 import com.google.common.collect.Maps;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.bean.ClassMappingFactory;
 import org.nrg.xdat.bean.base.BaseElement;
 import org.slf4j.Logger;
@@ -75,6 +76,9 @@ public final class XnatClassMapping<T extends BaseElement> implements Function<S
             } else {
                 try {
                     final String             className = ClassMappingFactory.getInstance().getElements().get(fqtn);
+                    if (StringUtils.isBlank(className)) {
+                        throw new ClassNotFoundException("No corresponding class found for schema element: " + fqtn);
+                    }
                     final Class<? extends T> clazz     = (Class<? extends T>) XnatClassMapping.class.getClassLoader().loadClass(className);
                     beanClassCache.put(type, clazz);
                     return clazz;
