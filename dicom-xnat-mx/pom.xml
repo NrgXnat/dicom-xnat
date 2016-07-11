@@ -62,11 +62,6 @@
             <artifactId>dicom-xnat-util</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.nrg.xnat.pipeline</groupId>
-            <artifactId>tools</artifactId>
-            <version>1.6</version>
-        </dependency>
-        <dependency>
             <groupId>dcm4che</groupId>
             <artifactId>dcm4che-core</artifactId>
         </dependency>
