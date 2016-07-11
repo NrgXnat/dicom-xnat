@@ -3,12 +3,13 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.nrg</groupId>
+    <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
         <version>1.7.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>dicom-xnat</artifactId>
+    <version>1.6.4</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM Support Libraries</name>
@@ -24,6 +25,7 @@
         <module>dicom-xnat-sop</module>
         <module>dicom-xnat-util</module>
         <module>dicom-xnat-mx</module>
+        <!-- <module>dicom-xnat-jmeter</module> -->
     </modules>
 
     <developers>
@@ -50,8 +52,8 @@
     </organization>
 
     <build>
-        <plugins>
-            <plugin>
+            <plugins>
+                <plugin>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <configuration>
                     <quiet>true</quiet>
@@ -59,18 +61,18 @@
                 </configuration>
             </plugin>
             <plugin>
-                <artifactId>maven-source-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>attach-sources</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>jar</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <executions>
+                        <execution>
+                            <id>attach-sources</id>
+                            <phase>verify</phase>
+                            <goals>
+                                <goal>jar</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
     </build>
 
     <repositories>
