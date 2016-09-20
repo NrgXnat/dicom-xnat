@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2010 Washington University
+/*
+ * dicom-xnat-util: org.nrg.xnat.LabelsTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2016, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.xnat;
 

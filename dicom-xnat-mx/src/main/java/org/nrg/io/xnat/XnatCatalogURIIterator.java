@@ -1,3 +1,12 @@
+/*
+ * dicom-xnat-mx: org.nrg.io.xnat.XnatCatalogURIIterator
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2016, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+
 /**
  * Copyright 2010,2011 Washington University
  */
