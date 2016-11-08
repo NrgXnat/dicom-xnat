@@ -17,7 +17,7 @@ import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class ConditionalAttrDefEqualsRuleTest extends TestCase {

@@ -18,7 +18,7 @@ import java.util.TreeSet;
 import org.nrg.attr.Utils;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class Series implements Comparable<Series> {

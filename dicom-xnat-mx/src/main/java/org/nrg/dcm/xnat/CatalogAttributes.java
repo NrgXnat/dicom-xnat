@@ -15,7 +15,7 @@ import org.nrg.dcm.MutableAttrDefs;
 /**
  * Attributes for a cat:dcmCatalog object, cataloging the image files
  * that make up a single DICOM series.
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 final class CatalogAttributes {

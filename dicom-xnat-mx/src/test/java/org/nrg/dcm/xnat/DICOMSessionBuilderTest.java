@@ -8,7 +8,10 @@
  */
 package org.nrg.dcm.xnat;
 
-import static org.junit.Assert.*;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.nrg.xdat.bean.*;
 
 import java.io.File;
 import java.io.IOException;
@@ -16,66 +19,24 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import org.apache.tools.ant.Project;
-import org.apache.tools.ant.taskdefs.Copy;
-import org.apache.tools.ant.taskdefs.Delete;
-import org.apache.tools.ant.types.FileSet;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.nrg.xdat.bean.XnatImagescandataBean;
-import org.nrg.xdat.bean.XnatImagesessiondataBean;
-import org.nrg.xdat.bean.XnatMrscandataBean;
-import org.nrg.xdat.bean.XnatMrsessiondataBean;
-import org.nrg.xdat.bean.XnatResourcecatalogBean;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public class DICOMSessionBuilderTest {
-    private static final File sample1dir = new File(System.getProperty("sample.data.dir"));
-    private static final String session_includes = "1.MR.head_DHead.*";
+public class DICOMSessionBuilderTest extends Scan4TestCase {
     private File sessionDir = null;
 
     @Before
     public void setUp() throws IOException {
-        if (null != sessionDir) {
-            throw new IllegalStateException("scan directory already assigned");
-        }
-        sessionDir = File.createTempFile("org.nrg.dcm.xnat.CatalogBuilder", ".test");
-        sessionDir.delete();
-        sessionDir.mkdir();
-
-        final Project project = new Project();
-        project.setBaseDir(sessionDir);
-        final Copy copy = new Copy();
-        copy.setProject(project);
-        copy.setTodir(sessionDir);
-
-        final FileSet scan4 = new FileSet();
-        scan4.setIncludes(session_includes);
-        scan4.setDir(sample1dir);
-
-        copy.addFileset(scan4);
-        copy.execute();
+        sessionDir = initializeScan4WorkingCopy("1.MR.head_DHead.*");
     }
 
     @After
     public void tearDown() {
-        if (null == System.getProperty("retain-test-files")) {
-            if (null == sessionDir) {
-                throw new IllegalStateException("scan directory not assigned");
-            }
-            final Project project = new Project();
-            project.setBaseDir(sessionDir);
-            final Delete delete = new Delete();
-            delete.setDir(sessionDir);
-            delete.setVerbose(false);
-            delete.execute();
-        }
-
-        sessionDir = null;
+        tearDownWorkingCopy(sessionDir);
     }
 
     /**
@@ -118,7 +79,7 @@ public class DICOMSessionBuilderTest {
         assertEquals(Integer.valueOf(8), scan4.getParameters_flip());
         assertEquals("ORIGINAL\\PRIMARY\\M\\ND\\NORM", scan4.getParameters_imagetype());
         assertEquals("GR\\IR", scan4.getParameters_scansequence());
-        assertEquals(Integer.valueOf(176), scan4.getFrames());
+        assertEquals(Integer.valueOf(9), scan4.getFrames());
         assertEquals("5", scans.get(1).getId());
         assertEquals("6", scans.get(2).getId());
         builder.close();

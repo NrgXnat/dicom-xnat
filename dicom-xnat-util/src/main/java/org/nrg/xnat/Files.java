@@ -12,7 +12,7 @@ import java.io.File;
 import java.util.regex.Pattern;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class Files {

@@ -1,5 +1,5 @@
 /*
- * dicom-xnat-mx: org.nrg.dcm.xnat.XnatClassMapping
+ * dicom-xnat-mx: XnatClassMapping
  * XNAT http://www.xnat.org
  * Copyright (c) 2016, Washington University School of Medicine
  * All Rights Reserved
@@ -7,9 +7,6 @@
  * Released under the Simplified BSD.
  */
 
-/**
- * Copyright 2010,2013 Washington University
- */
 package org.nrg.dcm.xnat;
 
 import com.google.common.base.Function;
@@ -23,7 +20,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public final class XnatClassMapping<T extends BaseElement> implements Function<String, Class<? extends T>> {
     private static final Logger              _log           = LoggerFactory.getLogger(XnatClassMapping.class);

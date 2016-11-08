@@ -26,7 +26,7 @@ import static org.nrg.dcm.Attributes.*;
 
 /**
  * Creates a PET/MR session if both MR and 2PET SOPs are present in the named study.
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class XnatPetmrImagesessiondataBeanFactory implements XnatImagesessiondataBeanFactory {

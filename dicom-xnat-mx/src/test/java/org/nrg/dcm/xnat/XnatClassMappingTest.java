@@ -1,5 +1,5 @@
 /*
- * dicom-xnat-mx: org.nrg.dcm.xnat.XnatClassMappingTest
+ * dicom-xnat-mx: XnatClassMappingTest
  * XNAT http://www.xnat.org
  * Copyright (c) 2016, Washington University School of Medicine
  * All Rights Reserved
@@ -7,9 +7,6 @@
  * Released under the Simplified BSD.
  */
 
-/**
- * Copyright 2010 Washington University
- */
 package org.nrg.dcm.xnat;
 
 import org.junit.Test;
@@ -19,7 +16,7 @@ import org.nrg.xdat.bean.base.BaseElement;
 import static org.junit.Assert.assertEquals;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class XnatClassMappingTest {
 

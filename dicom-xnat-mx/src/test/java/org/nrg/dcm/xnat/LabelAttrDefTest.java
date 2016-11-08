@@ -22,7 +22,7 @@ import static org.nrg.dcm.Attributes.*;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class LabelAttrDefTest extends TestCase {

@@ -93,11 +93,11 @@ import org.slf4j.spi.LocationAwareLogger;
  * <a href="http://commons.apache.org/logging/">Apache Commons Logging</a>'s SimpleLog.
  *
  * @author Ceki G&uuml;lc&uuml;
- * @author <a href="mailto:sanders@apache.org">Scott Sanders</a>
+ * @author Scott Sanders
  * @author Rod Waldhoff
  * @author Robert Burrell Donkin
  * @author C&eacute;drik LIME
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class PrintWriterLogger extends MarkerIgnoringBase implements MicroLog,Closeable {
     private static final long serialVersionUID = -2450461596883086074L;

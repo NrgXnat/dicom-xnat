@@ -20,7 +20,7 @@ import com.google.common.collect.ImmutableMap;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class ConditionalAttrDefMapRuleTest extends TestCase {

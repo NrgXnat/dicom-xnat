@@ -16,7 +16,7 @@ import org.nrg.dcm.MutableAttrDefs;
 import static org.nrg.dcm.Attributes.*;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 final class ImageScanAttributes {

@@ -17,7 +17,7 @@ import org.dcm4che2.data.VR;
 import org.junit.Test;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class TextExtractorTest {

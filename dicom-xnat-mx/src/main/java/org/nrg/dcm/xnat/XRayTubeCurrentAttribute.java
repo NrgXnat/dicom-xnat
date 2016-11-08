@@ -1,5 +1,5 @@
 /*
- * dicom-xnat-mx: org.nrg.dcm.xnat.XRayTubeCurrentAttribute
+ * dicom-xnat-mx: XRayTubeCurrentAttribute
  * XNAT http://www.xnat.org
  * Copyright (c) 2016, Washington University School of Medicine
  * All Rights Reserved
@@ -7,9 +7,6 @@
  * Released under the Simplified BSD.
  */
 
-/**
- * Copyright 2011 Washington University
- */
 package org.nrg.dcm.xnat;
 
 import java.util.Arrays;
@@ -28,7 +25,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.base.Strings;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 class XRayTubeCurrentAttribute extends XnatAttrDef.Abstract<Double> {

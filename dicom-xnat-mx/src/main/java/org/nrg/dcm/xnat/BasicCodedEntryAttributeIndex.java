@@ -25,7 +25,7 @@ import com.google.common.collect.Sets;
 
 /**
  * Describes an attribute derived from a Code Sequence as described in PS 3.3 Section 8
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class BasicCodedEntryAttributeIndex

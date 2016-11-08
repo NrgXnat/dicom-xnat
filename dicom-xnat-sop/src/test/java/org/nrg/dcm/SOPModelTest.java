@@ -20,7 +20,7 @@ import org.junit.Test;
 import com.google.common.collect.ImmutableSet;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class SOPModelTest {
@@ -42,7 +42,7 @@ public class SOPModelTest {
 		assertEquals("xaScanData", SOPModel.getScanType(UID.XRayAngiographicImageStorage));
 		
 		assertEquals("usScanData", SOPModel.getScanType(UID.UltrasoundImageStorage));
-		assertEquals("usScanData", SOPModel.getScanType(UID.UltrasoundMultiframeImageStorage));
+		assertEquals("usScanData", SOPModel.getScanType(UID.UltrasoundMultiFrameImageStorage));
 		
 		assertEquals("rtImageScanData", SOPModel.getScanType(UID.RTImageStorage));
 		assertEquals("rtImageScanData", SOPModel.getScanType(UID.RTDoseStorage));

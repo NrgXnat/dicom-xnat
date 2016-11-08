@@ -13,15 +13,7 @@ dicom-xnat-util | contains utility functions for DICOM data
 Instructions
 ============
 
-The JUnit tests use the NRG
-[sample1](http://nrg.wustl.edu/projects/DICOM/sample1.zip)
-dataset. Download and unpack the data, then gzip the individual files:
+The JUnit tests provide test data in the repository. Building and testing the code no longer requires specifying a
+separate sample data location. You can build the code and run the unit tests with the following command:
 
-    $ cd /path/to/data
-	$ wget http://nrg.wustl.edu/projects/DICOM/sample1.zip
-    $ unzip ~/Downloads/sample1.zip
-    $ gzip --best sample1/*.dcm
-
-Specify the data directory at build time:
-
-    $ mvn clean package -DargLine=-Dsample.data.dir=/path/to/data/sample1
+    mvn clean install

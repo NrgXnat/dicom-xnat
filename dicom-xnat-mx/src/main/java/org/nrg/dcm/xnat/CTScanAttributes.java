@@ -30,7 +30,7 @@ import com.google.common.collect.Lists;
 import static org.nrg.dcm.DicomAttributes.*;
 
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 final class CTScanAttributes {

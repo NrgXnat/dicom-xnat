@@ -1,6 +1,13 @@
+#
+# dicom-xnat: sessiontest.py
+# XNAT http://www.xnat.org
+# Copyright (c) 2016, Washington University School of Medicine
+# All Rights Reserved
+#
+# Released under the Simplified BSD.
+#
 # Use DICOM data from an XNAT to run metadata translation tests
-# Copyright (c) 2012 Washington University in St. Louis
-# Author: Kevin A. Archie
+#
 
 import difflib, errno, os, shutil, string, subprocess, sys
 

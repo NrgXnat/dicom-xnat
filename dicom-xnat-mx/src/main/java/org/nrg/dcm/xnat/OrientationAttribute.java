@@ -21,7 +21,7 @@ import org.nrg.dcm.DicomAttributeIndex;
 
 /**
  * XNAT orientation (Sag|Cor|Tra) from DICOM orientation (R^6)
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 final class OrientationAttribute extends XnatAttrDef.Abstract<String> {
     final static String ORI_SAGITTAL = "Sag";

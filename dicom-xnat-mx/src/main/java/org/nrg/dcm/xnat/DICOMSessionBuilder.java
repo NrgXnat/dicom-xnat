@@ -25,6 +25,7 @@ import org.nrg.session.BeanBuilder;
 import org.nrg.session.SessionBuilder;
 import org.nrg.sl4fj.PrintWriterLogger;
 import org.nrg.ulog.MicroLog;
+import org.nrg.util.FileURIOpener;
 import org.nrg.xdat.bean.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,7 +39,7 @@ import static org.nrg.dcm.Attributes.*;
 
 /**
  * Generates an XNAT session metadata XML from a DICOM study.
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     private static final String XML_SUFFIX = ".xml";
@@ -251,18 +252,18 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.addAll(ALL_TAGS);
         tags.addAll(extraTags);
-        return EnumeratedMetadataStore.createHSQLDBBacked(tags);
+        return EnumeratedMetadataStore.createHSQLDBBacked(tags, FileURIOpener.getInstance());
     }
 
     private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags) throws IOException,SQLException {
         DicomMetadataStore s = createStore(extraTags);
-        s.add(Collections.singleton(root));
+        s.add(Collections.singleton(root.toURI()));
         return s;
     }
 
     private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags, Function<DicomObject,DicomObject> op) throws IOException, SQLException {
         DicomMetadataStore s = createStore(extraTags);
-        s.add(Collections.singleton(root), op);
+        s.add(Collections.singleton(root.toURI()), op);
         return s;
     }
 
@@ -282,8 +283,8 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
      * @param factories           The list of factories available for creating image session beans.
      * @param studyInstanceUID    The study instance UID of the imaging session.
      * @return An image session bean as created by the appropriate factory.
-     * @throws IOException
-     * @throws SQLException
+     * @throws SQLException When an error occurs interacting with the database.
+     * @throws IOException When an error occurs reading or writing data.
      */
     private XnatImagesessiondataBean makeSessionBean(final Iterable<XnatImagesessiondataBeanFactory> factories, final String studyInstanceUID)
             throws IOException,SQLException {
@@ -312,8 +313,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
      * @param classes session bean factory classes to append
      * @return this
      */
-    public DICOMSessionBuilder
-    setSessionBeanFactories(Iterable<Class<? extends XnatImagesessiondataBeanFactory>> classes) {
+    public DICOMSessionBuilder setSessionBeanFactories(Iterable<Class<? extends XnatImagesessiondataBeanFactory>> classes) {
         sessionBeanFactoryClasses.clear();
         Iterables.addAll(sessionBeanFactoryClasses, classes);
         return this;

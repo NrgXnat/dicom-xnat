@@ -7,80 +7,41 @@
  * Released under the Simplified BSD.
  */
 
-/**
- * Copyright 2010,2011 Washington University
- */
 package org.nrg.dcm.xnat;
 
-import static org.junit.Assert.*;
+import com.google.common.collect.ImmutableSet;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.xdat.bean.XnatImagescandataBean;
+import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.sql.SQLException;
 
-import org.apache.tools.ant.Project;
-import org.apache.tools.ant.taskdefs.Copy;
-import org.apache.tools.ant.taskdefs.Delete;
-import org.apache.tools.ant.types.FileSet;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.nrg.dcm.DicomAttributeIndex;
-
+import static org.junit.Assert.*;
 import static org.nrg.dcm.Attributes.*;
 
-import org.nrg.xdat.bean.XnatImagescandataBean;
-import org.nrg.xdat.bean.XnatResourcecatalogBean;
-
-import com.google.common.collect.ImmutableSet;
-
 /**
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public class DICOMScanBuilderTest {
-    private static final File sample1dir = new File(System.getProperty("sample.data.dir"));
-    private static final String scan4_includes = "1.MR.head_DHead.4.*";
+public class DICOMScanBuilderTest extends Scan4TestCase {
     private File scan4Dir = null;
 
     @Before
     public void setUp() throws IOException {
-        if (null != scan4Dir) {
-            throw new IllegalStateException("scan directory already assigned");
-        }
-        scan4Dir = File.createTempFile("org.nrg.dcm.xnat.DICOMScanBuilder", ".test");
-        scan4Dir.delete();
-        scan4Dir.mkdir();
-
-        final Project project = new Project();
-        project.setBaseDir(scan4Dir);
-        final Copy copy = new Copy();
-        copy.setProject(project);
-        copy.setTodir(scan4Dir);
-
-        final FileSet scan4 = new FileSet();
-        scan4.setIncludes(scan4_includes);
-        scan4.setDir(sample1dir);
-
-        copy.addFileset(scan4);
-        copy.execute();
+        scan4Dir = initializeScan4WorkingCopy();
     }
 
     @After
     public void tearDown() {
-        if (null == scan4Dir) {
-            throw new IllegalStateException("scan directory not assigned");
-        }
-        final Project project = new Project();
-        project.setBaseDir(scan4Dir);
-        final Delete delete = new Delete();
-        delete.setDir(scan4Dir);
-        delete.setVerbose(false);
-        delete.execute();
-
-        scan4Dir = null;
+        tearDownWorkingCopy(scan4Dir);
     }
+
     /**
      * Test method for {@link org.nrg.dcm.xnat.DICOMScanBuilder#getNativeTypeAttrs()}.
      */

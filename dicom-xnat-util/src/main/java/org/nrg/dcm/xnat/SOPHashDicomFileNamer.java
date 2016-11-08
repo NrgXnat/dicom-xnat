@@ -26,7 +26,7 @@ import com.google.common.collect.Lists;
  * FileNamer that uses an alphanumeric hash of the SOP Class and SOP Instance UIDs
  * to construct filenames. This provides better separation between files with very
  * similar metadata.
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class SOPHashDicomFileNamer implements DicomFileNamer {

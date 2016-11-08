@@ -15,7 +15,7 @@ import org.nrg.framework.utilities.SortedSets;
 
 /**
  * 
- * @author Kevin A. Archie (karchie@wustl.edu)
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class TextExtractor implements Extractor {
