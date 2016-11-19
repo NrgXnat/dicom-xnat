@@ -37,7 +37,7 @@ public class SOPHashDicomFileNamerTest {
         .put(Tag.SOPInstanceUID, VR.UI)
         .build();
 
-    private static final ImmutableMap<Integer,String> vals =
+    private static final ImmutableMap<Integer,String> values =
         new ImmutableMap.Builder<Integer,String>()
         .put(Tag.StudyID, "StudyID")
         .put(Tag.Modality, "OT")
@@ -50,16 +50,16 @@ public class SOPHashDicomFileNamerTest {
         .put(Tag.SOPInstanceUID, "2.4.6.8.10")
         .build();
 
-    private static final String hashString = Long.toString(0xffffffffl &
-            ("1.2.3.4.5".hashCode() + 37 * "2.4.6.8.10".hashCode()),
+    private static final String hashString = Long.toString(0xffffffffL &
+                                                           ("1.2.3.4.5".hashCode() + 37 * "2.4.6.8.10".hashCode()),
             36);
 
 
     @Test
     public void shouldWorkWithFullyPopulatedObject() {
         final DicomObject o = new BasicDicomObject();
-        for (final Integer tag : vals.keySet()) {
-            o.putString(tag, vrs.get(tag), vals.get(tag));
+        for (final Integer tag : values.keySet()) {
+            o.putString(tag, vrs.get(tag), values.get(tag));
         }
         assertEquals("StudyID.OT.Study_Description.1.42.20101101.130130." + hashString + ".dcm",
                 new SOPHashDicomFileNamer().makeFileName(o));
@@ -67,11 +67,11 @@ public class SOPHashDicomFileNamerTest {
 
     @Test
     public void shouldWorkWithMissingTags() {
-        for (final Integer missingTag : vals.keySet()) {
+        for (final Integer missingTag : values.keySet()) {
             final DicomObject o = new BasicDicomObject();
-            for (final Integer tag : vals.keySet()) {
+            for (final Integer tag : values.keySet()) {
                 if (!tag.equals(missingTag)) {
-                    o.putString(tag, vrs.get(tag), vals.get(tag));
+                    o.putString(tag, vrs.get(tag), values.get(tag));
                 }
             }
             final String name = new SOPHashDicomFileNamer().makeFileName(o);
