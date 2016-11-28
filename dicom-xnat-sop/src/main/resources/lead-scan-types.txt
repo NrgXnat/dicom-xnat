@@ -10,5 +10,6 @@ mgScanData
 dxScanData
 nmScanData
 srScanData
+segScanData
 scScanData
 otherDicomScanData
