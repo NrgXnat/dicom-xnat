@@ -9,7 +9,7 @@
 
 package org.nrg.io.xnat;
 
-import org.nrg.dcm.DicomUtils;
+import org.nrg.dicomtools.utilities.DicomUtils;
 import org.nrg.xdat.bean.CatCatalogBean;
 import org.nrg.xdat.bean.reader.XDATXMLReader;
 import org.nrg.xdat.model.CatEntryI;

@@ -11,7 +11,7 @@ package org.nrg.dcm.xnat;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Multimaps;
 import org.nrg.attr.ExtAttrValue;
-import org.nrg.dcm.DicomUtils;
+import org.nrg.dicomtools.utilities.DicomUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
