@@ -19,7 +19,6 @@ import com.google.common.base.Function;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public final class SOPMapXnatImagesessiondataBeanFactory extends
         AttributeMapXnatImagesessiondataBeanFactory {
@@ -30,8 +29,9 @@ public final class SOPMapXnatImagesessiondataBeanFactory extends
     };
     
     /**
-     * @param attribute DICOM attribute
-     * @param logger
+     * Creates a new instance of the factory class, passing the logger instance to the super class.
+     *
+     * @param logger A logger instance for the super class to use.
      */
     public SOPMapXnatImagesessiondataBeanFactory(final Logger logger) {
         super(SOPClassUID, SOPModel.getSOPClassToSessionTypes(), LEAD_SOP_EXTRACTOR, logger);

@@ -41,8 +41,7 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
     private final Logger logger = LoggerFactory.getLogger(MREchoTimeAttribute.class);
 
     /**
-     * @param name
-     * @param attrs
+     * Creates a new instance of the class.
      */
     public MREchoTimeAttribute() {
         super("parameters/te", EchoTime, EchoNumbers);

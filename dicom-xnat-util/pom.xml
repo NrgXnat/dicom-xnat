@@ -17,7 +17,7 @@
         <groupId>org.nrg</groupId>
         <artifactId>dicom-xnat</artifactId>
         <version>1.7.4-SNAPSHOT</version>
-        <relativePath/>
+        <relativePath>..</relativePath>
     </parent>
 
     <artifactId>dicom-xnat-util</artifactId>
