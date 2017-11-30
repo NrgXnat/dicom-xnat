@@ -143,6 +143,8 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                                                      }
                                                  })));
 
+    private static final List<DicomAttributeIndex> ATTRIBUTES = Arrays.asList(SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality);
+
     /**
      * What native attributes are used by this scan builder?
      *
@@ -341,9 +343,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
     private static Series buildSeries(final DicomMetadataStore store)
             throws IOException, SQLException {
         final Map<DicomAttributeIndex, ConversionFailureException> failures = Collections.emptyMap();
-        final Set<Map<DicomAttributeIndex, String>> ids = store.getUniqueCombinations(Arrays.asList(
-                SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality),
-                                                                                      failures);
+        final Set<Map<DicomAttributeIndex, String>> ids = store.getUniqueCombinations(ATTRIBUTES, failures);
 
         if (ids.isEmpty()) {
             throw new RuntimeException("no files found");    // TODO: better exception

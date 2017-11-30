@@ -11,7 +11,6 @@ package org.nrg.dcm.xnat;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import org.dcm4che2.data.Tag;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -88,7 +87,7 @@ public class CatalogBuilderTest extends Scan4TestCase {
 
     static {
         final Collection<DicomAttributeIndex> tags = Lists.newArrayList();
-        tags.add(new FixedDicomAttributeIndex(Tag.SOPClassUID));
+        tags.add(Attributes.SOPClassUID);
         tags.addAll(ImageFileAttributes.get().getNativeAttrs());
         tags.addAll(CatalogAttributes.get().getNativeAttrs());
         TAGS = ImmutableList.copyOf(tags);

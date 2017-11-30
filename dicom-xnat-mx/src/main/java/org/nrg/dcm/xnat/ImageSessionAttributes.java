@@ -45,6 +45,7 @@ class ImageSessionAttributes {
         s.add("prearchivePath");
 
         s.add("dcmAccessionNumber", Tag.AccessionNumber);
+        s.add("study_id", Tag.StudyID);
         s.add("dcmPatientId", Tag.PatientID);
         s.add("dcmPatientName", Tag.PatientName);
         s.add(new XnatAttrDef.Date("dcmPatientBirthDate", Tag.PatientBirthDate));    
