@@ -15,6 +15,7 @@ import org.nrg.dcm.Attributes;
 import org.nrg.dcm.MutableAttrDefs;
 
 import static org.nrg.dcm.Attributes.BitsAllocated;
+import static org.nrg.dcm.Attributes.SeriesNumber;
 import static org.nrg.dcm.Attributes.SeriesDate;
 import static org.nrg.dcm.Attributes.SeriesTime;
 
@@ -43,5 +44,6 @@ final class ImageScanAttributes {
         ATTR_DEFS.add(new XnatAttrDef.Time("startTime", SeriesTime));
         ATTR_DEFS.add(new XnatAttrDef.Date("start_date", SeriesDate));
         ATTR_DEFS.add("bits_allocated", BitsAllocated);
+        ATTR_DEFS.add("series_number", SeriesNumber);
     }
 }

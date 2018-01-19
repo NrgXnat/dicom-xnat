@@ -160,6 +160,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
     private final String                            id;
     private final Series                            series;
     private final Iterable<XnatResourcecatalogBean> resources;
+    private final Callable<Integer>                 nInstances;
     private final Callable<Integer>                 nFrames;
 
     /**
@@ -179,12 +180,14 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                             final String scanID,
                             final Series series,
                             final Iterable<XnatResourcecatalogBean> catalogResources,
+                            final Callable<Integer> nInstances,
                             final Callable<Integer> nFrames) {
         this.store = store;
         this.ulog = sessionLog;
         this.id = scanID;
         this.series = series;
         this.resources = catalogResources;
+        this.nInstances = nInstances;
         this.nFrames = nFrames;
     }
 
@@ -241,6 +244,11 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             scan.addFile(resource);
         }
         try {
+            scan.setInstanceCount(nInstances.call());
+        } catch (Throwable t) {
+            ulog.log("unable to determine instance count for scan " + id, t);
+        }
+        try {
             scan.setFrames(nFrames.call());
         } catch (Throwable t) {
             ulog.log("unable to determine frame count for scan " + id, t);
@@ -273,6 +281,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         private final RelativePathWriterFactory        catalogWriterFactory;
         private final boolean                          useRelativeCatalogPath;
         private Integer nFrames = null;
+        private Integer nInstances = null;
 
         ResourceCatalogCollector(final DicomMetadataStore store,
                                  final MicroLog ulog,
@@ -286,6 +295,18 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             this.scanID = id;
             this.catalogWriterFactory = catalogWriterFactory;
             this.useRelativeCatalogPath = useRelativeCatalogPath;
+        }
+
+        public Callable<Integer> getInstanceCountCallable() {
+            return new Callable<Integer>() {
+                public Integer call() {
+                    if (null == nInstances) {
+                        throw new IllegalStateException("instance count not ready");
+                    } else {
+                        return nInstances;
+                    }
+                }
+            };
         }
 
         public Callable<Integer> getFrameCountCallable() {
@@ -322,6 +343,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     resources.add(resource);
                 }
                 nFrames = builder.getFrameCount();
+                nInstances = builder.getInstanceCount();
                 return resources;
             } catch (Throwable t) {
                 final Logger logger = LoggerFactory.getLogger(DICOMScanBuilder.class);
@@ -391,7 +413,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                                                                                 sessionLog, constraints, scanID, catalogWriterFactory, useRelativePath);
         return new DICOMScanBuilder(store, sessionLog,
                                     scanID, series,
-                                    collector, collector.getFrameCountCallable());
+                                    collector, collector.getInstanceCountCallable(), collector.getFrameCountCallable());
     }
 
     public static DICOMScanBuilder fromScanDirectory(final DicomMetadataStore store,
@@ -407,7 +429,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         final Series series = buildSeries(store);
 
         return new DICOMScanBuilder(store, sessionLog, scanID, series,
-                                    collector, collector.getFrameCountCallable());
+                                    collector, collector.getInstanceCountCallable(), collector.getFrameCountCallable());
     }
 
     public static XnatImagescandataBean buildScanFromDirectory(final File sessionDir,

@@ -56,6 +56,7 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean, Cat
     private final boolean            shouldLoadFiles;
     private final Map<Object, String> constraints = Maps.newLinkedHashMap();
 
+    private Integer nInstances = null;
     private Integer nFrames = null;
 
     public CatalogBuilder(final String id, final MicroLog log,
@@ -115,6 +116,14 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean, Cat
         return catalogValues;
     }
 
+    public int getInstanceCount() {
+        if (null == nInstances) {
+            throw new IllegalStateException("instance count not ready");
+        } else {
+            return nInstances;
+        }
+    }
+
     public int getFrameCount() {
         if (null == nFrames) {
             throw new IllegalStateException("frame count not ready");
@@ -139,6 +148,7 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean, Cat
             final CatDcmcatalogBean catalog = new CatDcmcatalogBean();
             // Add an entry for each file to the catalog, and count total number of frames (z dimension)
             final Collection<URI> secondaryFiles = Lists.newArrayList();
+            nInstances = fileValues.asMap().size();
             nFrames = 0;
             synchronized (MUTEX) {
                 for (final URI uri : fileValues.keySet()) {
