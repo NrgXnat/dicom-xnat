@@ -14,7 +14,6 @@ import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.Attributes;
 import org.nrg.dcm.MutableAttrDefs;
 
-import static org.nrg.dcm.Attributes.BitsAllocated;
 import static org.nrg.dcm.Attributes.SeriesDate;
 import static org.nrg.dcm.Attributes.SeriesTime;
 
@@ -36,12 +35,10 @@ final class ImageScanAttributes {
         ATTR_DEFS.add("UID", Tag.SeriesInstanceUID);
         ATTR_DEFS.add("series_description", Tag.SeriesDescription);
         ATTR_DEFS.add("modality", Attributes.Modality);
-        ATTR_DEFS.add("sop_class_uid", Tag.SOPClassUID);
         ATTR_DEFS.add("scanner", Tag.StationName);
         ATTR_DEFS.add("scanner/manufacturer", Tag.Manufacturer);
         ATTR_DEFS.add("scanner/model", Tag.ManufacturerModelName);
         ATTR_DEFS.add(new XnatAttrDef.Time("startTime", SeriesTime));
         ATTR_DEFS.add(new XnatAttrDef.Date("start_date", SeriesDate));
-        ATTR_DEFS.add("bits_allocated", BitsAllocated);
     }
 }

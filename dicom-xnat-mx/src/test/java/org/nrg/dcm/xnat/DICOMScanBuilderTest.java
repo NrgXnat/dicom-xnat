@@ -21,7 +21,6 @@ import org.nrg.xdat.bean.XnatResourcecatalogBean;
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Calendar;
 import java.util.Date;
 
 import static org.junit.Assert.*;
@@ -31,16 +30,6 @@ import static org.nrg.dcm.Attributes.*;
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class DICOMScanBuilderTest extends Scan4TestCase {
-    private static Date SCAN_DATE;
-    static {
-        final Calendar calendar = Calendar.getInstance();
-        calendar.set(2006, Calendar.DECEMBER, 14);
-        SCAN_DATE = calendar.getTime();
-    }
-
-    private File scan4Dir = null;
-
-
     @Before
     public void setUp() throws IOException {
         scan4Dir = initializeScan4WorkingCopy();
@@ -60,8 +49,6 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
         assertTrue(attrs.contains(SeriesInstanceUID));
         assertTrue(attrs.contains(SeriesTime));
         assertTrue(attrs.contains(Modality));
-        assertTrue(attrs.contains(SOPClassUID));
-        assertTrue(attrs.contains(BitsAllocated));
         assertTrue(attrs.contains(SeriesDate));
         assertFalse(attrs.contains(StudyInstanceUID));
     }
@@ -85,10 +72,6 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
         assertNotNull(scan);
         assertNotNull(scan.getModality());
         assertEquals("MR", scan.getModality());
-        assertEquals("1.2.840.10008.5.1.4.1.1.4", scan.getSopClassUid());
-        final Integer bitsAllocated = scan.getBitsAllocated();
-        assertNotNull(bitsAllocated);
-        assertEquals(16, bitsAllocated.intValue());
         final Date startDate = scan.getStartDate();
         assertTrue(DateUtils.isSameDay(SCAN_DATE, startDate));
 
@@ -102,4 +85,9 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
         final File catalogFile = new File(catalogPath);
         assertTrue(catalogFile.exists());
     }
+
+    // This is the long representation of 14 December, 2006.
+    private static Date SCAN_DATE = new Date(1166124948805L);
+
+    private File scan4Dir = null;
 }
