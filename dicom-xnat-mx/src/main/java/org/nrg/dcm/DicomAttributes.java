@@ -59,6 +59,10 @@ public class DicomAttributes {
     PIXEL_SPACING = chain("PixelSpacing", Tag.PixelSpacing, Tag.PixelMeasuresSequence),
     SLICE_THICKNESS = chain("SliceThickness", Tag.SliceThickness, Tag.PixelMeasuresSequence),
     RESCALE_INTERCEPT = chain("RescaleIntercept", Tag.RescaleIntercept, Tag.PixelValueTransformationSequence),
-    RESCALE_SLOPE = chain("RescaleSlope", Tag.RescaleSlope, Tag.PixelValueTransformationSequence)
-    ;
+    RESCALE_SLOPE = chain("RescaleSlope", Tag.RescaleSlope, Tag.PixelValueTransformationSequence),
+
+    PET_RADIOPHARMACEUTICAL               = new FixedDicomAttributeIndex("Radiopharmaceutical", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.Radiopharmaceutical),
+    PET_RADIOPHARMACEUTICAL_DOSE          = new FixedDicomAttributeIndex("RadiopharmaceuticalDose", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.RadionuclideTotalDose),
+    PET_RADIOPHARMACEUTICAL_STARTDATETIME = new FixedDicomAttributeIndex("RadiopharmaceuticalStartDateTime", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.RadiopharmaceuticalStartDateTime),
+    PET_RADIONUCLIDE_HALFLIFE             = new FixedDicomAttributeIndex("RadionuclideHalfLife", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.RadionuclideHalfLife);
 }

@@ -8,35 +8,20 @@
  */
 package org.nrg.dcm.xnat;
 
+import org.nrg.attr.*;
+import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.FixedDicomAttributeIndex;
+
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
-
-import org.nrg.attr.AbstractExtAttrDef;
-import org.nrg.attr.AttributesOnlyAttrDef;
-import org.nrg.attr.ConstantAttrDef;
-import org.nrg.attr.ConversionFailureException;
-import org.nrg.attr.EvaluableAttrDef;
-import org.nrg.attr.ExtAttrDef;
-import org.nrg.attr.ExtAttrException;
-import org.nrg.attr.ExtAttrValue;
-import org.nrg.attr.IntegerExtAttrDef;
-import org.nrg.attr.KeyValueAttrDef;
-import org.nrg.attr.LabeledAttrDef;
-import org.nrg.attr.NoUniqueValueException;
-import org.nrg.attr.OptionalAttrDef;
-import org.nrg.attr.RealExtAttrDef;
-import org.nrg.attr.SingleValueTextAttr;
-import org.nrg.attr.TextWithAttrsAttrDef;
-import org.nrg.attr.Utils;
-import org.nrg.dcm.DicomAttributeIndex;
-import org.nrg.dcm.FixedDicomAttributeIndex;
 
 /**
  * Specifies an external (e.g., XNAT) attribute in terms of underlying
  * DICOM attributes.  Includes several ready-to-use subclasses for simple
  * cases:
- * 
+ *
  * Text defines an element that has only a single text value,
  *      equal to the value of a single DICOM attribute
  * AttributesOnly defines an element that has only attributes (no text),
@@ -106,7 +91,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         public Text(final String name, final int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
-        
+
         /*
          * (non-Javadoc)
          * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
@@ -133,12 +118,12 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
     implements XnatAttrDef {
         public Real(final String name, final DicomAttributeIndex attr) {
             super(name, attr);
-        }   
+        }
 
         public Real(final String name, final int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
-        
+
         /*
          * (non-Javadoc)
          * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
@@ -149,7 +134,6 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         }
         */
     }
-
 
     /**
      * Defines a translation from one DICOM attribute to one external integer value.
@@ -186,7 +170,6 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         }
     }
 
-
     /**
      * Defines a translation from DICOM to XML date format
      * Constructor throws ConversionFailureException if value cannot be converted
@@ -200,7 +183,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             this.index = index;
         }
 
-        public Date(String name, int tag) { 
+        public Date(String name, int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
 
@@ -215,32 +198,40 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
                 return v;
             } else {
                 throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
-            }   
+            }
         }
 
         public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
             if (a == null) {
                 throw new NoUniqueValueException(getName());
             }
-            final String format = "%1$4s-%2$2s-%3$2s";
+
             final String xsddate;
             switch (a.length()) {
-            case 8: // DICOM v. 3.0 and later
-                xsddate = String.format(format, a.substring(0,4), a.substring(4,6), a.substring(6,8));
-                break;
-
-            case 10:  // old DICOM
-                if (a.charAt(4) == '.' && a.charAt(7) == '.') {
-                    xsddate = String.format(format, a.substring(0,4), a.substring(5,7), a.substring(8,10));
+                case 8: // DICOM v. 3.0 and later
+                    xsddate = String.format(DATE_FORMAT, a.substring(0, 4), a.substring(4, 6), a.substring(6, 8));
                     break;
-                }
-                // else fall through to throw exception
 
-            default:
-                throw new ConversionFailureException(index, a, getName(), "invalid");
+                case 10:  // old DICOM
+                    if (a.charAt(4) == '.' && a.charAt(7) == '.') {
+                        xsddate = String.format(DATE_FORMAT, a.substring(0, 4), a.substring(5, 7), a.substring(8, 10));
+                        break;
+                    }
+                    // else fall through to throw exception
+
+                default:
+                    try {
+                        java.util.Date date = FORMATTER.parse(a);
+                        xsddate = date.toString();
+                    } catch (Exception e) {
+                        throw new ConversionFailureException(index, a, getName(), "invalid");
+                    }
             }
             return applyString(xsddate);
         }
+
+        private static final SimpleDateFormat FORMATTER   = new SimpleDateFormat ("yyyyMMddHHmmss");
+        private static final String           DATE_FORMAT = "%1$4s-%2$2s-%3$2s";
     }
 
     /**
@@ -271,7 +262,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
                 return v;
             } else {
                 throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
-            }   
+            }
         }
 
         public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
@@ -335,22 +326,22 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             this(name, valuev, new String[]{attr}, tags);
         }
     }
-    
+
     public static class AddParam<A>
     extends KeyValueAttrDef<DicomAttributeIndex,Object,A> implements XnatAttrDef {
         public AddParam(final EvaluableAttrDef<DicomAttributeIndex,Object,A> base) {
             super("parameters/addParam", base);
         }
-        
+
         @SuppressWarnings("unchecked")
         public static <A> AddParam<A> wrap(final EvaluableAttrDef<DicomAttributeIndex,?,A> base) {
             return new AddParam<A>((EvaluableAttrDef<DicomAttributeIndex,Object,A>)base);
         }
-        
+
         public static AddParam<?> wrap(final String name, final DicomAttributeIndex attr) {
             return wrap(new SingleValueTextAttr<DicomAttributeIndex>(name, attr));
         }
-        
+
         public static AddParam<?> wrap(final DicomAttributeIndex attr) {
             return wrap(new SingleValueTextAttr<DicomAttributeIndex>(attr.getAttributeName(null), attr));
         }

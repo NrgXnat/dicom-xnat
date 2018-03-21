@@ -33,7 +33,7 @@ class ImageSessionAttributes {
                 "name", "studyComments"));
 
         // xnat:imageSessionData
-        s.add("UID", Tag.StudyInstanceUID);  
+        s.add("UID", Tag.StudyInstanceUID);
         s.add("session_type", Tag.StudyDescription);
         s.add("modality", Tag.Modality);
 
@@ -48,6 +48,7 @@ class ImageSessionAttributes {
         s.add("study_id", Tag.StudyID);
         s.add("dcmPatientId", Tag.PatientID);
         s.add("dcmPatientName", Tag.PatientName);
-        s.add(new XnatAttrDef.Date("dcmPatientBirthDate", Tag.PatientBirthDate));    
+        s.add(new XnatAttrDef.Date("dcmPatientBirthDate", Tag.PatientBirthDate));
+        s.add("dcmPatientWeight",Tag.PatientWeight);
     }
 }

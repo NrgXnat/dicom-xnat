@@ -28,7 +28,7 @@ public class ImageFileAttributes {
 		s.add(SOPClassUID, Tag.SOPClassUID);    // required by SessionBuilder
 		s.add("URI");
 		s.add("UID", Tag.SOPInstanceUID);
-		s.add("instanceNumber", Tag.InstanceNumber);
+		s.add(new XnatAttrDef.Int("instanceNumber", Tag.InstanceNumber, 1));
 		s.add(new XnatAttrDef.Int("numFrames", Tag.NumberOfFrames, 1));	// used for scan dimensions
 	}
 }
