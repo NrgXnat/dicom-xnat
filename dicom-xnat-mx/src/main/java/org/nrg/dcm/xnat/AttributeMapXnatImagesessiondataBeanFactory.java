@@ -28,20 +28,16 @@ import static org.nrg.dcm.Attributes.StudyInstanceUID;
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public class AttributeMapXnatImagesessiondataBeanFactory implements XnatImagesessiondataBeanFactory {
-    private final Logger logger;
+public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessiondataBeanFactory {
     private final DicomAttributeIndex attribute;
     private final Map<String,Class<? extends XnatImagesessiondataBean>> classes;
     private final Function<Set<String>,String> leadExtractor;
     
     public AttributeMapXnatImagesessiondataBeanFactory(final DicomAttributeIndex attribute,
             final Map<String,String> keysToDataTypes,
-            final Function<Set<String>,String> leadExtractor,
-            final Logger logger) {
+            final Function<Set<String>,String> leadExtractor) {
         this.attribute = attribute;
         this.leadExtractor = leadExtractor;
-        this.logger = logger;
-        
         this.classes = ImmutableMap.copyOf(Maps.transformValues(keysToDataTypes, XnatClassMapping.forBaseClass(XnatImagesessiondataBean.class)));
     }
 
@@ -71,20 +67,8 @@ public class AttributeMapXnatImagesessiondataBeanFactory implements XnatImageses
     @Override
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
         // Next try simple SOP class mapping
-        final Map<DicomAttributeIndex,ConversionFailureException> failures = Maps.newLinkedHashMap();
-        SetMultimap<DicomAttributeIndex, String> values;
-        try {
-            values = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID),
-                    Collections.singleton(attribute), failures);
-        } catch (Throwable t) {
-            logger.error("unable to convert attribute " + attribute, t);
-            return null;
-        }
-        
-        for (final Map.Entry<DicomAttributeIndex,ConversionFailureException> fme : failures.entrySet()) {
-            logger.error("unable to convert " + fme.getKey(), fme.getValue());
-        }
-        
+        SetMultimap<DicomAttributeIndex, String> values = getValues(store, ImmutableMap.of(StudyInstanceUID, studyInstanceUID),
+                Collections.singleton(attribute));
         if (null == values) {
             return null;
         }

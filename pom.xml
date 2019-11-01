@@ -19,13 +19,14 @@
     </parent>
 
     <artifactId>dicom-xnat</artifactId>
+    <version>1.7.6.RAD-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM Support Libraries</name>
     <url>http://www.xnat.org</url>
 
     <properties>
-        <xnat.dicom.version>${project.version}</xnat.dicom.version>
+        <xnat.dicom.version>1.7.6.RAD-SNAPSHOT</xnat.dicom.version>
         <xnat.compiler.version>1.7</xnat.compiler.version>
     </properties>
 
@@ -81,17 +82,17 @@
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-mx</artifactId>
-                <version>${project.version}</version>
+                <version>1.7.6.RAD-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-sop</artifactId>
-                <version>${project.version}</version>
+                <version>1.7.6.RAD-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-util</artifactId>
-                <version>${project.version}</version>
+                <version>1.7.6.RAD-SNAPSHOT</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -10,19 +10,17 @@ package org.nrg.dcm.xnat;
 
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
+import org.slf4j.Logger;
 
 import java.util.Map;
 
 /**
  * DICOMSessionBuilder uses a chain of these Factories to build the scan bean.
  * The first one in the chain to succeed (i.e., return non-null) wins.
- * The factory class must have a constructor of the form:
- * public MySessiondataBeanFactory(org.slf4j.Logger logger)
- * where the logger will append to dcm_to_xnat.log
- * 
+ *
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
-public interface XnatImagesessiondataBeanFactory {
+public abstract class XnatImagesessiondataBeanFactory extends XnatBeanFactory {
     /**
      * Attempt to create a XnatImagesessiondataBean, given the provided metadata.
      * @param store DicomMetadataStore containing the study metadata
@@ -31,7 +29,7 @@ public interface XnatImagesessiondataBeanFactory {
      *  the study metadata; or null if this factory does not create sessions matching
      *  the provided study.
      */
-    XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID);
+    abstract XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID);
 
     /**
      * Attempt to create a XnatImagesessiondataBean, given the provided metadata.
@@ -42,5 +40,5 @@ public interface XnatImagesessiondataBeanFactory {
      *  the study metadata; or null if this factory does not create sessions matching
      *  the provided study.
      */
-    XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID, Map<String, String> parameters);
+    abstract XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID, Map<String, String> parameters);
 }
