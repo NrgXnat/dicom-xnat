@@ -11,6 +11,7 @@ import org.nrg.dcm.xnat.exceptions.InvalidEntityException;
 import org.nrg.dcm.xnat.pojos.DicomMapping;
 import org.nrg.dcm.xnat.services.DicomMappingEntityService;
 import org.nrg.dcm.xnat.services.DicomMappingService;
+import org.nrg.dcm.xnat.utils.DicomMappingUtils;
 import org.nrg.framework.constants.Scope;
 import org.nrg.framework.exceptions.NotFoundException;
 import org.nrg.xdat.bean.XnatAddfieldBean;
@@ -137,17 +138,16 @@ public class DicomMappingServiceImpl implements DicomMappingService {
         String schemaElement = entity.getSchemaElement();
         try {
             // validate that schema element matches an xnat element
-            Class<?> elementClass = SchemaElement.GetElement(schemaElement).getCorrespondingJavaBeanClass();
-            if (XnatImagescandataBean.class.isAssignableFrom(elementClass)) {
+            Class<?> elementBeanClass = SchemaElement.GetElement(schemaElement).getCorrespondingJavaBeanClass();
+            if (XnatImagescandataBean.class.isAssignableFrom(elementBeanClass)) {
                 entity.setAddParamAttribute(true);
                 try {
-                    // validate that this element has an addParam method
-                    elementClass.getMethod("addParameters_addparam", XnatAddfieldBean.class);
-                } catch (NoSuchMethodException e) {
+                    DicomMappingUtils.checkBeanHasAddParamMethod(elementBeanClass, schemaElement);
+                } catch (NoSuchMethodException | ElementNotFoundException | ClassNotFoundException e) {
                     throw new InvalidEntityException("schemaElement " + schemaElement + " does not include a " +
                             "parameters/addParam field", e);
                 }
-            } else if (XnatImagesessiondataBean.class.isAssignableFrom(elementClass)) {
+            } else if (XnatImagesessiondataBean.class.isAssignableFrom(elementBeanClass)) {
                 entity.setAddParamAttribute(false);
             } else {
                 throw new InvalidEntityException("schemaElement " + schemaElement + " must either extend " +

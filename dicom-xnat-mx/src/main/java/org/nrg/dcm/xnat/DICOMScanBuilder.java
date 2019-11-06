@@ -16,12 +16,14 @@ import static org.nrg.dcm.Attributes.SeriesNumber;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Callable;
 
+import lombok.val;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
@@ -32,6 +34,7 @@ import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.EnumeratedMetadataStore;
 import org.nrg.dcm.SOPModel;
 import org.nrg.dcm.xnat.exceptions.UnableToBuildScanException;
+import org.nrg.dcm.xnat.utils.DicomMappingUtils;
 import org.nrg.io.RelativePathWriter;
 import org.nrg.io.RelativePathWriterFactory;
 import org.nrg.io.ScanCatalogFileWriterFactory;
@@ -41,6 +44,7 @@ import org.nrg.ulog.FileMicroLogFactory;
 import org.nrg.ulog.MicroLog;
 import org.nrg.util.FileURIOpener;
 import org.nrg.xdat.bean.*;
+import org.nrg.xdat.schema.SchemaElement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -243,13 +247,9 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                 scan.setId(id);
             } else if ("parameters/addParam".equals(val.getName())) {
                 final String paramName = val.getAttrs().get("name");
-                final XnatAddfieldBean addField = new XnatAddfieldBean();
-                addField.setName(paramName);
-                addField.setAddfield(val.getText());
                 try {
                     // This is nasty.  Is there a better way?
-                    final Method addFieldMethod = scan.getClass().getMethod("addParameters_addparam", XnatAddfieldBean.class);
-                    addFieldMethod.invoke(scan, addField);
+                    DicomMappingUtils.findAndInvokeAddParamMethod(scan, paramName, val.getText());
                 } catch (Exception e) {
                     ulog.log(id, e);
                     logger.error("{} does not include a parameters/addParam field, unable to set {} for scan {}",
