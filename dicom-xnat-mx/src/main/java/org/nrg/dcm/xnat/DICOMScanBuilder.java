@@ -31,10 +31,12 @@ import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.EnumeratedMetadataStore;
 import org.nrg.dcm.SOPModel;
+import org.nrg.dcm.xnat.exceptions.UnableToBuildScanException;
 import org.nrg.io.RelativePathWriter;
 import org.nrg.io.RelativePathWriterFactory;
 import org.nrg.io.ScanCatalogFileWriterFactory;
 import org.nrg.session.BeanBuilder;
+import org.nrg.session.SessionBuilder;
 import org.nrg.ulog.FileMicroLogFactory;
 import org.nrg.ulog.MicroLog;
 import org.nrg.util.FileURIOpener;
@@ -201,6 +203,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         this.scanTypeAttrs = scanTypeAttrs != null ? scanTypeAttrs : defaultScanTypeAttrs;
     }
 
+    @Nullable
     private static XnatImagescandataBean createScanBean(List<XnatImagescandataBeanFactory> scanBeanFactories,
                                                         final DicomMetadataStore store,
                                                         final Series series) {
@@ -217,9 +220,13 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
     }
 
     public XnatImagescandataBean call()
-            throws IOException, SQLException {
+            throws IOException, SQLException, UnableToBuildScanException {
         final List<XnatImagescandataBeanFactory> scanBeanFactories = makeScanBeanFactories();
         final XnatImagescandataBean scan = createScanBean(scanBeanFactories, store, series);
+        if (scan == null) {
+            throw new UnableToBuildScanException("No suitable scan bean factories");
+        }
+
         final AttrAdapter scanAttrs = new AttrAdapter(store, scanTypeAttrs.get(scan.getClass()));
 
         final Map<DicomAttributeIndex, String> scanSpec = Collections.singletonMap(SeriesInstanceUID, series.getUID());
@@ -235,18 +242,18 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             if ("ID".equals(val.getName())) {
                 scan.setId(id);
             } else if ("parameters/addParam".equals(val.getName())) {
+                final String paramName = val.getAttrs().get("name");
                 final XnatAddfieldBean addField = new XnatAddfieldBean();
-                addField.setName(val.getAttrs().get("name"));
+                addField.setName(paramName);
                 addField.setAddfield(val.getText());
                 try {
                     // This is nasty.  Is there a better way?
                     final Method addFieldMethod = scan.getClass().getMethod("addParameters_addparam", XnatAddfieldBean.class);
                     addFieldMethod.invoke(scan, addField);
                 } catch (Exception e) {
-                    final StringBuilder sb = new StringBuilder("scan ");
-                    sb.append(id).append(" does not include a parameters/addParam field");
                     ulog.log(id, e);
-                    logger.error(sb.toString(), e);
+                    logger.error("{} does not include a parameters/addParam field, unable to set {} for scan {}",
+                            scan.getClass(), paramName, id, e);
                 }
             } else {
                 logger.error("scan field {} unexpectedly skipped", val.getName());
@@ -434,7 +441,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                                                                final File scanDir,
                                                                final String scanID,
                                                                final boolean useRelativePath)
-            throws IOException, SQLException {
+            throws IOException, SQLException, UnableToBuildScanException {
         final FileMicroLogFactory logFactory = new FileMicroLogFactory(sessionDir);
         final MicroLog log = logFactory.getLog("scan-" + scanDir.getName());
         final RelativePathWriterFactory catalogWriterFactory = new ScanCatalogFileWriterFactory(sessionDir);

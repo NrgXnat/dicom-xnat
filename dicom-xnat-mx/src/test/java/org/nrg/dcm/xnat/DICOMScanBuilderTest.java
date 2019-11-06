@@ -16,6 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.xnat.exceptions.UnableToBuildScanException;
 import org.nrg.xdat.bean.XnatImagescandataBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
@@ -57,7 +58,7 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
     }
 
     @Test
-    public void testFromScanDirectoryWithRelativePaths() throws IOException, SQLException {
+    public void testFromScanDirectoryWithRelativePaths() throws IOException, SQLException, UnableToBuildScanException {
         final XnatImagescandataBean   scan        = DICOMScanBuilder.buildScanFromDirectory(scan4Dir, scan4Dir, "4", true);
         final XnatResourcecatalogBean catResource = (XnatResourcecatalogBean) scan.getFile().get(0);
         assertEquals("DICOM", catResource.getFormat());
@@ -70,7 +71,7 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
     }
 
     @Test
-    public void testFromScanDirectoryWithAbsolutePaths() throws IOException, SQLException {
+    public void testFromScanDirectoryWithAbsolutePaths() throws IOException, SQLException, UnableToBuildScanException {
         final XnatImagescandataBean scan = DICOMScanBuilder.buildScanFromDirectory(scan4Dir, scan4Dir, "4", false);
         assertNotNull(scan);
         assertNotNull(scan.getModality());

@@ -139,7 +139,7 @@
         </repository>
         <repository>
             <id>archiva.snapshots</id>
-            <name>xnat snapshot maven repo</name>
+            <name>Radiologics snapshot maven repo</name>
             <url>https://maven.radiologics.com/repository/snapshots</url>
             <releases>
                 <enabled>false</enabled>
