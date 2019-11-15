@@ -114,7 +114,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
             );
 
 
-    private SortedSet<DicomAttributeIndex> setBeanBuildersAttrsAndTags() {
+    private SortedSet<DicomAttributeIndex> setBeanFactoriesBuildersAttrsAndTags() {
         ContextService cs = null;
         try {
             cs = XDAT.getContextService();
@@ -123,6 +123,16 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         }
 
         // Scan
+        try {
+            // We expect that scanDataFactories are going to be exclusive - we don't control the priority/order
+            Map<String, XnatImagescandataBeanFactory> factoryMap;
+            if (cs != null && (factoryMap = cs.getBeansOfType(XnatImagescandataBeanFactory.class)) != null) {
+                scanBeanFactories.addAll(factoryMap.values());
+            }
+        } catch (Exception e) {
+            log.error("Unable to retrieve injected XnatImagescandataBeanFactory beans", e);
+        }
+
         scanTypeAttrs.putAll(DICOMScanBuilder.getDefaultScanTypeAttrs());
         scanBeanBuilders.putAll(DICOMScanBuilder.getDefaultScanBeanBuilders());
         try {
@@ -139,6 +149,16 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         }
 
         //Session
+        try {
+            // We expect that sessionBeanFactories are going to be exclusive - we don't control the priority/order
+            Map<String, XnatImagesessiondataBeanFactory> factoryMap;
+            if (cs != null && (factoryMap = cs.getBeansOfType(XnatImagesessiondataBeanFactory.class)) != null) {
+                sessionBeanFactories.addAll(factoryMap.values());
+            }
+        } catch (Exception e) {
+            log.error("Unable to retrieve injected XnatImagesessiondataBeanFactory beans", e);
+        }
+
         sessionTypeAttrs.put(XnatMrsessiondataBean.class, MRSessionAttributes.get());
         sessionBeanBuilders.put(XnatMrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
@@ -277,7 +297,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         }
         this.project = project;
 
-        this.ALL_TAGS = setBeanBuildersAttrsAndTags();
+        this.ALL_TAGS = setBeanFactoriesBuildersAttrsAndTags();
         this.store = store == null ? getStore(fileSetDir, getTags(sessionAttrDefs, scanAttrDefs), fn) : store;
         this.studyInstanceUID = getStudyInstanceUID(this.store);
 
@@ -412,17 +432,6 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     }
 
     /**
-     * Append to the list of session bean factories.
-     * @param factories session bean factories to append
-     * @return this
-     */
-    public DICOMSessionBuilder setSessionBeanFactories(Iterable<XnatImagesessiondataBeanFactory> factories) {
-        sessionBeanFactories.clear();
-        Iterables.addAll(sessionBeanFactories, factories);
-        return this;
-    }
-
-    /**
      * Append to the list of session bean factory classes.
      * @param classes session bean factories to append
      * @return this
@@ -430,17 +439,6 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     public DICOMSessionBuilder setSessionBeanFactoryClasses(Iterable<Class<? extends XnatImagesessiondataBeanFactory>> classes) {
         sessionBeanFactoryClasses.clear();
         Iterables.addAll(sessionBeanFactoryClasses, classes);
-        return this;
-    }
-
-    /**
-     * Append to the list of scan bean factories
-     * @param factories scan bean factories
-     * @return this
-     */
-    public DICOMSessionBuilder setScanBeanFactories(Iterable<XnatImagescandataBeanFactory> factories) {
-        scanBeanFactories.clear();
-        Iterables.addAll(scanBeanFactories, factories);
         return this;
     }
     
