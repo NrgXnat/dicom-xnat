@@ -2,7 +2,7 @@
 <!--
   ~ dicom-xnat: pom.xml
   ~ XNAT http://www.xnat.org
-  ~ Copyright (c) 2017, Washington University School of Medicine
+  ~ Copyright (c) 2019, Washington University School of Medicine
   ~ All Rights Reserved
   ~
   ~ Released under the Simplified BSD.
@@ -15,18 +15,18 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.7.6.RAD-SNAPSHOT</version>
+        <version>1.7.6.RAD</version>
     </parent>
 
     <artifactId>dicom-xnat</artifactId>
-    <version>1.7.6.RAD-SNAPSHOT</version>
+    <version>1.7.6.RAD</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM Support Libraries</name>
     <url>http://www.xnat.org</url>
 
     <properties>
-        <xnat.dicom.version>1.7.6.RAD-SNAPSHOT</xnat.dicom.version>
+        <xnat.dicom.version>1.7.6.RAD</xnat.dicom.version>
         <xnat.compiler.version>1.7</xnat.compiler.version>
     </properties>
 
@@ -82,17 +82,17 @@
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-mx</artifactId>
-                <version>1.7.6.RAD-SNAPSHOT</version>
+                <version>1.7.6.RAD</version>
             </dependency>
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-sop</artifactId>
-                <version>1.7.6.RAD-SNAPSHOT</version>
+                <version>1.7.6.RAD</version>
             </dependency>
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-util</artifactId>
-                <version>1.7.6.RAD-SNAPSHOT</version>
+                <version>1.7.6.RAD</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
