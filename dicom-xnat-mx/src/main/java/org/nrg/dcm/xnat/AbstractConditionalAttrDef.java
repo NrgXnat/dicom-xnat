@@ -8,15 +8,11 @@
  */
 package org.nrg.dcm.xnat;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import lombok.val;
 import org.nrg.attr.AbstractExtAttrDef;
 import org.nrg.dcm.DicomAttributeIndex;
 
@@ -29,7 +25,7 @@ import com.google.common.collect.Sets;
 public abstract class AbstractConditionalAttrDef<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>
 implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
     public static interface Rule {
-        DicomAttributeIndex getTag();
+        List<DicomAttributeIndex> getTags();
         String getValue(Map<? extends DicomAttributeIndex,? extends String> vals);
     }
 
@@ -38,7 +34,7 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
 
         protected SimpleValueRule(final DicomAttributeIndex tag) { this.tag = tag; }
 
-        public final DicomAttributeIndex getTag() { return tag; }
+        public final List<DicomAttributeIndex> getTags() { return Collections.singletonList(tag); }
 
         protected abstract String map(String val);
 
@@ -54,7 +50,7 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
 
         @Override
         public String toString() {
-            return super.toString() + getTag();
+            return super.toString() + getTags().get(0);
         }
     }
 
@@ -74,7 +70,7 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
         @Override
         public String toString() {
             final StringBuilder sb = new StringBuilder(super.toString());
-            sb.append(getTag()).append(" from ").append(map);
+            sb.append(getTags().get(0)).append(" from ").append(map);
             return sb.toString();
         }
     }
@@ -135,7 +131,7 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
             this(tag, Pattern.compile(regex, patternFlags), group);
         }
 
-        public final DicomAttributeIndex getTag() { return tag; }
+        public final List<DicomAttributeIndex> getTags() { return Collections.singletonList(tag); }
 
         public final String getValue(final Map<? extends DicomAttributeIndex,? extends String> vals) {
             final String val = vals.get(tag);
@@ -163,7 +159,7 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
     final private static DicomAttributeIndex[] getTags(final Rule...rules) {
         final Collection<DicomAttributeIndex> tags = Sets.newTreeSet(new DicomAttributeIndex.Comparator());
         for (final Rule rule : rules) {
-            tags.add(rule.getTag());
+            tags.addAll(rule.getTags());
         }
         return tags.toArray(DUMMY_INDEX_ARRAY);
     }
