@@ -1,28 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ~ dicom-xnat: pom.xml
-  ~ XNAT http://www.xnat.org
-  ~ Copyright (c) 2019, Washington University School of Medicine
+  ~ XNAT https://www.xnat.org
+  ~ Copyright (c) 2020, Washington University School of Medicine
   ~ All Rights Reserved
   ~
   ~ Released under the Simplified BSD.
   -->
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.7.6</version>
+        <version>1.7.7-SNAPSHOT</version>
     </parent>
 
     <artifactId>dicom-xnat</artifactId>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM Support Libraries</name>
-    <url>http://www.xnat.org</url>
+    <url>https://www.xnat.org</url>
 
     <properties>
         <xnat.dicom.version>${project.version}</xnat.dicom.version>
@@ -41,7 +40,7 @@
             <name>Kevin A. Archie</name>
             <email>karchie@wustl.edu</email>
             <organization>Washington University Neuroinformatics Research Group</organization>
-            <organizationUrl>http://nrg.wustl.edu</organizationUrl>
+            <organizationUrl>https://nrg.wustl.edu</organizationUrl>
             <timezone>-6</timezone>
             <roles>
                 <role>developer</role>
@@ -55,7 +54,7 @@
 
     <organization>
         <name>Washington University Neuroinformatics Research Group</name>
-        <url>http://nrg.wustl.edu</url>
+        <url>https://nrg.wustl.edu</url>
     </organization>
 
     <build>
