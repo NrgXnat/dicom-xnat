@@ -1,32 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ~ dicom-xnat: pom.xml
-  ~ XNAT http://www.xnat.org
-  ~ Copyright (c) 2019, Washington University School of Medicine
+  ~ XNAT https://www.xnat.org
+  ~ Copyright (c) 2020, Washington University School of Medicine
   ~ All Rights Reserved
   ~
   ~ Released under the Simplified BSD.
   -->
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.7.6.RAD</version>
+        <version>1.7.7-SNAPSHOT</version>
     </parent>
 
     <artifactId>dicom-xnat</artifactId>
-    <version>1.7.6.RAD</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM Support Libraries</name>
-    <url>http://www.xnat.org</url>
+    <url>https://www.xnat.org</url>
 
     <properties>
-        <xnat.dicom.version>1.7.6.RAD</xnat.dicom.version>
+        <xnat.dicom.version>${project.version}</xnat.dicom.version>
         <xnat.compiler.version>1.7</xnat.compiler.version>
     </properties>
 
@@ -42,7 +40,7 @@
             <name>Kevin A. Archie</name>
             <email>karchie@wustl.edu</email>
             <organization>Washington University Neuroinformatics Research Group</organization>
-            <organizationUrl>http://nrg.wustl.edu</organizationUrl>
+            <organizationUrl>https://nrg.wustl.edu</organizationUrl>
             <timezone>-6</timezone>
             <roles>
                 <role>developer</role>
@@ -56,7 +54,7 @@
 
     <organization>
         <name>Washington University Neuroinformatics Research Group</name>
-        <url>http://nrg.wustl.edu</url>
+        <url>https://nrg.wustl.edu</url>
     </organization>
 
     <build>
@@ -82,17 +80,17 @@
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-mx</artifactId>
-                <version>1.7.6.RAD</version>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-sop</artifactId>
-                <version>1.7.6.RAD</version>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nrg</groupId>
                 <artifactId>dicom-xnat-util</artifactId>
-                <version>1.7.6.RAD</version>
+                <version>${project.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -115,32 +113,6 @@
             <id>org.nrg.maven.artifacts.snapshot</id>
             <name>xnat snapshot maven repo</name>
             <url>https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-                <updatePolicy>always</updatePolicy>
-                <checksumPolicy>fail</checksumPolicy>
-            </snapshots>
-        </repository>
-        <repository>
-            <id>archiva.internal</id>
-            <name>Radiologics Release Maven Repo</name>
-            <url>https://maven.radiologics.com/repository/internal</url>
-            <releases>
-                <enabled>true</enabled>
-                <updatePolicy>daily</updatePolicy>
-                <checksumPolicy>fail</checksumPolicy>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </repository>
-        <repository>
-            <id>archiva.snapshots</id>
-            <name>Radiologics snapshot maven repo</name>
-            <url>https://maven.radiologics.com/repository/snapshots</url>
             <releases>
                 <enabled>false</enabled>
             </releases>
