@@ -32,11 +32,11 @@ public class ConditionalAttrDefMatchesPatternRuleTest extends TestCase {
 	private static final DicomAttributeIndex I44 = new FixedDicomAttributeIndex(44);
 
 	/**
-	 * Test method for {@link org.nrg.dcm.xnat.AbstractConditionalAttrDef.MatchesPatternRule#getTag()}.
+	 * Test method for {@link org.nrg.dcm.xnat.AbstractConditionalAttrDef.MatchesPatternRule#getTags()}.
 	 */
 	public void testGetTag() {
 		final Rule rule = new MatchesPatternRule(I42, "(my-(?:\\d{4})).*", 1);
-		assertEquals(I42, rule.getTag());
+		assertEquals(I42, rule.getTags().get(0));
 	}
 
 	/**

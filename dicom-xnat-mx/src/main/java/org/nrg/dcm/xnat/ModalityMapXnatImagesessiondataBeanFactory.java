@@ -27,10 +27,7 @@ public class ModalityMapXnatImagesessiondataBeanFactory extends AttributeMapXnat
         }
     };
 
-    /**
-      * @param logger The logger to be used for logging operations.
-     */
-    public ModalityMapXnatImagesessiondataBeanFactory(final Logger logger) {
-        super(Modality, SOPModel.getModalityToSessionTypes(), LEAD_MODALITY, logger);
+    public ModalityMapXnatImagesessiondataBeanFactory() {
+        super(Modality, SOPModel.getModalityToSessionTypes(), LEAD_MODALITY);
     }
 }

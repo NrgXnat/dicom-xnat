@@ -42,8 +42,14 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
 
     public static class Constant extends ConstantAttrDef<DicomAttributeIndex>
     implements XnatAttrDef {
+        private String value;
         public Constant(final String name, final String value) {
             super(name,value);
+            this.value = value;
+        }
+        public String getValue() {
+            // Since this is a constant, we shouldn't have to go through the DicomStore to get the value
+            return value;
         }
     }
 
@@ -235,6 +241,54 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
     }
 
     /**
+     * Defines a translation from DICOM to boolean
+     * Constructor throws ConversionFailureException if value cannot be converted
+     */
+    public static class BooleanAttr extends AbstractExtAttrDef<DicomAttributeIndex,String,Boolean>
+            implements XnatAttrDef {
+        private final DicomAttributeIndex index;
+
+        public BooleanAttr(final String name, final DicomAttributeIndex index) {
+            super(name, index);
+            this.index = index;
+        }
+
+        public BooleanAttr(String name, int tag) {
+            this(name, new FixedDicomAttributeIndex(tag));
+        }
+
+        public Boolean start() { return null; }
+
+        public Boolean foldl(final Boolean a, final Map<? extends DicomAttributeIndex,? extends String> m)
+                throws ExtAttrException {
+            final String v = m.get(index);
+            if (null == v) {
+                return a;
+            } else {
+                boolean b = this.valueOf(v);
+                if (null != a && !a.equals(b)) {
+                    throw new NoUniqueValueException(this.getName(), Arrays.asList(a, b));
+                } else {
+                    return b;
+                }
+            }
+        }
+
+        private boolean valueOf(String v) throws ConversionFailureException {
+            boolean isTrue = v.equalsIgnoreCase("true");
+            boolean isFalse = v.equalsIgnoreCase("false");
+            if (!isTrue && !isFalse) {
+                throw new ConversionFailureException(this, v, "unable to convert");
+            }
+            return v.equalsIgnoreCase("true");
+        }
+
+        public Iterable<ExtAttrValue> apply(final Boolean a) throws ExtAttrException {
+            return applyString(a == null ? null : String.valueOf(a));
+        }
+    }
+
+    /**
      * Defines a translation from DICOM to XML time format
      * Constructor throws ConversionFailureException if value cannot be converted
      */
@@ -327,22 +381,40 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         }
     }
 
-    public static class AddParam<A>
-    extends KeyValueAttrDef<DicomAttributeIndex,Object,A> implements XnatAttrDef {
-        public AddParam(final EvaluableAttrDef<DicomAttributeIndex,Object,A> base) {
+    public static class AddParam<V, A>
+    extends KeyValueAttrDef<DicomAttributeIndex,V,A> implements XnatAttrDef {
+        public AddParam(final EvaluableAttrDef<DicomAttributeIndex,V,A> base) {
             super("parameters/addParam", base);
         }
 
-        @SuppressWarnings("unchecked")
-        public static <A> AddParam<A> wrap(final EvaluableAttrDef<DicomAttributeIndex,?,A> base) {
-            return new AddParam<A>((EvaluableAttrDef<DicomAttributeIndex,Object,A>)base);
+        public static <V, A> AddParam<V, A> wrap(final EvaluableAttrDef<DicomAttributeIndex,V,A> base) {
+            return new AddParam<V, A>(base);
         }
 
-        public static AddParam<?> wrap(final String name, final DicomAttributeIndex attr) {
+        public static AddParam<?, ?> wrap(final String name, final DicomAttributeIndex attr) {
             return wrap(new SingleValueTextAttr<DicomAttributeIndex>(name, attr));
         }
 
-        public static AddParam<?> wrap(final DicomAttributeIndex attr) {
+        public static AddParam<?, ?> wrap(final DicomAttributeIndex attr) {
+            return wrap(new SingleValueTextAttr<DicomAttributeIndex>(attr.getAttributeName(null), attr));
+        }
+    }
+
+    public static class AddField<V, A>
+            extends KeyValueAttrDef<DicomAttributeIndex,V,A> implements XnatAttrDef {
+        public AddField(final EvaluableAttrDef<DicomAttributeIndex,V,A> base) {
+            super("fields/field", base);
+        }
+
+        public static <V, A> AddField<V, A> wrap(final EvaluableAttrDef<DicomAttributeIndex,V,A> base) {
+            return new AddField<V, A>(base);
+        }
+
+        public static AddField<?, ?> wrap(final String name, final DicomAttributeIndex attr) {
+            return wrap(new SingleValueTextAttr<DicomAttributeIndex>(name, attr));
+        }
+
+        public static AddField<?, ?> wrap(final DicomAttributeIndex attr) {
             return wrap(new SingleValueTextAttr<DicomAttributeIndex>(attr.getAttributeName(null), attr));
         }
     }

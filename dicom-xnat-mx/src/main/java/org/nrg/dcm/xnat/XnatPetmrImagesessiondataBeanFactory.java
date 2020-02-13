@@ -29,7 +29,7 @@ import static org.nrg.dcm.Attributes.*;
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public final class XnatPetmrImagesessiondataBeanFactory implements XnatImagesessiondataBeanFactory {
+public final class XnatPetmrImagesessiondataBeanFactory extends XnatImagesessiondataBeanFactory {
     private static final Iterable<String> PET_SOPs = Arrays.asList(UID.PositronEmissionTomographyImageStorage, UID.EnhancedPETImageStorage);
     private static final Iterable<String> MR_SOPs = Arrays.asList(UID.MRImageStorage, UID.EnhancedMRImageStorage);
     private static final List<Set<String>> SOP_COMBINATIONS;
@@ -42,13 +42,7 @@ public final class XnatPetmrImagesessiondataBeanFactory implements XnatImagesess
         }
         SOP_COMBINATIONS = builder.build();
     }
-    
-    private final Logger logger;
-    
-    public XnatPetmrImagesessiondataBeanFactory(final Logger logger) {
-        this.logger = logger;
-    }
-    
+
     /* (non-Javadoc)
      * @see org.nrg.dcm.xnat.XnatImagesessiondataBeanFactory#create(org.nrg.dcm.DicomMetadataStore, java.lang.String)
      */
@@ -58,22 +52,13 @@ public final class XnatPetmrImagesessiondataBeanFactory implements XnatImagesess
 
     @Override
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
-        final Map<DicomAttributeIndex,ConversionFailureException> failures = Maps.newLinkedHashMap();
-        final SetMultimap<DicomAttributeIndex, String> values;
-        try {
-            values = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID,studyInstanceUID), Collections.unmodifiableCollection(Arrays.asList(SOPClassUID, SeriesDescription, Modality)), failures);
-        } catch (Throwable t) {
-            logger.error("unable to extract SOP classes for study " + studyInstanceUID, t);
-            return null;
-        }
-
-        for (final Map.Entry<DicomAttributeIndex,ConversionFailureException> fme : failures.entrySet()) {
-            logger.error("unable to convert " + fme.getKey(), fme.getValue());
-        }
+        final SetMultimap<DicomAttributeIndex, String> values = getValues(store, ImmutableMap.of(StudyInstanceUID, studyInstanceUID),
+                Collections.unmodifiableCollection(Arrays.asList(SOPClassUID, SeriesDescription, Modality)));
 
         if (null == values || values.isEmpty()) {
             return null;
         }
+
         final Set<String> sopClassUIDs = values.get(SOPClassUID);
         if (null == sopClassUIDs || sopClassUIDs.isEmpty()) {
             return null;

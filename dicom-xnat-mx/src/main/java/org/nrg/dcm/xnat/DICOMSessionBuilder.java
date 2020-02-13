@@ -11,6 +11,7 @@ package org.nrg.dcm.xnat;
 import com.google.common.base.Function;
 import com.google.common.base.Strings;
 import com.google.common.collect.*;
+import lombok.extern.slf4j.Slf4j;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.attr.*;
 import org.nrg.dcm.AttrAdapter;
@@ -19,6 +20,9 @@ import org.nrg.dcm.*;
 import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
+import org.nrg.dcm.xnat.services.DicomMappingService;
+import org.nrg.framework.exceptions.NotFoundException;
+import org.nrg.framework.services.ContextService;
 import org.nrg.io.RelativePathWriterFactory;
 import org.nrg.io.ScanCatalogFileWriterFactory;
 import org.nrg.session.BeanBuilder;
@@ -26,11 +30,15 @@ import org.nrg.session.SessionBuilder;
 import org.nrg.sl4fj.PrintWriterLogger;
 import org.nrg.ulog.MicroLog;
 import org.nrg.util.FileURIOpener;
+import org.nrg.xdat.XDAT;
 import org.nrg.xdat.bean.*;
+import org.nrg.xdat.bean.base.BaseElement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.annotation.Nullable;
 import java.io.*;
+import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -41,20 +49,21 @@ import static org.nrg.dcm.Attributes.*;
  * Generates an XNAT session metadata XML from a DICOM study.
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
+@Slf4j
 public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     private static final String XML_SUFFIX = ".xml";
 
-    private static final SortedSet<DicomAttributeIndex> ALL_TAGS;
+    private final SortedSet<DicomAttributeIndex> ALL_TAGS;
 
     // Helpers for building sub-beans
     private static final ImmutableMap<String,? extends BeanBuilder> imageSessionBeanBuilders = ImmutableMap.of("fields/field",
             new BeanBuilder() {
         public Collection<XnatExperimentdataFieldBean> buildBeans(final ExtAttrValue value) {
-            final XnatExperimentdataFieldBean field = new XnatExperimentdataFieldBean();
             final String text = value.getText();
             if (Strings.isNullOrEmpty(text) || "null".equals(text)) {
                 return Collections.emptyList();
             } else {
+                final XnatExperimentdataFieldBean field = new XnatExperimentdataFieldBean();
                 field.setField(text);
                 field.setName(value.getAttrs().get("name"));
                 return Collections.singletonList(field);
@@ -62,22 +71,94 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         }
     });
 
-    private static final Logger logger = LoggerFactory.getLogger(DICOMSessionBuilder.class);
-
     private final DicomMetadataStore store;
     private final File fileSetDir;
     private final String studyInstanceUID;
+    @Nullable private final String project;
 
     private Integer nScans = null;
     private final MutableAttrDefs sessionAttrDefs = new MutableAttrDefs();
     private final RelativePathWriterFactory catalogWriterFactory;
 
-    private final static Map<Class<? extends XnatImagesessiondataBean>,AttrDefs> sessionTypeAttrs = Maps.newHashMap();
-    private final static Map<Class<? extends XnatImagesessiondataBean>,Map<String,BeanBuilder>> sessionBeanBuilders = Maps.newHashMap();
+    private final Map<Class<? extends XnatImagesessiondataBean>,AttrDefs> sessionTypeAttrs = Maps.newHashMap();
+    private final Map<Class<? extends XnatImagesessiondataBean>,Map<String,BeanBuilder>> sessionBeanBuilders = Maps.newHashMap();
+
+    private final static Map<String, BeanBuilder> imageScanBeanBuilders = Collections.emptyMap();
+
+    private final Map<Class<? extends XnatImagescandataBean>, Map<String, BeanBuilder>> scanBeanBuilders = Maps.newHashMap();
+    private final Map<Class<? extends XnatImagescandataBean>, AttrDefs> scanTypeAttrs = Maps.newHashMap();
 
     private final static String UNKNOWN_MODALITY = "OT";  // DICOM: Other
 
-    static {
+    private static final Comparator<DicomAttributeIndex> COMPARATOR = new DicomAttributeIndex.Comparator();
+    private static SortedSet<DicomAttributeIndex> newAttributeIndexSortedSet() {
+        return Sets.newTreeSet(null == COMPARATOR ? new DicomAttributeIndex.Comparator() : COMPARATOR);
+    }
+
+    private final List<String> excludedFields = new ArrayList<>();
+
+    private final static List<String> DEFAULT_EXCLUDED_FIELDS = Lists.newArrayList(
+            "SOURCE",
+            "separatePetMr",
+            "prearchivePath");
+
+    private final List<Class<? extends XnatImagesessiondataBeanFactory>> sessionBeanFactoryClasses = Lists.newArrayList();
+    private final List<XnatImagesessiondataBeanFactory> sessionBeanFactories = Lists.newArrayList();
+    private final List<XnatImagescandataBeanFactory> scanBeanFactories = Lists.newArrayList();
+
+    private final static List<Class<? extends XnatImagesessiondataBeanFactory>> DEFAULT_SESSIONDATABEAN_FACTORY_CLASSES =
+            Lists.newArrayList(
+                    XnatPetmrImagesessiondataBeanFactory.class,
+                    SOPMapXnatImagesessiondataBeanFactory.class,
+                    ModalityMapXnatImagesessiondataBeanFactory.class
+            );
+
+
+    private SortedSet<DicomAttributeIndex> setBeanFactoriesBuildersAttrsAndTags() {
+        ContextService cs = null;
+        try {
+            cs = XDAT.getContextService();
+        } catch (Exception e) {
+            log.error("Unable get context service, spring injection will be skipped", e);
+        }
+
+        // Scan
+        try {
+            // We expect that scanDataFactories are going to be exclusive - we don't control the priority/order
+            Map<String, XnatImagescandataBeanFactory> factoryMap;
+            if (cs != null && (factoryMap = cs.getBeansOfType(XnatImagescandataBeanFactory.class)) != null) {
+                scanBeanFactories.addAll(factoryMap.values());
+            }
+        } catch (Exception e) {
+            log.error("Unable to retrieve injected XnatImagescandataBeanFactory beans", e);
+        }
+
+        scanTypeAttrs.putAll(DICOMScanBuilder.getDefaultScanTypeAttrs());
+        scanBeanBuilders.putAll(DICOMScanBuilder.getDefaultScanBeanBuilders());
+        try {
+            Map<String, DICOMImageScanAttributes> attrs;
+            if (cs != null && (attrs = cs.getBeansOfType(DICOMImageScanAttributes.class)) != null) {
+                for (DICOMImageScanAttributes attr : attrs.values()) {
+                    Class<? extends XnatImagescandataBean> clazz = attr.getImageScanDataBeanClass();
+                    scanTypeAttrs.put(clazz, attr.get());
+                    scanBeanBuilders.put(clazz, ImmutableMap.copyOf(imageScanBeanBuilders));
+                }
+            }
+        } catch (Exception e) {
+            log.error("Unable to retrieve additional DICOMImageScanAttributes beans", e);
+        }
+
+        //Session
+        try {
+            // We expect that sessionBeanFactories are going to be exclusive - we don't control the priority/order
+            Map<String, XnatImagesessiondataBeanFactory> factoryMap;
+            if (cs != null && (factoryMap = cs.getBeansOfType(XnatImagesessiondataBeanFactory.class)) != null) {
+                sessionBeanFactories.addAll(factoryMap.values());
+            }
+        } catch (Exception e) {
+            log.error("Unable to retrieve injected XnatImagesessiondataBeanFactory beans", e);
+        }
+
         sessionTypeAttrs.put(XnatMrsessiondataBean.class, MRSessionAttributes.get());
         sessionBeanBuilders.put(XnatMrsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
@@ -120,6 +201,31 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         sessionTypeAttrs.put(XnatOtherdicomsessiondataBean.class, OtherDICOMSessionAttributes.get());
         sessionBeanBuilders.put(XnatOtherdicomsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
+        try {
+            Map<String, DICOMImageSessionAttributes> attrs;
+            if (cs != null && (attrs = cs.getBeansOfType(DICOMImageSessionAttributes.class)) != null) {
+                for (DICOMImageSessionAttributes attr : attrs.values()) {
+                    Class<? extends XnatImagesessiondataBean> clazz = attr.getImageSessionDataBeanClass();
+                    sessionTypeAttrs.put(clazz, attr.get());
+                    sessionBeanBuilders.put(clazz, ImmutableMap.copyOf(imageSessionBeanBuilders));
+                }
+            }
+        } catch (Exception e) {
+            log.error("Unable to retrieve additional DICOMImageSessionAttributes beans", e);
+        }
+
+        // Add any custom mappings
+        try {
+            DicomMappingService mappingService;
+            if (cs != null && (mappingService = cs.getBean(DicomMappingService.class)) != null) {
+                addCustomMappings(mappingService, scanTypeAttrs);
+                addCustomMappings(mappingService, sessionTypeAttrs);
+            }
+        } catch (Exception e) {
+            log.error("Unable to retrieve DicomMappingService", e);
+        }
+
+
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.add(SOPClassUID);
         tags.add(SeriesNumber);
@@ -132,30 +238,36 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         for (final AttrDefs attrDefs : sessionTypeAttrs.values()) {
             tags.addAll(attrDefs.getNativeAttrs());
         }
-        tags.addAll(DICOMScanBuilder.getNativeTypeAttrs());
-        ALL_TAGS = Collections.unmodifiableSortedSet(tags);
+        tags.addAll(DICOMScanBuilder.getNativeTypeAttrs(scanTypeAttrs));
+        return Collections.unmodifiableSortedSet(tags);
     }
 
-
-    private static final Comparator<DicomAttributeIndex> COMPARATOR = new DicomAttributeIndex.Comparator();
-    private static SortedSet<DicomAttributeIndex> newAttributeIndexSortedSet() {
-        return Sets.newTreeSet(null == COMPARATOR ? new DicomAttributeIndex.Comparator() : COMPARATOR);
+    /**
+     * Add spring-injected custom mappings for data types
+     * @param mappingService the spring mapping service
+     * @param typeAttrs the type -> attribute map
+     * @param <T> the bean class
+     */
+    private <T extends Class<? extends BaseElement>> void addCustomMappings(final DicomMappingService mappingService,
+                                                                            final Map<T, AttrDefs> typeAttrs) {
+        for (T bean : typeAttrs.keySet()) {
+            String schemaElement;
+            try {
+                schemaElement = bean.getConstructor().newInstance().getFullSchemaElementName();
+            } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
+                    NoSuchMethodException | NullPointerException e) {
+                log.error("Unable to determine schemaElement for {}", bean, e);
+                continue;
+            }
+            try {
+                MutableAttrDefs addlAttrs = mappingService.getAddlAttributesForMapping(project, schemaElement);
+                addlAttrs.add(typeAttrs.get(bean)); // add the previous attributes
+                typeAttrs.put(bean, addlAttrs);
+            } catch (NotFoundException e) {
+                // Cannot determine schema element name or no additional attributes set
+            }
+        }
     }
-
-    private final List<String> excludedFields = new ArrayList<>();
-
-    private final static List<String> DEFAULT_EXCLUDED_FIELDS = Lists.newArrayList(
-            "SOURCE",
-            "separatePetMr",
-            "prearchivePath");
-
-    private final List<Class<? extends XnatImagesessiondataBeanFactory>> sessionBeanFactoryClasses = Lists.newArrayList();
-
-    private final static List<Class<? extends XnatImagesessiondataBeanFactory>> DEFAULT_SESSIONDATABEAN_FACTORIES = Lists.newArrayList(
-            XnatPetmrImagesessiondataBeanFactory.class,
-            SOPMapXnatImagesessiondataBeanFactory.class,
-            ModalityMapXnatImagesessiondataBeanFactory.class);
-
 
     /**
      * Creates a session builder that sends output to the given Writer.
@@ -167,13 +279,27 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
      * @param scanAttrDefs additional definitions for scan-level attributes
      * @throws IOException
      */
-    public DICOMSessionBuilder(final DicomMetadataStore store, final String studyInstanceUID,
-            final File fileSetDir, final Writer writer,
-            final Collection<XnatAttrDef> sessionAttrDefs,
-            final Collection<XnatAttrDef> scanAttrDefs) throws IOException {
+    public DICOMSessionBuilder(final File fileSetDir, final Writer writer,
+                               final Collection<XnatAttrDef> sessionAttrDefs,
+                               final Collection<XnatAttrDef> scanAttrDefs,
+                               @Nullable final Function<DicomObject, DicomObject> fn,
+                               @Nullable final DicomMetadataStore store)
+            throws IOException, NoUniqueSessionException, SQLException {
         super(fileSetDir, fileSetDir.getPath(), writer, new File(fileSetDir.getPath() + XML_SUFFIX));
-        this.store = store;
-        this.studyInstanceUID = studyInstanceUID;
+
+        // Parse out project
+        String project = null;
+        for (XnatAttrDef attr : sessionAttrDefs) {
+            if (attr instanceof XnatAttrDef.Constant && attr.getName().equals("project")) {
+                project = ((XnatAttrDef.Constant) attr).getValue();
+                break;
+            }
+        }
+        this.project = project;
+
+        this.ALL_TAGS = setBeanFactoriesBuildersAttrsAndTags();
+        this.store = store == null ? getStore(fileSetDir, getTags(sessionAttrDefs, scanAttrDefs), fn) : store;
+        this.studyInstanceUID = getStudyInstanceUID(this.store);
 
         this.fileSetDir = fileSetDir.getCanonicalFile();
         this.sessionAttrDefs.addAll(sessionAttrDefs);
@@ -186,24 +312,22 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
             final File fileSetDir, final Writer writer,
             final Collection<XnatAttrDef> sessionAttrDefs,
             final Collection<XnatAttrDef> scanAttrDefs)
-                    throws IOException,NoUniqueSessionException,SQLException {
-        this(store, getStudyInstanceUID(store), fileSetDir, writer, sessionAttrDefs, scanAttrDefs);
+                    throws IOException, NoUniqueSessionException, SQLException {
+        this(fileSetDir, writer, sessionAttrDefs, scanAttrDefs, null, store);
     }
 
     @SuppressWarnings("unchecked")
     public DICOMSessionBuilder(final File fileSetDir, final Writer writer,
             final Collection<XnatAttrDef> sessionAttrDefs,
             final Collection<XnatAttrDef> scanAttrDefs)
-                    throws IOException,NoUniqueSessionException,SQLException {
-        this(getStore(fileSetDir, getTags(sessionAttrDefs, scanAttrDefs)),
-                fileSetDir, writer,
-                sessionAttrDefs, scanAttrDefs);
+                    throws IOException, NoUniqueSessionException, SQLException {
+        this(fileSetDir, writer, sessionAttrDefs, scanAttrDefs, null, null);
     }
 
     @SuppressWarnings("unchecked")
     public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn)
-            throws IOException,NoUniqueSessionException,SQLException {
-        this(getStore(fileSetDir, getTags(Arrays.asList(sessionAttrs)), fn), fileSetDir, null,Arrays.asList(sessionAttrs),Collections.<XnatAttrDef>emptyList());
+            throws IOException, NoUniqueSessionException, SQLException {
+        this(fileSetDir, null, Arrays.asList(sessionAttrs), Collections.<XnatAttrDef>emptyList(), fn, null);
     }
 
     /**
@@ -248,22 +372,21 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         }
     }
 
-    private static DicomMetadataStore createStore(final Collection<DicomAttributeIndex> extraTags) throws IOException,SQLException {
+    private DicomMetadataStore createStore(final Collection<DicomAttributeIndex> extraTags) throws IOException,SQLException {
         final SortedSet<DicomAttributeIndex> tags = newAttributeIndexSortedSet();
         tags.addAll(ALL_TAGS);
         tags.addAll(extraTags);
         return EnumeratedMetadataStore.createHSQLDBBacked(tags, FileURIOpener.getInstance());
     }
 
-    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags) throws IOException,SQLException {
+    private DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
+                                        @Nullable Function<DicomObject, DicomObject> op) throws IOException, SQLException {
         DicomMetadataStore s = createStore(extraTags);
-        s.add(Collections.singleton(root.toURI()));
-        return s;
-    }
-
-    private static DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags, Function<DicomObject,DicomObject> op) throws IOException, SQLException {
-        DicomMetadataStore s = createStore(extraTags);
-        s.add(Collections.singleton(root.toURI()), op);
+        if (op == null) {
+            s.add(Collections.singleton(root.toURI()));
+        } else {
+            s.add(Collections.singleton(root.toURI()), op);
+        }
         return s;
     }
 
@@ -301,47 +424,51 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         final SetMultimap<DicomAttributeIndex,String> values = store.getUniqueValuesGiven(ImmutableMap.of(StudyInstanceUID, studyInstanceUID),
                 Arrays.asList(SOPClassUID, Modality), failures);
         for (final Map.Entry<DicomAttributeIndex,ConversionFailureException> fme : failures.entrySet()) {
-            logger.error("unable to convert attribute " + fme.getKey(), fme.getValue());
+            log.error("unable to convert attribute " + fme.getKey(), fme.getValue());
         }
 
-        logger.error("Session builder not implemented for SOP class {} or modality {}", values.get(SOPClassUID), values.get(Modality));
+        log.error("Session builder not implemented for SOP class {} or modality {}", values.get(SOPClassUID), values.get(Modality));
         return null;
     }
 
     /**
      * Append to the list of session bean factory classes.
-     * @param classes session bean factory classes to append
+     * @param classes session bean factories to append
      * @return this
      */
-    public DICOMSessionBuilder setSessionBeanFactories(Iterable<Class<? extends XnatImagesessiondataBeanFactory>> classes) {
+    public DICOMSessionBuilder setSessionBeanFactoryClasses(Iterable<Class<? extends XnatImagesessiondataBeanFactory>> classes) {
         sessionBeanFactoryClasses.clear();
         Iterables.addAll(sessionBeanFactoryClasses, classes);
         return this;
     }
     
     /**
-     * Build the session bean factories.
-     * Each class must have a constructor of form SessionBeanFactoryClass(org.slf4j.Logger)
+     * Append instances of session bean factory classes to any that have been injected
      *
-     * @param classes Session bean factory classes
-     * @param logger logger to which each factory class will report
+     * @param log log to which each factory class will report
      * @return session bean factory instances
      */
-    private static List<XnatImagesessiondataBeanFactory> makeSessionBeanFactories(final List<Class<? extends XnatImagesessiondataBeanFactory>> classes, final Logger logger) {
-        if (classes.isEmpty()) {
-            classes.addAll(DEFAULT_SESSIONDATABEAN_FACTORIES);
-        }
-        
-        final List<XnatImagesessiondataBeanFactory> factories = Lists.newArrayList();
-        for (final Class<? extends XnatImagesessiondataBeanFactory> clazz : classes) {            
+    private List<XnatImagesessiondataBeanFactory> makeSessionBeanFactories(final Logger log) {
+        List<XnatImagesessiondataBeanFactory> factories = new ArrayList<>(sessionBeanFactories);
+
+        // instantiate other factories
+        List<Class<? extends XnatImagesessiondataBeanFactory>> classes = sessionBeanFactoryClasses.isEmpty() ?
+                DEFAULT_SESSIONDATABEAN_FACTORY_CLASSES : sessionBeanFactoryClasses;
+
+        for (final Class<? extends XnatImagesessiondataBeanFactory> clazz : classes) {
             try {
-                factories.add(clazz.getConstructor(Logger.class).newInstance(logger));
+                factories.add(clazz.getConstructor().newInstance());
             } catch (final RuntimeException e) {
                 throw e;
             } catch (final Exception e) {
                 // Every possible exception here is programmer error; don't use checked exceptions.
                 throw new RuntimeException(e);
             }
+        }
+
+        // add log to all factories
+        for (XnatImagesessiondataBeanFactory factory : factories) {
+            factory.setLogger(log);
         }
         return factories;
     }
@@ -363,9 +490,9 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
      * @see java.util.concurrent.Callable#call()
      */
     public XnatImagesessiondataBean call() throws IOException,NoUniqueSessionException,SQLException {
-        logger.info("Building session for {}", studyInstanceUID);
+        log.info("Building session for {}", studyInstanceUID);
         final PrintWriterLogger sessionLog = new PrintWriterLogger(new File(fileSetDir, "dcmtoxnat.log"));
-        final List<XnatImagesessiondataBeanFactory> sessionBeanFactories = makeSessionBeanFactories(sessionBeanFactoryClasses, sessionLog);
+        final List<XnatImagesessiondataBeanFactory> sessionBeanFactories = makeSessionBeanFactories(sessionLog);
         try {
             final XnatImagesessiondataBean session = makeSessionBean(sessionBeanFactories, studyInstanceUID);
             if (null == session) {
@@ -391,7 +518,8 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
             }
 
             final List<String> excludedFields = getExcludedFields();
-            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()), excludedFields.toArray(new String[excludedFields.size()]))) {
+            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()),
+                    excludedFields.toArray(new String[excludedFields.size()]))) {
                 final String name = val.getName();
                 // prearchivePath is a special case; we set this by hand. SOURCE is just ignored.
                 if ("prearchivePath".equals(name)) {
@@ -464,19 +592,21 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
             for (final Map.Entry<String,Series> nse : scanToSeries.entrySet()) {  // Number->Series entry
                 try {
-                    final Map<DicomAttributeIndex,String> scanSpec = ImmutableMap.of(SeriesInstanceUID, nse.getValue().getUID());
+                    final Map<DicomAttributeIndex,String> scanSpec = ImmutableMap.of(SeriesInstanceUID,
+                            nse.getValue().getUID());
                     final DICOMScanBuilder scanBuilder = DICOMScanBuilder.fromStore(store, sessionLog,
-                            nse.getKey(), nse.getValue(), scanSpec, catalogWriterFactory, useRelativePaths());
+                            nse.getKey(), nse.getValue(), scanSpec, catalogWriterFactory, useRelativePaths(),
+                            scanBeanFactories, scanBeanBuilders, scanTypeAttrs);
                     session.addScans_scan(scanBuilder.call());
                 } catch (Throwable t) {
-                    logger.info("Unable to process scan " + nse.getKey(), t);
+                    log.info("Unable to process scan " + nse.getKey(), t);
                     sessionLog.log("Unable to process scan " + nse.getKey(), t);
                 }
             }
             return session;
         } finally {
             if (sessionLog.hasMessages()) {
-                logger.info("Warnings occurred in processing " + fileSetDir.getPath() + "; see " + sessionLog);
+                log.info("Warnings occurred in processing " + fileSetDir.getPath() + "; see " + sessionLog);
                 sessionLog.close();
             }
         }

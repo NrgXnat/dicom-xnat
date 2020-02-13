@@ -29,11 +29,9 @@ public final class SOPMapXnatImagesessiondataBeanFactory extends
     };
     
     /**
-     * Creates a new instance of the factory class, passing the logger instance to the super class.
-     *
-     * @param logger A logger instance for the super class to use.
+     * Creates a new instance of the factory class
      */
-    public SOPMapXnatImagesessiondataBeanFactory(final Logger logger) {
-        super(SOPClassUID, SOPModel.getSOPClassToSessionTypes(), LEAD_SOP_EXTRACTOR, logger);
+    public SOPMapXnatImagesessiondataBeanFactory() {
+        super(SOPClassUID, SOPModel.getSOPClassToSessionTypes(), LEAD_SOP_EXTRACTOR);
     }
 }

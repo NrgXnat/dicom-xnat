@@ -26,11 +26,11 @@ public class ConditionalAttrDefEqualsRuleTest extends TestCase {
 	private static final DicomAttributeIndex I42 = new FixedDicomAttributeIndex(42);
 
 	/**
-	 * Test method for {@link org.nrg.dcm.xnat.AbstractConditionalAttrDef.SimpleValueRule#getTag()}.
+	 * Test method for {@link org.nrg.dcm.xnat.AbstractConditionalAttrDef.SimpleValueRule#getTags()}.
 	 */
 	public void testGetTag() {
 		final EqualsRule rule = new EqualsRule(I42);
-		assertEquals(I42, rule.getTag());
+		assertEquals(I42, rule.getTags().get(0));
 	}
 
 	/**

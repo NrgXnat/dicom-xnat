@@ -14,7 +14,9 @@ import org.apache.commons.lang3.time.DateUtils;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.xnat.exceptions.UnableToBuildScanException;
 import org.nrg.xdat.bean.XnatImagescandataBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
@@ -22,6 +24,7 @@ import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Date;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 import static org.nrg.dcm.Attributes.*;
@@ -41,11 +44,12 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
     }
 
     /**
-     * Test method for {@link org.nrg.dcm.xnat.DICOMScanBuilder#getNativeTypeAttrs()}.
+     * Test method for {@link org.nrg.dcm.xnat.DICOMScanBuilder#getNativeTypeAttrs(Map<Class<? extends XnatImagescandataBean>, AttrDefs >)}.
      */
     @Test
     public void testGetNativeTypeAttrs() {
-        final ImmutableSet<DicomAttributeIndex> attrs = DICOMScanBuilder.getNativeTypeAttrs();
+        final ImmutableSet<DicomAttributeIndex> attrs =
+                DICOMScanBuilder.getNativeTypeAttrs(DICOMScanBuilder.getDefaultScanTypeAttrs());
         assertTrue(attrs.contains(SeriesInstanceUID));
         assertTrue(attrs.contains(SeriesTime));
         assertTrue(attrs.contains(Modality));
@@ -54,7 +58,7 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
     }
 
     @Test
-    public void testFromScanDirectoryWithRelativePaths() throws IOException, SQLException {
+    public void testFromScanDirectoryWithRelativePaths() throws IOException, SQLException, UnableToBuildScanException {
         final XnatImagescandataBean   scan        = DICOMScanBuilder.buildScanFromDirectory(scan4Dir, scan4Dir, "4", true);
         final XnatResourcecatalogBean catResource = (XnatResourcecatalogBean) scan.getFile().get(0);
         assertEquals("DICOM", catResource.getFormat());
@@ -67,7 +71,7 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
     }
 
     @Test
-    public void testFromScanDirectoryWithAbsolutePaths() throws IOException, SQLException {
+    public void testFromScanDirectoryWithAbsolutePaths() throws IOException, SQLException, UnableToBuildScanException {
         final XnatImagescandataBean scan = DICOMScanBuilder.buildScanFromDirectory(scan4Dir, scan4Dir, "4", false);
         assertNotNull(scan);
         assertNotNull(scan.getModality());
