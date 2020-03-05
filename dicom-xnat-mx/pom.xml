@@ -68,10 +68,6 @@
             <artifactId>notify</artifactId>
         </dependency>
         <dependency>
-            <groupId>stratum</groupId>
-            <artifactId>stratum</artifactId>
-        </dependency>
-        <dependency>
             <groupId>commons-configuration</groupId>
             <artifactId>commons-configuration</artifactId>
             <scope>test</scope>
