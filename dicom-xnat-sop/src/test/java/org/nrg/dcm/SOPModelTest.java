@@ -98,6 +98,7 @@ public class SOPModelTest {
 	
 	@Test
 	public void testGetSessionType() {
+	    // assertEquals("petSessionData", OldSOPModel.getSessionType(Arrays.asList(UID.MRImageStorage, UID.PositronEmissionTomographyImageStorage)));
 	    assertEquals("petSessionData", SOPModel.getSessionType(Arrays.asList(UID.MRImageStorage, UID.PositronEmissionTomographyImageStorage)));
 	    assertEquals("mrSessionData", SOPModel.getSessionType(Collections.singleton(UID.EnhancedMRColorImageStorage)));
 	    assertNull(SOPModel.getSessionType(Collections.singleton(UID.ImplicitVRLittleEndian)));
