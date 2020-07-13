@@ -40,5 +40,8 @@ final class ImageScanAttributes {
         ATTR_DEFS.add("scanner/model", Tag.ManufacturerModelName);
         ATTR_DEFS.add(new XnatAttrDef.Time("startTime", SeriesTime));
         ATTR_DEFS.add(new XnatAttrDef.Date("start_date", SeriesDate));
+        ATTR_DEFS.add("requestedProcedureDescription", Tag.RequestedProcedureDescription);
+        ATTR_DEFS.add("protocolName", Tag.ProtocolName);
+        ATTR_DEFS.add("bodyPartExamined", Tag.BodyPartExamined);
     }
 }
