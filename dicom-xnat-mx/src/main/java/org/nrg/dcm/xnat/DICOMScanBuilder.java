@@ -13,17 +13,28 @@ import static org.nrg.dcm.Attributes.SOPClassUID;
 import static org.nrg.dcm.Attributes.SeriesInstanceUID;
 import static org.nrg.dcm.Attributes.SeriesNumber;
 
+import com.google.common.base.Function;
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.Multimaps;
+import com.google.common.collect.Sets;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.net.URI;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Callable;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
-import lombok.val;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
@@ -43,42 +54,51 @@ import org.nrg.session.SessionBuilder;
 import org.nrg.ulog.FileMicroLogFactory;
 import org.nrg.ulog.MicroLog;
 import org.nrg.util.FileURIOpener;
-import org.nrg.xdat.bean.*;
-import org.nrg.xdat.schema.SchemaElement;
+import org.nrg.xdat.bean.CatDcmcatalogBean;
+import org.nrg.xdat.bean.XnatCrscandataBean;
+import org.nrg.xdat.bean.XnatCtscandataBean;
+import org.nrg.xdat.bean.XnatDx3dcraniofacialscandataBean;
+import org.nrg.xdat.bean.XnatDxscandataBean;
+import org.nrg.xdat.bean.XnatEcgscandataBean;
+import org.nrg.xdat.bean.XnatEpsscandataBean;
+import org.nrg.xdat.bean.XnatEsscandataBean;
+import org.nrg.xdat.bean.XnatEsvscandataBean;
+import org.nrg.xdat.bean.XnatGmscandataBean;
+import org.nrg.xdat.bean.XnatGmvscandataBean;
+import org.nrg.xdat.bean.XnatHdscandataBean;
+import org.nrg.xdat.bean.XnatImagescandataBean;
+import org.nrg.xdat.bean.XnatIoscandataBean;
+import org.nrg.xdat.bean.XnatMgscandataBean;
+import org.nrg.xdat.bean.XnatMrscandataBean;
+import org.nrg.xdat.bean.XnatNmscandataBean;
+import org.nrg.xdat.bean.XnatOpscandataBean;
+import org.nrg.xdat.bean.XnatOptscandataBean;
+import org.nrg.xdat.bean.XnatOtherdicomscandataBean;
+import org.nrg.xdat.bean.XnatPetscandataBean;
+import org.nrg.xdat.bean.XnatResourcecatalogBean;
+import org.nrg.xdat.bean.XnatRfscandataBean;
+import org.nrg.xdat.bean.XnatRtimagescandataBean;
+import org.nrg.xdat.bean.XnatScscandataBean;
+import org.nrg.xdat.bean.XnatSegscandataBean;
+import org.nrg.xdat.bean.XnatSmscandataBean;
+import org.nrg.xdat.bean.XnatSrscandataBean;
+import org.nrg.xdat.bean.XnatUsscandataBean;
+import org.nrg.xdat.bean.XnatXascandataBean;
+import org.nrg.xdat.bean.XnatXcscandataBean;
+import org.nrg.xdat.bean.XnatXcvscandataBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.google.common.base.Function;
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Multimap;
-import com.google.common.collect.Multimaps;
-import com.google.common.collect.Sets;
-
-import javax.annotation.Nullable;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
+@Slf4j
 public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
-    private static final Logger logger = LoggerFactory.getLogger(DICOMScanBuilder.class);
-
-    private final List<XnatImagescandataBeanFactory> scanBeanFactories = Lists.newArrayList();
-
+    private final List<XnatImagescandataBeanFactory> scanBeanFactories = new ArrayList<>();
     private final Map<Class<? extends XnatImagescandataBean>, Map<String, BeanBuilder>> scanBeanBuilders;
     private final Map<Class<? extends XnatImagescandataBean>, AttrDefs> scanTypeAttrs;
-
-    private final static Class<? extends XnatImagescandataBeanFactory> DEFAULT_SCANDATABEAN_FACTORY =
-            DefaultXnatImagescandataBeanFactory.class;
-
     private static final List<DicomAttributeIndex> ATTRIBUTES = Arrays.asList(SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality);
-
-
-    private final static Map<String, BeanBuilder> imageScanBeanBuilders = Collections.emptyMap();
+    private final static Map<String, BeanBuilder> imageScanBeanBuilders = new HashMap<>();
 
     private final static ImmutableMap<Class<? extends XnatImagescandataBean>, Map<String, BeanBuilder>> defaultScanBeanBuilders =
             new ImmutableMap.Builder<Class<? extends XnatImagescandataBean>, Map<String, BeanBuilder>>()
@@ -218,8 +238,8 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             }
         }
         // Nothing worked; try to explain what happened.
-        logger.error("Scan builder not implemented for SOP class {} or modalities {}",
-                series.getSOPClasses(), series.getModalities());
+        log.error("Scan builder not implemented for SOP class {} or modalities {}",
+                  series.getSOPClasses(), series.getModalities());
         return null;
     }
 
@@ -236,12 +256,12 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         final Map<DicomAttributeIndex, String> scanSpec = Collections.singletonMap(SeriesInstanceUID, series.getUID());
 
         final Map<ExtAttrDef<DicomAttributeIndex>, Throwable> scanFailures = Maps.newHashMap();
-        final List<ExtAttrValue> scanValues = org.nrg.session.SessionBuilder.getValues(scanAttrs, scanSpec, scanFailures);
+        final List<ExtAttrValue> scanValues = SessionBuilder.getValues(scanAttrs, scanSpec, scanFailures);
         for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>, Throwable> me : scanFailures.entrySet()) {
             DICOMSessionBuilder.report("scan " + id, me.getKey(), me.getValue(), ulog);
         }
 
-        for (final ExtAttrValue val : org.nrg.session.SessionBuilder.setValues(scan, scanValues, scanBeanBuilders.get(scan.getClass()),
+        for (final ExtAttrValue val : SessionBuilder.setValues(scan, scanValues, scanBeanBuilders.get(scan.getClass()),
                                                                                "ID", "parameters/addParam")) {
             if ("ID".equals(val.getName())) {
                 scan.setId(id);
@@ -252,11 +272,11 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     DicomMappingUtils.findAndInvokeAddParamMethod(scan, paramName, val.getText());
                 } catch (Exception e) {
                     ulog.log(id, e);
-                    logger.error("{} does not include a parameters/addParam field, unable to set {} for scan {}",
-                            scan.getClass(), paramName, id, e);
+                    log.error("{} does not include a parameters/addParam field, unable to set {} for scan {}",
+                              scan.getClass(), paramName, id, e);
                 }
             } else {
-                logger.error("scan field {} unexpectedly skipped", val.getName());
+                log.error("scan field {} unexpectedly skipped", val.getName());
             }
         }
 
@@ -278,17 +298,15 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         if (unsorted.isEmpty()) {
             throw new FileNotFoundException("scan contains no image files");
         }
-        return DICOMSessionBuilder.getCommonRoot(Lists.transform(Lists.newArrayList(unsorted.keySet()), new Function<URI, File>() {
-            @Nullable
+        return DICOMSessionBuilder.getCommonRoot(Lists.transform(new ArrayList<>(unsorted.keySet()), new Function<URI, File>() {
             @Override
-            public File apply(@Nullable final URI input) {
-                return input != null ? new File(input) : null;
+            public File apply(final URI uri) {
+                return new File(uri);
             }
         }));
     }
 
-    private static class ResourceCatalogCollector
-            implements Callable<Iterable<XnatResourcecatalogBean>>, Iterable<XnatResourcecatalogBean> {
+    private static class ResourceCatalogCollector implements Callable<Iterable<XnatResourcecatalogBean>>, Iterable<XnatResourcecatalogBean> {
         private final DicomMetadataStore               store;
         private final MicroLog                         ulog;
         private final Map<DicomAttributeIndex, String> constraints;
@@ -330,25 +348,22 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     ulog.log("No common root available for files in scan " + scanID);
                 }
                 final CatalogBuilder builder = new CatalogBuilder(scanID, ulog, store, scanDir, constraints);
-                final Collection<XnatResourcecatalogBean> resources = Lists.newArrayList();
+                final Collection<XnatResourcecatalogBean> resources = new ArrayList<>();
                 for (final Map.Entry<XnatResourcecatalogBean, CatDcmcatalogBean> me : builder.call().entrySet()) {
                     final XnatResourcecatalogBean resource = me.getKey();
                     final CatDcmcatalogBean catalog = me.getValue();
-                    final String label = "DICOM".equals(resource.getLabel()) ? scanID : scanID + "_" + resource.getLabel();
-                    final RelativePathWriter writer = catalogWriterFactory.getWriter(scanDir, label);
-                    try {
+                    final String label = StringUtils.equals("DICOM", resource.getLabel()) ? scanID : scanID + "_" + resource.getLabel();
+                    try(final RelativePathWriter writer = catalogWriterFactory.getWriter(scanDir, label)) {
                         catalog.toXML(writer, true);
-                    } finally {
-                        writer.close();
+                        resource.setUri(useRelativeCatalogPath ? writer.getRelativePath() : writer.getFullPath());
+                        resources.add(resource);
                     }
-                    resource.setUri(useRelativeCatalogPath ? writer.getRelativePath() : writer.getFullPath());
-                    resources.add(resource);
                 }
                 nFrames = builder.getFrameCount();
                 return resources;
             } catch (Throwable t) {
                 final Logger logger = LoggerFactory.getLogger(DICOMScanBuilder.class);
-                logger.error("Unable to build catalog for scan " + scanID, t);
+                logger.error("Unable to build catalog for scan {}", scanID, t);
                 try {
                     ulog.log("Unable to build catalog for scan " + scanID, t);
                 } catch (IOException e) {
@@ -358,16 +373,14 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             }
         }
 
-        public Iterator<XnatResourcecatalogBean> iterator() {
+        public @Nonnull Iterator<XnatResourcecatalogBean> iterator() {
             return call().iterator();
         }
     }
 
-    private static Series buildSeries(final DicomMetadataStore store)
-            throws IOException, SQLException {
-        final Map<DicomAttributeIndex, ConversionFailureException> failures = Collections.emptyMap();
+    private static Series buildSeries(final DicomMetadataStore store) throws IOException, SQLException {
+        final Map<DicomAttributeIndex, ConversionFailureException> failures = new HashMap<>();
         final Set<Map<DicomAttributeIndex, String>> ids = store.getUniqueCombinations(ATTRIBUTES, failures);
-
         if (ids.isEmpty()) {
             throw new RuntimeException("no files found");    // TODO: better exception
         }
@@ -467,7 +480,6 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         }
     }
 
-
     /**
      * Build the default scan bean factories and add them to any spring-injected ones
      *
@@ -477,7 +489,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         final List< XnatImagescandataBeanFactory> factories = new ArrayList<>(scanBeanFactories);
         // instantiate default factory and add to list
         try {
-            factories.add(DEFAULT_SCANDATABEAN_FACTORY.getConstructor().newInstance());
+            factories.add(DefaultXnatImagescandataBeanFactory.class.getConstructor().newInstance());
         } catch (final RuntimeException e) {
             throw e;
         } catch (final Exception e) {
@@ -485,7 +497,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             throw new RuntimeException(e);
         }
         for (XnatImagescandataBeanFactory factory : factories) {
-            factory.setLogger(logger);
+            factory.setLogger(log);
         }
         return factories;
     }

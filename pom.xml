@@ -25,7 +25,7 @@
 
     <properties>
         <xnat.dicom.version>${project.version}</xnat.dicom.version>
-        <xnat.compiler.version>1.7</xnat.compiler.version>
+        <xnat.compiler.version>1.8</xnat.compiler.version>
     </properties>
 
     <modules>
