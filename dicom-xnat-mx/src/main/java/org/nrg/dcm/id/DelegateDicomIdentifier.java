@@ -16,6 +16,7 @@ import java.util.SortedSet;
 /**
  * Wraps a {@link DicomDerivedString object}.
  */
+@Deprecated
 public class DelegateDicomIdentifier implements DicomDerivedString {
     /**
      * Creates a delegate identifier from the submitted identifier.

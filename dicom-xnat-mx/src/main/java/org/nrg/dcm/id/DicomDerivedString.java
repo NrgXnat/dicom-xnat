@@ -12,5 +12,6 @@ package org.nrg.dcm.id;
 import com.google.common.base.Function;
 import org.dcm4che2.data.DicomObject;
 
+@Deprecated
 public interface DicomDerivedString extends DicomObjectFunction,Function<DicomObject,String> {
 }

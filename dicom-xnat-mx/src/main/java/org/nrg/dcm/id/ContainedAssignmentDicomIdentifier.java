@@ -9,10 +9,10 @@
 
 package org.nrg.dcm.id;
 
-import org.jetbrains.annotations.NotNull;
-
+import javax.annotation.Nonnull;
 import java.util.regex.Pattern;
 
+@Deprecated
 public class ContainedAssignmentDicomIdentifier extends DelegateDicomIdentifier {
     public ContainedAssignmentDicomIdentifier(final int tag, final String id, final String op, final String valuePattern, final int patternFlags) {
         super(new PatternDicomIdentifier(tag, getPattern(id, op, valuePattern, patternFlags), 1));
@@ -44,7 +44,7 @@ public class ContainedAssignmentDicomIdentifier extends DelegateDicomIdentifier 
         return getIdentifier().toString();
     }
 
-    @NotNull
+    @Nonnull
     private static Pattern getPattern(final String id, final String op, final String valuePattern, final int patternFlags) {
         return Pattern.compile(String.format(PATTERN, id, op, valuePattern), patternFlags);
     }

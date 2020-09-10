@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.SortedSet;
 
+@Deprecated
 public final class TextDicomIdentifier implements DicomObjectFunction, DicomDerivedString {
     public TextDicomIdentifier(final int tag) {
         _tag = tag;

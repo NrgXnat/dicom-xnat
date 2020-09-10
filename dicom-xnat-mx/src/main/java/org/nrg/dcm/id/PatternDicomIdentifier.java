@@ -21,6 +21,7 @@ import java.util.SortedSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@Deprecated
 public final class PatternDicomIdentifier implements DicomDerivedString {
     private final Logger logger = LoggerFactory.getLogger(MatchedPatternExtractor.class);
     private final int tag, group;
