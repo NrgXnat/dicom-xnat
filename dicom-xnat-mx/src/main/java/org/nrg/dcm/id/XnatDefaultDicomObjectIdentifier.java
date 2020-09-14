@@ -14,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.dcm4che2.data.Tag;
 import org.nrg.config.entities.Configuration;
-import org.nrg.config.services.ConfigService;
 import org.nrg.dcm.*;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef;
 import org.nrg.xdat.XDAT;
@@ -137,21 +136,28 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
     @Nullable
 	public static Extractor parseDicomRuleToExtractor(final String rule) {
 		final DicomPatternRuleMetaData md = parseDicomRule(rule);
-		if (md != null) {
-			return new MatchedPatternExtractor(md.tag, md.regexp, md.group);
-		} else {
+		if (md == null) {
 			return null;
+		}
+		if (md.target != null && md.repl != null) {
+			return new MatchedPatternExtractorWithReplacement(md.tag, md.regexp, md.group, md.target, md.repl);
+		} else {
+			return new MatchedPatternExtractor(md.tag, md.regexp, md.group);
 		}
 	}
 
 	@Nullable
 	public static AbstractConditionalAttrDef.Rule parseDicomRuleToRule(final String rule) {
 		final DicomPatternRuleMetaData md = parseDicomRule(rule);
-		if (md != null) {
+		if (md == null) {
+			return null;
+		}
+		if (md.target != null && md.repl != null) {
+			return new AbstractConditionalAttrDef.MatchesPatternWithReplacementRule(new FixedDicomAttributeIndex(md.tag),
+					md.regexp, md.group, md.target, md.repl);
+		} else {
 			return new AbstractConditionalAttrDef.MatchesPatternRule(new FixedDicomAttributeIndex(md.tag),
 					md.regexp, md.group);
-		} else {
-			return null;
 		}
 	}
 
@@ -163,26 +169,33 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
 			final String regexp   = matcher.group(3);
 			final String groupIdx = matcher.group(4);
 			final int    group    = null == groupIdx ? 1 : Integer.parseInt(groupIdx);
-			return new DicomPatternRuleMetaData(tag, regexp, group);
+			final String target	  = matcher.group(5);
+			final String repl     = matcher.group(6);
+			return new DicomPatternRuleMetaData(tag, regexp, group, target, repl);
 		} else {
 			return null;
 		}
 	}
 
 	private static class DicomPatternRuleMetaData {
-		final int    tag;
+		final int     tag;
 		final Pattern regexp;
-		final int    group;
+		final int     group;
+		final String  target;
+		final String  repl;
 
-		public DicomPatternRuleMetaData(int tag, String regexp, int group) {
+		public DicomPatternRuleMetaData(int tag, String regexp, int group, String target, String repl) {
 			this.tag = tag;
 			this.regexp = Pattern.compile(regexp);
 			this.group = group;
+			this.target = target;
+			this.repl = repl;
 		}
 	}
 
 	@SuppressWarnings("RegExpRedundantEscape")
-	private static final Pattern CUSTOM_RULE_PATTERN = Pattern.compile("\\((\\p{XDigit}{4})\\,(\\p{XDigit}{4})\\):(.+?)(?::(\\d+))?");
+	private static final Pattern CUSTOM_RULE_PATTERN =
+			Pattern.compile("\\((\\p{XDigit}{4})\\,(\\p{XDigit}{4})\\):(.+?)(?::(\\d+))?(?: t:(.*) r:(.*))?");
 
     public static List<Extractor> getAAExtractors() { return attributeExtractors; }
     @SuppressWarnings("unused")
