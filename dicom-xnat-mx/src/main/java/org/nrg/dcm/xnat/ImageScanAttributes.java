@@ -34,6 +34,7 @@ final class ImageScanAttributes {
         ATTR_DEFS.add("ID");    // handled by session builder
         ATTR_DEFS.add("UID", Tag.SeriesInstanceUID);
         ATTR_DEFS.add("series_description", Tag.SeriesDescription);
+        ATTR_DEFS.add("series_number", Attributes.SeriesNumber);
         ATTR_DEFS.add("modality", Attributes.Modality);
         ATTR_DEFS.add("scanner", Tag.StationName);
         ATTR_DEFS.add("scanner/manufacturer", Tag.Manufacturer);
