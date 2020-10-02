@@ -13,7 +13,6 @@ import static org.nrg.dcm.Attributes.*;
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
 import com.google.common.collect.SetMultimap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -47,6 +46,7 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Generates an XNAT session metadata XML from a DICOM study.
@@ -55,17 +55,15 @@ import java.util.regex.Pattern;
 @Slf4j
 public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     // Helpers for building sub-beans
-    private static final ImmutableMap<String, ? extends BeanBuilder> imageSessionBeanBuilders = ImmutableMap.of("fields/field", new BeanBuilder() {
-        public Collection<XnatExperimentdataFieldBean> buildBeans(final ExtAttrValue value) {
-            final String text = value.getText();
-            if (StringUtils.isBlank(text) || StringUtils.equals("null", text)) {
-                return Collections.emptyList();
-            }
-            final XnatExperimentdataFieldBean field = new XnatExperimentdataFieldBean();
-            field.setField(text);
-            field.setName(value.getAttrs().get("name"));
-            return Collections.singletonList(field);
+    private static final ImmutableMap<String, ? extends BeanBuilder> imageSessionBeanBuilders = ImmutableMap.of("fields/field", value -> {
+        final String text = value.getText();
+        if (StringUtils.isBlank(text) || StringUtils.equals("null", text)) {
+            return Collections.emptyList();
         }
+        final XnatExperimentdataFieldBean field = new XnatExperimentdataFieldBean();
+        field.setField(text);
+        field.setName(value.getAttrs().get("name"));
+        return Collections.singletonList(field);
     });
 
     private static final String                                                 XML_SUFFIX                              = ".xml";
@@ -284,7 +282,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     public DICOMSessionBuilder(final File fileSetDir, final Writer writer,
                                final Collection<XnatAttrDef> sessionAttrDefs,
                                final Collection<XnatAttrDef> scanAttrDefs,
-                               @Nullable final Function<DicomObject, DicomObject> fn,
+                               @Nullable final Function<DicomObject, DicomObject> function,
                                @Nullable final DicomMetadataStore store)
             throws IOException, NoUniqueSessionException, SQLException {
         super(fileSetDir, fileSetDir.getPath(), writer, new File(fileSetDir.getPath() + XML_SUFFIX));
@@ -292,7 +290,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         // Parse out project
         this.project = Iterables.tryFind(Iterables.transform(sessionAttrDefs, XnatAttrDef.ATTR_TO_CONSTANT_FN), PROJECT_ATTRIBUTE_PREDICATE).or(EMPTY_PROJECT_ATTRIBUTE).getValue();
         this.ALL_TAGS = setBeanFactoriesBuildersAttrsAndTags();
-        this.store = store == null ? getStore(fileSetDir, getTags(sessionAttrDefs, scanAttrDefs), fn) : store;
+        this.store = store == null ? getStore(fileSetDir, getTags(sessionAttrDefs, scanAttrDefs), function) : store;
         this.studyInstanceUID = getStudyInstanceUID(this.store);
 
         this.fileSetDir = fileSetDir.getCanonicalFile();
@@ -319,8 +317,8 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     }
 
     @SuppressWarnings("unused")
-    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> fn) throws IOException, NoUniqueSessionException, SQLException {
-        this(fileSetDir, null, Arrays.asList(sessionAttrs), Collections.<XnatAttrDef>emptyList(), fn, null);
+    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> function) throws IOException, NoUniqueSessionException, SQLException {
+        this(fileSetDir, null, Arrays.asList(sessionAttrs), Collections.emptyList(), function, null);
     }
 
     /**
@@ -332,7 +330,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
      */
     public DICOMSessionBuilder(final File fileSetDir, final Writer writer, final XnatAttrDef...sessionAttrs)
             throws IOException,NoUniqueSessionException,SQLException {
-        this(fileSetDir, writer, Arrays.asList(sessionAttrs), Collections.<XnatAttrDef>emptyList());
+        this(fileSetDir, writer, Arrays.asList(sessionAttrs), Collections.emptyList());
     }
 
     /**
@@ -373,12 +371,12 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     }
 
     private DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
-                                        @Nullable Function<DicomObject, DicomObject> op) throws IOException, SQLException {
+                                        @Nullable Function<DicomObject, DicomObject> function) throws IOException, SQLException {
         DicomMetadataStore s = createStore(extraTags);
-        if (op == null) {
+        if (function == null) {
             s.add(Collections.singleton(root.toURI()));
         } else {
-            s.add(Collections.singleton(root.toURI()), op);
+            s.add(Collections.singleton(root.toURI()), function);
         }
         return s;
     }
@@ -443,21 +441,18 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
      */
     private List<XnatImagesessiondataBeanFactory> makeSessionBeanFactories(final Logger log) {
         // instantiate other factories
-        return Lists.transform(sessionBeanFactoryClasses.isEmpty() ? DEFAULT_SESSIONDATABEAN_FACTORY_CLASSES : sessionBeanFactoryClasses, new Function<Class<? extends XnatImagesessiondataBeanFactory>, XnatImagesessiondataBeanFactory>() {
-            @Override
-            public XnatImagesessiondataBeanFactory apply(final Class<? extends XnatImagesessiondataBeanFactory> clazz) {
-                try {
-                    final XnatImagesessiondataBeanFactory factory = clazz.getConstructor().newInstance();
-                    factory.setLogger(log);
-                    return factory;
-                } catch (final RuntimeException e) {
-                    throw e;
-                } catch (final Exception e) {
-                    // Every possible exception here is programmer error; don't use checked exceptions.
-                    throw new RuntimeException(e);
-                }
+        return (sessionBeanFactoryClasses.isEmpty() ? DEFAULT_SESSIONDATABEAN_FACTORY_CLASSES : sessionBeanFactoryClasses).stream().map(clazz -> {
+            try {
+                final XnatImagesessiondataBeanFactory factory = clazz.getConstructor().newInstance();
+                factory.setLogger(log);
+                return factory;
+            } catch (final RuntimeException e) {
+                throw e;
+            } catch (final Exception e) {
+                // Every possible exception here is programmer error; don't use checked exceptions.
+                throw new RuntimeException(e);
             }
-        });
+        }).collect(Collectors.toList());
     }
 
     public List<String> getExcludedFields() {
@@ -528,17 +523,13 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
             for (final Map<DicomAttributeIndex,String> entry : seriesIds) {
                 final String seriesInstanceUID = entry.get(SeriesInstanceUID);
                 final String seriesNumber = StringUtils.defaultIfBlank(entry.get(SeriesNumber), seriesInstanceUID.replaceAll("[^\\w]", "_"));
-                final Map<String,Series> uidToSeries = new TreeMap<>();
-                if (seriesToUID.containsKey(seriesNumber)) {
-                    uidToSeries.putAll(seriesToUID.get(seriesNumber));
-                } else {
-                    seriesToUID.put(seriesNumber, uidToSeries);
+                if (!seriesToUID.containsKey(seriesNumber)) {
+                    seriesToUID.put(seriesNumber, new TreeMap<>());
                 }
-
-                if (!uidToSeries.containsKey(seriesInstanceUID)) {
-                    uidToSeries.put(seriesInstanceUID, new Series(seriesNumber, seriesInstanceUID));
+                if (!seriesToUID.get(seriesNumber).containsKey(seriesInstanceUID)) {
+                    seriesToUID.get(seriesNumber).put(seriesInstanceUID, new Series(seriesNumber, seriesInstanceUID));
                 }
-                final Series series = uidToSeries.get(seriesInstanceUID);
+                final Series series = seriesToUID.get(seriesNumber).get(seriesInstanceUID);
                 series.addModality(entry.get(Modality));
                 series.addSOPClass(entry.get(SOPClassUID));
             }
