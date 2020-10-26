@@ -24,8 +24,12 @@ public class Labels {
     }
     
     private final static Pattern nonLabelCharsPattern = Pattern.compile("[^\\w-]");
-    
+
     public static String toLabelChars(final CharSequence in) {
-    	return null == in ? null : nonLabelCharsPattern.matcher(in).replaceAll("_");
+        return toLabelChars( in, in.length());
+    }
+
+    public static String toLabelChars(final CharSequence in, int maxChars) {
+        return null == in ? null : nonLabelCharsPattern.matcher(in).replaceAll("_").substring(0, maxChars);
     }
 }
