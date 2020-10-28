@@ -142,7 +142,7 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
 		if (md.target != null && md.repl != null) {
 			return new MatchedPatternExtractorWithReplacement(md.tag, md.regexp, md.group, md.target, md.repl);
 		} else {
-			return new MatchedPatternExtractor(md.tag, md.regexp, md.group);
+			return new MatchedPatternExtractorWithLengthLimit(md.tag, md.regexp, md.group, 64);
 		}
 	}
 
