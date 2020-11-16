@@ -8,17 +8,7 @@
  */
 package org.nrg.dcm;
 
-import java.util.SortedSet;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.util.TagUtils;
-import org.nrg.framework.utilities.SortedSets;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.google.common.base.Strings;
 
 /**
  * 

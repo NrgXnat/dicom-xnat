@@ -8,7 +8,6 @@
  */
 package org.nrg.dcm;
 
-import com.google.common.base.Strings;
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.util.TagUtils;
@@ -42,13 +41,19 @@ public class MatchedPatternExtractorWithLengthLimit implements Extractor {
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
     public String extract(final DicomObject o) {
-        DicomElement el = o.get( tag);
+        DicomElement el = o.get(tag);
 
-        if ( el == null || el.isEmpty()) {
+        if (el == null || el.isEmpty()) {
             logger.trace("no match to {}: null or empty tag", this);
             return null;
         } else {
-            String v = el.getString( o.getSpecificCharacterSet(), false);
+            String v;
+            try {
+                v = el.getString(o.getSpecificCharacterSet(), false);
+            } catch (Exception e) {
+                logger.error("Unable to getString for tag " + Integer.toHexString(tag), e);
+                return null;
+            }
             v = (maxLength < 0 || v.length() <= maxLength)? v: v.substring(0, maxLength);
             final Matcher m = pattern.matcher(v);
             if (m.matches()) {
