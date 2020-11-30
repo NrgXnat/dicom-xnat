@@ -26,13 +26,12 @@ public interface DicomMappingService {
             throws NotFoundException;
 
     /**
-     * Get a list of all
-     * @return
+     * Get a list of all DICOM mapping instances.
+     * @return A list of all DICOM mapping instances.
      */
     List<DicomMapping> getAllPojos();
 
-    void createOrUpdateFromPojo(DicomMapping pojo, UserI user)
-            throws NotFoundException, XFTInitException, ElementNotFoundException, InvalidEntityException;
+    void createOrUpdateFromPojo(final DicomMapping pojo, final UserI user) throws NotFoundException, XFTInitException, ElementNotFoundException, InvalidEntityException;
 
     void delete(long id);
 }

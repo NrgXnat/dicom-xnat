@@ -12,7 +12,6 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import lombok.val;
 import org.nrg.attr.AbstractExtAttrDef;
 import org.nrg.dcm.DicomAttributeIndex;
 
@@ -133,7 +132,7 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
 
         public final List<DicomAttributeIndex> getTags() { return Collections.singletonList(tag); }
 
-        public final String getValue(final Map<? extends DicomAttributeIndex,? extends String> vals) {
+        public String getValue(final Map<? extends DicomAttributeIndex,? extends String> vals) {
             final String val = vals.get(tag);
             if (null == val) {
                 return null;
@@ -148,6 +147,34 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
             final StringBuilder sb = new StringBuilder(super.toString());
             sb.append(tag).append(" ~ ").append(pattern).append("[").append(group).append("]");
             return sb.toString();
+        }
+    }
+
+    public static class MatchesPatternWithReplacementRule extends MatchesPatternRule {
+        private final String target;
+        private final String repl;
+
+        public MatchesPatternWithReplacementRule(DicomAttributeIndex tag, Pattern pattern, int group, String target, String repl) {
+            super(tag, pattern, group);
+            this.target = target;
+            this.repl = repl;
+        }
+
+        @Override
+        public final String getValue(final Map<? extends DicomAttributeIndex,? extends String> vals) {
+            String origVal = super.getValue(vals);
+            if (origVal == null) {
+                return null;
+            }
+            if (target == null || repl == null) {
+                return origVal;
+            }
+            return origVal.replaceAll(target, repl);
+        }
+
+        @Override
+        public String toString() {
+            return super.toString() + " replacing " + target + " with " + repl;
         }
     }
 

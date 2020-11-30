@@ -8,10 +8,15 @@
  */
 package org.nrg.dcm.xnat;
 
+import com.google.common.base.Function;
+import com.google.common.base.Predicate;
+import com.google.common.base.Supplier;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.attr.*;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.FixedDicomAttributeIndex;
 
+import javax.annotation.Nullable;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Collections;
@@ -40,22 +45,54 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         }
     }
 
-    public static class Constant extends ConstantAttrDef<DicomAttributeIndex>
-    implements XnatAttrDef {
-        private String value;
+    class Constant extends ConstantAttrDef<DicomAttributeIndex> implements XnatAttrDef {
         public Constant(final String name, final String value) {
-            super(name,value);
+            super(name, value);
             this.value = value;
         }
         public String getValue() {
             // Since this is a constant, we shouldn't have to go through the DicomStore to get the value
             return value;
         }
+        private final String value;
     }
 
-    public static class Empty extends ConstantAttrDef<DicomAttributeIndex>
-    implements XnatAttrDef {
+    class Empty extends Constant {
         public Empty(final String name) { super(name, null); }
+    }
+
+    Function<XnatAttrDef, Constant> ATTR_TO_CONSTANT_FN = new Function<XnatAttrDef, Constant>() {
+        @Nullable
+        @Override
+        public XnatAttrDef.Constant apply(final XnatAttrDef attribute) {
+            return attribute instanceof XnatAttrDef.Constant ? (XnatAttrDef.Constant) attribute : null;
+        }
+    };
+
+    class NamedAttributePredicate implements Predicate<XnatAttrDef> {
+        public NamedAttributePredicate(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public boolean apply(@Nullable final XnatAttrDef attribute) {
+            return attribute != null && StringUtils.equals(name, attribute.getName());
+        }
+
+        private final String name;
+    };
+
+    class EmptySupplier implements Supplier<XnatAttrDef.Constant> {
+        public EmptySupplier(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public XnatAttrDef.Constant get() {
+            return new XnatAttrDef.Empty(name);
+        }
+
+        private final String name;
     }
 
     public static class Labeled<A> extends LabeledAttrDef<DicomAttributeIndex,String,A>

@@ -108,7 +108,7 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean, Cat
         final AttrAdapter catalogAttrs = new AttrAdapter(store, constraints);
         catalogAttrs.add(CatalogAttributes.get());
         final Map<ExtAttrDef<DicomAttributeIndex>, Throwable> catalogFailures = Maps.newHashMap();
-        final List<ExtAttrValue> catalogValues = org.nrg.session.SessionBuilder.getValues(catalogAttrs, catalogFailures);
+        final List<ExtAttrValue> catalogValues = SessionBuilder.getValues(catalogAttrs, catalogFailures);
         for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>, Throwable> me : catalogFailures.entrySet()) {
             DICOMSessionBuilder.report(id, me.getKey(), me.getValue(), log);
         }
@@ -149,8 +149,7 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean, Cat
                     if (SOPModel.isPrimaryImagingSOP(fileSOPClass)) {
                         int frames = 1;        // one frame per file unless otherwise specified
                         final CatDcmentryBean entry = new CatDcmentryBean();
-                        for (final ExtAttrValue val : org.nrg.session.SessionBuilder.setValues(entry, values,
-                                                                                               ImageFileAttributes.SOPClassUID, "URI", "numFrames")) {
+                        for (final ExtAttrValue val : SessionBuilder.setValues(entry, values, ImageFileAttributes.SOPClassUID, "URI", "numFrames")) {
                             if (ImageFileAttributes.SOPClassUID.equals(val.getName())) {
                                 // ignore; we're done with this attribute
                                 logger.debug("Done processing {}", val.getName());
@@ -179,7 +178,7 @@ public class CatalogBuilder implements Callable<Map<XnatResourcecatalogBean, Cat
             if (nFrames > 0) {
                 // There are some primary imaging data in this scan, so fill out
                 // the primary catalog and build a resource for it.
-                for (final ExtAttrValue val : org.nrg.session.SessionBuilder.setValues(catalog, catalogValues, "dimensions")) {
+                for (final ExtAttrValue val : SessionBuilder.setValues(catalog, catalogValues, "dimensions")) {
                     assert "dimensions".equals(val.getName());
                     // "dimensions" is set in both the series and the catalog.
                     // It's attributes-only and contains only "x" and "y";

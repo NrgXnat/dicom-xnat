@@ -12,11 +12,11 @@ import com.google.common.base.Function;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.SetMultimap;
-import org.nrg.attr.ConversionFailureException;
+import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
-import org.slf4j.Logger;
 
 import java.util.Collections;
 import java.util.Map;
@@ -33,9 +33,7 @@ public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessio
     private final Map<String,Class<? extends XnatImagesessiondataBean>> classes;
     private final Function<Set<String>,String> leadExtractor;
     
-    public AttributeMapXnatImagesessiondataBeanFactory(final DicomAttributeIndex attribute,
-            final Map<String,String> keysToDataTypes,
-            final Function<Set<String>,String> leadExtractor) {
+    public AttributeMapXnatImagesessiondataBeanFactory(final DicomAttributeIndex attribute, final Map<String,String> keysToDataTypes, final Function<Set<String>,String> leadExtractor) {
         this.attribute = attribute;
         this.leadExtractor = leadExtractor;
         this.classes = ImmutableMap.copyOf(Maps.transformValues(keysToDataTypes, XnatClassMapping.forBaseClass(XnatImagesessiondataBean.class)));
@@ -66,16 +64,23 @@ public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessio
 
     @Override
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
+        final Pair<Set<String>, XnatImagesessiondataBean> attributeValuesAndBean = getAttributeValuesAndBean(store, studyInstanceUID);
+        if (attributeValuesAndBean.equals(ImmutablePair.<Set<String>, XnatImagesessiondataBean>nullPair())) {
+            return null;
+        }
+        return attributeValuesAndBean.getValue();
+    }
+
+    protected Pair<Set<String>, XnatImagesessiondataBean> getAttributeValuesAndBean(final DicomMetadataStore store, final String studyInstanceUID) {
         // Next try simple SOP class mapping
-        SetMultimap<DicomAttributeIndex, String> values = getValues(store, ImmutableMap.of(StudyInstanceUID, studyInstanceUID),
-                Collections.singleton(attribute));
-        if (null == values) {
-            return null;
+        final SetMultimap<DicomAttributeIndex, String> attributeValues = getValues(store, ImmutableMap.of(StudyInstanceUID, studyInstanceUID), Collections.singleton(attribute));
+        if (null == attributeValues) {
+            return ImmutablePair.nullPair();
         }
-        final Set<String> v = values.get(attribute);
-        if (null == v || v.isEmpty()) {
-            return null;
+        final Set<String> values = attributeValues.get(attribute);
+        if (null == values || values.isEmpty()) {
+            return ImmutablePair.nullPair();
         }
-        return getInstance(leadExtractor.apply(v), classes);
+        return Pair.of(values, getInstance(leadExtractor.apply(values), classes));
     }
 }

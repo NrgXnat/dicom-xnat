@@ -8,18 +8,19 @@
  */
 package org.nrg.dcm.xnat;
 
-import org.dcm4che2.data.UID;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 final class OtherDICOMSessionAttributes {
-    private OtherDICOMSessionAttributes() {}    // no instantiation
-    static public AttrDefs get() { return s; }
+    private OtherDICOMSessionAttributes() {
+    }    // no instantiation
 
-    String foo = UID.SecondaryCaptureImageStorage;
+    static public AttrDefs get() {
+        return s;
+    }
+
     static final private MutableAttrDefs s = new MutableAttrDefs(ImageSessionAttributes.get());
 }
