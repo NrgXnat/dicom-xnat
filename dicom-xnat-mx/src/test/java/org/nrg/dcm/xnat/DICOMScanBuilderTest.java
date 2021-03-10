@@ -10,6 +10,7 @@
 package org.nrg.dcm.xnat;
 
 import com.google.common.collect.ImmutableSet;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.junit.After;
 import org.junit.Before;
@@ -22,6 +23,7 @@ import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.Date;
 import java.util.Map;
@@ -68,6 +70,29 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
         assertFalse(catalogPath.startsWith("/"));
         final File catalogFile = new File(scan4Dir, catalogPath);
         assertTrue(catalogFile.exists());
+    }
+
+    @Test
+    public void testFromScanDirectoryWithRelativePathsAndChangedId() throws IOException, SQLException, UnableToBuildScanException {
+        File sessionDir = scan4Dir.getParentFile().getParentFile();
+        File scanDir    = Paths.get(sessionDir.getAbsolutePath(), "SCANS", "ID", "DICOM").toFile();
+        File scanDirOut = Paths.get(sessionDir.getAbsolutePath(), "SCANS", "4", "DICOM").toFile();
+        FileUtils.deleteDirectory(scanDir);
+        FileUtils.deleteDirectory(scanDirOut);
+        FileUtils.moveDirectory(scan4Dir, scanDir);
+        final XnatImagescandataBean   scan        = DICOMScanBuilder.buildScanFromDirectory(sessionDir, scanDir, "4", true);
+        final XnatResourcecatalogBean catResource = (XnatResourcecatalogBean) scan.getFile().get(0);
+        assertEquals("DICOM", catResource.getFormat());
+        assertEquals("DICOM", catResource.getLabel());
+        assertEquals("RAW", catResource.getContent());
+        final String catalogPath = catResource.getUri();
+        assertFalse(catalogPath.startsWith("/"));
+        final File catalogFile = new File(sessionDir, catalogPath);
+        assertTrue(catalogFile.exists());
+        assertTrue(scanDirOut.exists() && scanDirOut.isDirectory());
+
+        // move for cleanup
+        FileUtils.moveDirectory(scanDirOut, scan4Dir);
     }
 
     @Test

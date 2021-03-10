@@ -9,10 +9,11 @@
 package org.nrg.dcm.xnat;
 
 import static org.nrg.dcm.Attributes.*;
+import static org.nrg.dcm.xnat.CatalogBuilder.RESOURCE_LABEL_DICOM;
 
 import com.google.common.collect.*;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.io.FileUtils;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
@@ -37,11 +38,14 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -288,19 +292,31 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                 if (null == scanDir) {
                     uLog.log("No common root available for files in scan " + scanID);
                 }
-                final CatalogBuilder                      builder   = new CatalogBuilder(scanID, uLog, store, scanDir, constraints);
+                final CatalogBuilder builder = new CatalogBuilder(scanID, uLog, store, scanDir, constraints);
                 final Collection<XnatResourcecatalogBean> resources = new ArrayList<>();
-                for (final Map.Entry<XnatResourcecatalogBean, CatDcmcatalogBean> me : builder.call().entrySet()) {
-                    final XnatResourcecatalogBean resource = me.getKey();
-                    final CatDcmcatalogBean       catalog  = me.getValue();
-                    final String                  label    = StringUtils.equals("DICOM", resource.getLabel()) ? scanID : scanID + "_" + resource.getLabel();
-                    try (final RelativePathWriter writer = catalogWriterFactory.getWriter(scanDir, label)) {
+
+                for (final Map.Entry<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> me : builder.call().entrySet()) {
+                    final File catalogPath = me.getKey();
+                    final AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean> e = me.getValue();
+                    final XnatResourcecatalogBean resource = e.getKey();
+                    final CatDcmcatalogBean       catalog  = e.getValue();
+                    final String label = RESOURCE_LABEL_DICOM.equals(resource.getLabel()) ? scanID : scanID + "_" + resource.getLabel();
+                    try (final RelativePathWriter writer = catalogWriterFactory.getWriter(catalogPath, label)) {
                         catalog.toXML(writer, true);
                         resource.setUri(useRelativeCatalogPath ? writer.getRelativePath() : writer.getFullPath());
                         resources.add(resource);
                     }
                 }
                 nFrames.set(builder.getFrameCount());
+                if (scanDir != null && isEmpty(scanDir.toPath())) {
+                    // We may have moved all the files into scanId or secondary dirs, so if the original dir is empty, remove it
+                    FileUtils.deleteDirectory(scanDir);
+                    File parent = scanDir.getParentFile();
+                    if (isEmpty(parent.toPath())) {
+                        FileUtils.deleteDirectory(parent);
+                    }
+
+                }
                 return resources;
             } catch (Throwable t) {
                 final Logger logger = LoggerFactory.getLogger(DICOMScanBuilder.class);
@@ -429,5 +445,15 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             factory.setLogger(log);
         }
         return factories;
+    }
+
+    public static boolean isEmpty(Path path) throws IOException {
+        if (Files.isDirectory(path)) {
+            try (Stream<Path> entries = Files.list(path)) {
+                return !entries.findFirst().isPresent();
+            }
+        }
+
+        return false;
     }
 }
