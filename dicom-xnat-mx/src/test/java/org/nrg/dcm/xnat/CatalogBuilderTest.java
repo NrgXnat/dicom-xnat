@@ -22,6 +22,7 @@ import org.nrg.xdat.bean.XnatResourcecatalogBean;
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.AbstractMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -46,16 +47,16 @@ public class CatalogBuilderTest extends Scan4TestCase {
     public void testCall() throws IOException, SQLException {
         final DicomMetadataStore store = EnumeratedMetadataStore.createHSQLDBBacked(TAGS, FileURIOpener.getInstance());
         store.add(Sets.newHashSet(_scan4Dir.toURI()));
-        final CatalogBuilder                                  builder  = new CatalogBuilder("4", null, store, _scan4Dir, false);
-        final Map<XnatResourcecatalogBean, CatDcmcatalogBean> catalogs = builder.call();
+        final CatalogBuilder builder  = new CatalogBuilder("4", null, store, _scan4Dir, false);
+        final Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> catalogs = builder.call();
         assertEquals(1, catalogs.size());
-        final Map.Entry<XnatResourcecatalogBean, CatDcmcatalogBean> me       = catalogs.entrySet().iterator().next();
-        final XnatResourcecatalogBean                               resource = me.getKey();
+        final Map.Entry<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> me = catalogs.entrySet().iterator().next();
+        final XnatResourcecatalogBean resource = me.getValue().getKey();
         assertEquals("DICOM", resource.getLabel());
         assertEquals("DICOM", resource.getFormat());
         assertEquals("RAW", resource.getContent());
 
-        final CatDcmcatalogBean catalog = me.getValue();
+        final CatDcmcatalogBean catalog = me.getValue().getValue();
         assertEquals(Integer.valueOf(9), catalog.getDimensions_z());
         assertEquals(Integer.valueOf(256), catalog.getDimensions_x());
         assertEquals(Integer.valueOf(256), catalog.getDimensions_y());
@@ -65,15 +66,15 @@ public class CatalogBuilderTest extends Scan4TestCase {
     public void testCallWithRead() throws IOException, SQLException {
         final DicomMetadataStore                              store    = EnumeratedMetadataStore.createHSQLDBBacked(TAGS, ADD_COLS, FileURIOpener.getInstance());
         final CatalogBuilder                                  builder  = new CatalogBuilder("4", null, store, _scan4Dir, true);
-        final Map<XnatResourcecatalogBean, CatDcmcatalogBean> catalogs = builder.call();
+        final Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> catalogs = builder.call();
         assertEquals(1, catalogs.size());
-        final Map.Entry<XnatResourcecatalogBean, CatDcmcatalogBean> me       = catalogs.entrySet().iterator().next();
-        final XnatResourcecatalogBean                               resource = me.getKey();
+        final Map.Entry<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> me = catalogs.entrySet().iterator().next();
+        final XnatResourcecatalogBean resource = me.getValue().getKey();
         assertEquals("DICOM", resource.getLabel());
         assertEquals("DICOM", resource.getFormat());
         assertEquals("RAW", resource.getContent());
 
-        final CatDcmcatalogBean catalog = me.getValue();
+        final CatDcmcatalogBean catalog = me.getValue().getValue();
         assertEquals(Integer.valueOf(9), catalog.getDimensions_z());
         assertEquals(Integer.valueOf(256), catalog.getDimensions_x());
         assertEquals(Integer.valueOf(256), catalog.getDimensions_y());
