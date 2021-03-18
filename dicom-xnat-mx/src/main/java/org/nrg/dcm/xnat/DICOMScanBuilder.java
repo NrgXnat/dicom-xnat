@@ -308,11 +308,11 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     }
                 }
                 nFrames.set(builder.getFrameCount());
-                if (scanDir != null && isEmpty(scanDir.toPath())) {
+                if (scanDir != null && !org.nrg.xft.utils.FileUtils.HasFiles(scanDir)) {
                     // We may have moved all the files into scanId or secondary dirs, so if the original dir is empty, remove it
                     FileUtils.deleteDirectory(scanDir);
                     File parent = scanDir.getParentFile();
-                    if (isEmpty(parent.toPath())) {
+                    if (!org.nrg.xft.utils.FileUtils.HasFiles(parent)) {
                         FileUtils.deleteDirectory(parent);
                     }
 
@@ -445,15 +445,5 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             factory.setLogger(log);
         }
         return factories;
-    }
-
-    public static boolean isEmpty(Path path) throws IOException {
-        if (Files.isDirectory(path)) {
-            try (Stream<Path> entries = Files.list(path)) {
-                return !entries.findFirst().isPresent();
-            }
-        }
-
-        return false;
     }
 }
