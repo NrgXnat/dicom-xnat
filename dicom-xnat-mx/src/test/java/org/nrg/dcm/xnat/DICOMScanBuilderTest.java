@@ -23,6 +23,7 @@ import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.Date;
@@ -74,13 +75,18 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
 
     @Test
     public void testFromScanDirectoryWithRelativePathsAndChangedId() throws IOException, SQLException, UnableToBuildScanException {
-        File sessionDir = scan4Dir.getParentFile().getParentFile();
-        File scanDir    = Paths.get(sessionDir.getAbsolutePath(), "SCANS", "ID", "DICOM").toFile();
-        File scanDirOut = Paths.get(sessionDir.getAbsolutePath(), "SCANS", "4", "DICOM").toFile();
+        // Make scan4Dir the session directory, so we can create XNAT's default file structure
+        File tmpDir = new File(scan4Dir.getParent(), scan4Dir.getName() + ".1");
+        FileUtils.moveDirectory(scan4Dir, tmpDir);
+        String sessionDir = scan4Dir.getAbsolutePath();
+        File scanDir    = Paths.get(sessionDir, "SCANS", "ID", "DICOM").toFile();
+        File scanDirOut = Paths.get(sessionDir, "SCANS", "4", "DICOM").toFile();
         FileUtils.deleteDirectory(scanDir);
         FileUtils.deleteDirectory(scanDirOut);
-        FileUtils.moveDirectory(scan4Dir, scanDir);
-        final XnatImagescandataBean   scan        = DICOMScanBuilder.buildScanFromDirectory(sessionDir, scanDir, "4", true);
+        FileUtils.moveDirectory(tmpDir, scanDir);
+
+        // Now, do the test
+        final XnatImagescandataBean   scan        = DICOMScanBuilder.buildScanFromDirectory(scan4Dir, scanDir, "4", true);
         final XnatResourcecatalogBean catResource = (XnatResourcecatalogBean) scan.getFile().get(0);
         assertEquals("DICOM", catResource.getFormat());
         assertEquals("DICOM", catResource.getLabel());
@@ -90,9 +96,6 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
         final File catalogFile = new File(sessionDir, catalogPath);
         assertTrue(catalogFile.exists());
         assertTrue(scanDirOut.exists() && scanDirOut.isDirectory());
-
-        // move for cleanup
-        FileUtils.moveDirectory(scanDirOut, scan4Dir);
     }
 
     @Test
