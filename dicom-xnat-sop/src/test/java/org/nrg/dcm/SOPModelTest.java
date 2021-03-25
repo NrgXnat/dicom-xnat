@@ -46,10 +46,12 @@ public class SOPModelTest {
 		
 		assertEquals("rtImageScanData", SOPModel.getScanType(UID.RTImageStorage));
 		assertEquals("rtImageScanData", SOPModel.getScanType(UID.RTDoseStorage));
-		
+
 		assertEquals("crScanData", SOPModel.getScanType(UID.ComputedRadiographyImageStorage));
 		
 		assertEquals("optScanData", SOPModel.getScanType(UID.OphthalmicTomographyImageStorage));
+
+                assertEquals("smScanData", SOPModel.getScanType(UID.VLWholeSlideMicroscopyImageStorage));
 		
 		assertEquals("scScanData", SOPModel.getScanType(UID.SecondaryCaptureImageStorage));
 		
@@ -58,7 +60,7 @@ public class SOPModelTest {
 		assertEquals("srScanData", SOPModel.getScanType(UID.BasicTextSRStorage));
 		assertEquals("srScanData", SOPModel.getScanType(UID.EnhancedSRStorage));
 		assertEquals("otherDicomScanData", SOPModel.getScanType(UID.SiemensCSANonImageStorage));
-		
+
 		assertEquals(null, SOPModel.getScanType("NoSuchSOPClass"));
 		
 		assertEquals("ctScanData", SOPModel.getScanType(UID.CTImageStorage, UID.SecondaryCaptureImageStorage));
@@ -85,6 +87,8 @@ public class SOPModelTest {
 	    final Map<String,String> m = SOPModel.getModalityToSessionTypes();
 	    assertEquals("mrSessionData", m.get("MR"));
 	    assertEquals("petSessionData", m.get("PT"));
+	    assertEquals("smSessionData", m.get("SM"));
+	    assertEquals("gmSessionData", m.get("GM"));
 	    assertNull(m.get("PET"));
 	}
 	
@@ -93,6 +97,8 @@ public class SOPModelTest {
 	    final Map<String,String> m = SOPModel.getSOPClassToSessionTypes();
         assertEquals("mrSessionData", m.get(UID.EnhancedMRImageStorage));
         assertEquals("petSessionData", m.get(UID.PositronEmissionTomographyImageStorage));
+        assertEquals("smSessionData", m.get(UID.VLWholeSlideMicroscopyImageStorage));
+        assertEquals("gmSessionData", m.get(UID.VLMicroscopicImageStorage));
         assertNull(m.get(UID.ExplicitVRBigEndian));
 	}
 	
@@ -101,6 +107,7 @@ public class SOPModelTest {
 	    // assertEquals("petSessionData", OldSOPModel.getSessionType(Arrays.asList(UID.MRImageStorage, UID.PositronEmissionTomographyImageStorage)));
 	    assertEquals("petSessionData", SOPModel.getSessionType(Arrays.asList(UID.MRImageStorage, UID.PositronEmissionTomographyImageStorage)));
 	    assertEquals("mrSessionData", SOPModel.getSessionType(Collections.singleton(UID.EnhancedMRColorImageStorage)));
+	    assertEquals("smSessionData", SOPModel.getSessionType(Collections.singleton(UID.VLWholeSlideMicroscopyImageStorage)));
 	    assertNull(SOPModel.getSessionType(Collections.singleton(UID.ImplicitVRLittleEndian)));
 	    assertNull(SOPModel.getSessionType(Collections.<String>emptySet()));
 	}

@@ -13,3 +13,5 @@ srScanData
 segScanData
 scScanData
 otherDicomScanData
+smScanData
+gmScanData

@@ -31,3 +31,5 @@ XRay3DCraniofacialImageStorage
 XRayAngiographicImageStorage
 XRayRadiofluoroscopicImageStorage
 _12leadECGWaveformStorage
+VLWholeSlideMicroscopyImageStorage
+VLMicroscopicImageStorage
