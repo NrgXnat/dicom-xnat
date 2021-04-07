@@ -10,6 +10,7 @@
 package org.nrg.dcm.xnat;
 
 import com.google.common.collect.ImmutableSet;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.junit.After;
 import org.junit.Before;
@@ -22,6 +23,8 @@ import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.Date;
 import java.util.Map;
@@ -68,6 +71,31 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
         assertFalse(catalogPath.startsWith("/"));
         final File catalogFile = new File(scan4Dir, catalogPath);
         assertTrue(catalogFile.exists());
+    }
+
+    @Test
+    public void testFromScanDirectoryWithRelativePathsAndChangedId() throws IOException, SQLException, UnableToBuildScanException {
+        // Make scan4Dir the session directory, so we can create XNAT's default file structure
+        File tmpDir = new File(scan4Dir.getParent(), scan4Dir.getName() + ".1");
+        FileUtils.moveDirectory(scan4Dir, tmpDir);
+        String sessionDir = scan4Dir.getAbsolutePath();
+        File scanDir    = Paths.get(sessionDir, "SCANS", "ID", "DICOM").toFile();
+        File scanDirOut = Paths.get(sessionDir, "SCANS", "4", "DICOM").toFile();
+        FileUtils.deleteDirectory(scanDir);
+        FileUtils.deleteDirectory(scanDirOut);
+        FileUtils.moveDirectory(tmpDir, scanDir);
+
+        // Now, do the test
+        final XnatImagescandataBean   scan        = DICOMScanBuilder.buildScanFromDirectory(scan4Dir, scanDir, "4", true);
+        final XnatResourcecatalogBean catResource = (XnatResourcecatalogBean) scan.getFile().get(0);
+        assertEquals("DICOM", catResource.getFormat());
+        assertEquals("DICOM", catResource.getLabel());
+        assertEquals("RAW", catResource.getContent());
+        final String catalogPath = catResource.getUri();
+        assertFalse(catalogPath.startsWith("/"));
+        final File catalogFile = new File(sessionDir, catalogPath);
+        assertTrue(catalogFile.exists());
+        assertTrue(scanDirOut.exists() && scanDirOut.isDirectory());
     }
 
     @Test

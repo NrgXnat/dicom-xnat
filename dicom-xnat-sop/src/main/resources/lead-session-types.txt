@@ -11,3 +11,5 @@ dxSessionData
 nmSessionData
 srSessionData
 otherDicomSessionData
+smSessionData
+gmSessionData

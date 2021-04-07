@@ -200,6 +200,12 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         sessionTypeAttrs.put(XnatRfsessiondataBean.class, RFSessionAttributes.get());
         sessionBeanBuilders.put(XnatRfsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
+        sessionTypeAttrs.put(XnatSmsessiondataBean.class, SMSessionAttributes.get());
+        sessionBeanBuilders.put(XnatSmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatGmsessiondataBean.class, GMSessionAttributes.get());
+        sessionBeanBuilders.put(XnatGmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
 
 
         try {
@@ -440,8 +446,9 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
      * @return session bean factory instances
      */
     private List<XnatImagesessiondataBeanFactory> makeSessionBeanFactories(final Logger log) {
+        List<XnatImagesessiondataBeanFactory> factories = new ArrayList<>(sessionBeanFactories);
         // instantiate other factories
-        return (sessionBeanFactoryClasses.isEmpty() ? DEFAULT_SESSIONDATABEAN_FACTORY_CLASSES : sessionBeanFactoryClasses).stream().map(clazz -> {
+        factories.addAll((sessionBeanFactoryClasses.isEmpty() ? DEFAULT_SESSIONDATABEAN_FACTORY_CLASSES : sessionBeanFactoryClasses).stream().map(clazz -> {
             try {
                 final XnatImagesessiondataBeanFactory factory = clazz.getConstructor().newInstance();
                 factory.setLogger(log);
@@ -452,7 +459,8 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
                 // Every possible exception here is programmer error; don't use checked exceptions.
                 throw new RuntimeException(e);
             }
-        }).collect(Collectors.toList());
+        }).collect(Collectors.toList()));
+        return factories;
     }
 
     public List<String> getExcludedFields() {
