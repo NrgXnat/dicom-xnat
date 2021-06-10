@@ -12,7 +12,6 @@ import org.dcm4che2.data.Tag;
 
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
-import org.nrg.dcm.xnat.XnatAttrDef.Optional;
 
 import static org.nrg.dcm.DicomAttributes.*;
 
@@ -34,7 +33,7 @@ class MRScanAttributes {
         s.add(new MagneticFieldStrengthAttribute());
         s.add(new XnatAttrDef.Real("parameters/tr", MR_REPETITION_TIME));
         s.add(new MREchoTimeAttribute());
-        s.add(Optional.wrap(new XnatAttrDef.Real("parameters/ti", MR_INVERSION_TIME)));
+        s.add(new XnatAttrDef.Real("parameters/ti", MR_INVERSION_TIME));
         s.add(new XnatAttrDef.Int("parameters/flip", MR_FLIP_ANGLE));
         s.add("parameters/sequence", Tag.SequenceName);
         s.add("parameters/imageType", Tag.ImageType);
