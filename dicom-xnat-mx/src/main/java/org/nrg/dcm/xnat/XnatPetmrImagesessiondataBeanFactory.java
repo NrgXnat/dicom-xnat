@@ -8,7 +8,10 @@
  */
 package org.nrg.dcm.xnat;
 
+import static org.nrg.dcm.Attributes.*;
+
 import com.google.common.collect.*;
+import lombok.extern.slf4j.Slf4j;
 import org.dcm4che2.data.UID;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.dcm.DicomAttributeIndex;
@@ -16,23 +19,23 @@ import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
 import org.nrg.xdat.bean.XnatPetsessiondataBean;
-import org.slf4j.Logger;
+import org.nrg.xdat.preferences.HandlePetMr;
 
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.*;
 
-import static org.nrg.dcm.Attributes.*;
-
 /**
  * Creates a PET/MR session if both MR and 2PET SOPs are present in the named study.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
+@Slf4j
 public final class XnatPetmrImagesessiondataBeanFactory extends XnatImagesessiondataBeanFactory {
-    private static final Iterable<String> PET_SOPs = Arrays.asList(UID.PositronEmissionTomographyImageStorage, UID.EnhancedPETImageStorage);
-    private static final Iterable<String> MR_SOPs = Arrays.asList(UID.MRImageStorage, UID.EnhancedMRImageStorage);
+    private static final Iterable<String>  PET_SOPs = Arrays.asList(UID.PositronEmissionTomographyImageStorage, UID.EnhancedPETImageStorage);
+    private static final Iterable<String>  MR_SOPs  = Arrays.asList(UID.MRImageStorage, UID.EnhancedMRImageStorage);
     private static final List<Set<String>> SOP_COMBINATIONS;
+
     static {
         final ImmutableList.Builder<Set<String>> builder = ImmutableList.builder();
         for (final String petSOP : PET_SOPs) {
@@ -53,7 +56,7 @@ public final class XnatPetmrImagesessiondataBeanFactory extends XnatImagesession
     @Override
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
         final SetMultimap<DicomAttributeIndex, String> values = getValues(store, ImmutableMap.of(StudyInstanceUID, studyInstanceUID),
-                Collections.unmodifiableCollection(Arrays.asList(SOPClassUID, SeriesDescription, Modality)));
+                                                                          Collections.unmodifiableCollection(Arrays.asList(SOPClassUID, SeriesDescription, Modality)));
 
         if (null == values || values.isEmpty()) {
             return null;
@@ -63,25 +66,20 @@ public final class XnatPetmrImagesessiondataBeanFactory extends XnatImagesession
         if (null == sopClassUIDs || sopClassUIDs.isEmpty()) {
             return null;
         }
-        final String separatePetMr;
-        if (parameters.containsKey("separatePetMr")) {
-            separatePetMr = parameters.get("separatePetMr");
-        } else {
-            separatePetMr = "";
-        }
+        final HandlePetMr separatePetMr = HandlePetMr.getParameter(parameters);
         for (final Set<String> sops : SOP_COMBINATIONS) {
             if (sopClassUIDs.containsAll(sops)) {
                 // If it's set to pet, we always create a PET session bean, even if it is a PET/MR, so there's no need to inspect it.
-                if (separatePetMr.equals("pet")) {
+                if (separatePetMr == HandlePetMr.Pet) {
                     return new XnatPetsessiondataBean();
                 }
-                // If it's set to petmr or not set but we've met the PET/MR criteria, then they'll get a PET/MR session bean.
-                if (!separatePetMr.equals("separate")) {
+                // If it's set to petmr or not set, but we've met the PET/MR criteria, then they'll get a PET/MR session bean.
+                if (separatePetMr != HandlePetMr.Separate) {
                     return new XnatPetmrsessiondataBean();
                 }
                 // If it's set to separate, we have to check whether the MR series just contain PET attenuation data. In that case,
                 // we're going to create a PET session bean.
-                Map<DicomAttributeIndex, String> constraints = new HashMap<>();
+                final Map<DicomAttributeIndex, String> constraints = new HashMap<>();
                 constraints.put(Modality, "MR");
                 final Map<DicomAttributeIndex, ConversionFailureException> failed = new HashMap<>();
                 try {
