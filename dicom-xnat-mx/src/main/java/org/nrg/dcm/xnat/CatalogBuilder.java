@@ -12,10 +12,9 @@ package org.nrg.dcm.xnat;
 
 import com.google.common.base.Supplier;
 import com.google.common.collect.*;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
-import org.nrg.attr.Utils;
-import org.nrg.attr.Utils.NotRootDir;
 import org.nrg.dcm.AttrAdapter;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.nrg.dcm.DicomMetadataStore;
@@ -35,6 +34,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Callable;
@@ -51,8 +51,10 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
     public static final String SCANS_DIR                  = "SCANS";
 
     private static final Map<?, String> EMPTY_CONSTRAINTS = Collections.emptyMap();
-    private static final String XNAT_GENERATED_SCAN_PATH_REGEX = ".*" + File.separator + SCANS_DIR + File.separator +
-            "[^" + File.separator + "]+" + File.separator + RESOURCE_LABEL_DICOM;
+    private static final String XNAT_GENERATED_SCAN_PARENT_PATH_REGEX = Paths.get(".*", SCANS_DIR,
+            "[^" + File.separator + "]+").toString();
+    private static final String XNAT_GENERATED_SCAN_PATH_REGEX = Paths.get(XNAT_GENERATED_SCAN_PARENT_PATH_REGEX,
+            RESOURCE_LABEL_DICOM).toString();
 
     private final Logger logger = LoggerFactory.getLogger(CatalogBuilder.class);
     private final String             id;
@@ -140,116 +142,121 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
 
         // Build the catalog beans and resource records.
         final Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> catalogFileMap = new HashMap<>();
-        try {
-            final CatDcmcatalogBean catalog = new CatDcmcatalogBean();
-            // Add an entry for each file to the catalog, and count total number of frames (z dimension)
-            final Collection<URI> secondaryFiles = Lists.newArrayList();
-            nFrames = 0;
-            File primaryCatalogLocation = null;
-            File secondaryCatalogLocation = null;
-            synchronized (MUTEX) {
-                for (final URI uri : fileValues.keySet()) {
-                    final File file = new File(uri);
-                    final List<ExtAttrValue> values = fileValues.get(uri);
-                    final ExtAttrValue sopAttr = values.remove(0);
-                    assert ImageFileAttributes.SOPClassUID.equals(sopAttr.getName()) : "expected SOP Class UID, found " + sopAttr;
-                    final String fileSOPClass = sopAttr.getText();
-                    if (SOPModel.isPrimaryImagingSOP(fileSOPClass)) {
-                        primaryCatalogLocation = fixLocation(file, primaryCatalogLocation, true);
-                        int frames = 1;        // one frame per file unless otherwise specified
-                        final CatDcmentryBean entry = new CatDcmentryBean();
-                        for (final ExtAttrValue val : SessionBuilder.setValues(entry, values, ImageFileAttributes.SOPClassUID, "URI", "numFrames")) {
-                            if (ImageFileAttributes.SOPClassUID.equals(val.getName())) {
-                                // ignore; we're done with this attribute
-                                logger.debug("Done processing {}", val.getName());
-                            } else if ("URI".equals(val.getName())) {
-                                try {
-                                    entry.setUri(Utils.getRelativeURI(root, file));
-                                } catch (NotRootDir e) {
-                                    logger.error("session directory {} not root for image file {}", root, uri, e);
-                                }
-                            } else if ("numFrames".equals(val.getName())) {
-                                try {
-                                    frames = Integer.parseInt(val.getText());
-                                } catch (NumberFormatException e) {
-                                    logger.warn("invalid frame count value {} in {}", val.getText(), uri);
-                                }
-                            } else {
-                                logger.warn("unexpected file attribute {}", val);
-                            }
-                        }
-                        catalog.addEntries_entry(entry);
-                        nFrames += frames;
-                    } else {
-                        secondaryCatalogLocation = fixLocation(file, secondaryCatalogLocation, false);
-                        secondaryFiles.add(uri);
-                    }
-                }
-            }
-            if (nFrames > 0) {
-                // There are some primary imaging data in this scan, so fill out
-                // the primary catalog and build a resource for it.
-                for (final ExtAttrValue val : SessionBuilder.setValues(catalog, catalogValues, "dimensions")) {
-                    if (!"dimensions".equals(val.getName())) {
-                        logger.warn("unexpected attribute {}", val);
-                    }
-                    // "dimensions" is set in both the series and the catalog.
-                    // It's attributes-only and contains only "x" and "y";
-                    // "z" must be computed from individual DICOM objects.
-                    catalog.setDimensions_x(val.getAttrs().get("x"));
-                    catalog.setDimensions_y(val.getAttrs().get("y"));
-                }
-                catalog.setDimensions_z(nFrames);
-
-                final XnatResourcecatalogBean resource = new XnatResourcecatalogBean();
-                resource.setLabel(RESOURCE_LABEL_DICOM);
-                resource.setFormat(RESOURCE_FORMAT);
-                resource.setContent(RESOURCE_CONTENT);
-
-                catalogFileMap.put(primaryCatalogLocation, new AbstractMap.SimpleEntry<>(resource, catalog));
-            }
-
-            // We might have some secondary files (i.e., those with different SOP class)
-            // in the series as well
-            if (!secondaryFiles.isEmpty()) {
-                final CatDcmcatalogBean secondary = new CatDcmcatalogBean();
-                for (final URI uri : secondaryFiles) {
+        final CatDcmcatalogBean catalog = new CatDcmcatalogBean();
+        // Add an entry for each file to the catalog, and count total number of frames (z dimension)
+        final Map<URI, String> secondaryFiles = new HashMap<>();
+        nFrames = 0;
+        File primaryCatalogLocation = null;
+        File secondaryCatalogLocation = null;
+        synchronized (MUTEX) {
+            for (final URI uri : fileValues.keySet()) {
+                final File file = new File(uri);
+                final List<ExtAttrValue> values = fileValues.get(uri);
+                final ExtAttrValue sopAttr = values.remove(0);
+                assert ImageFileAttributes.SOPClassUID.equals(sopAttr.getName()) : "expected SOP Class UID, found " + sopAttr;
+                final String fileSOPClass = sopAttr.getText();
+                if (SOPModel.isPrimaryImagingSOP(fileSOPClass)) {
+                    ImmutablePair<Path, String> primaryLocation = fixLocation(file, primaryCatalogLocation, true);
+                    primaryCatalogLocation = primaryLocation.getKey().toFile();
+                    int frames = 1;        // one frame per file unless otherwise specified
                     final CatDcmentryBean entry = new CatDcmentryBean();
-                    for (final ExtAttrValue val : SessionBuilder.setValues(entry, fileValues.get(uri), "URI", "instanceNumber", "numFrames")) {
-                        if ("URI".equals(val.getName())) {
-                            try {
-                                entry.setUri(Utils.getRelativeURI(root, new File(uri)));
-                            } catch (NotRootDir e) {
-                                logger.error("session directory {} not root for image file {}", root, uri, e);
+                    for (final ExtAttrValue val : SessionBuilder.setValues(entry, values, ImageFileAttributes.SOPClassUID, "URI", "numFrames")) {
+                        if (ImageFileAttributes.SOPClassUID.equals(val.getName())) {
+                            // ignore; we're done with this attribute
+                            logger.debug("Done processing {}", val.getName());
+                        } else if ("URI".equals(val.getName())) {
+                            String relativePath = primaryLocation.getValue();
+                            if (relativePath != null) {
+                                entry.setUri(relativePath);
                             }
+                        } else if ("numFrames".equals(val.getName())) {
+                            try {
+                                frames = Integer.parseInt(val.getText());
+                            } catch (NumberFormatException e) {
+                                logger.warn("invalid frame count value {} in {}", val.getText(), uri);
+                            }
+                        } else {
+                            logger.warn("unexpected file attribute {}", val);
                         }
-                        // ignore instanceNumber, numFrames, as they don't really apply to secondary files
                     }
-                    secondary.addEntries_entry(entry);
+                    catalog.addEntries_entry(entry);
+                    nFrames += frames;
+                } else {
+                    ImmutablePair<Path, String> secondaryLocation = fixLocation(file, secondaryCatalogLocation, false);
+                    secondaryCatalogLocation = secondaryLocation.getKey().toFile();
+                    secondaryFiles.put(uri, secondaryLocation.getValue());
                 }
-                final XnatResourcecatalogBean resource = new XnatResourcecatalogBean();
-                resource.setLabel(RESOURCE_LABEL_SECONDARY);
-                resource.setFormat(RESOURCE_FORMAT);
-                resource.setContent(RESOURCE_CONTENT_SECONDARY);
-                catalogFileMap.put(secondaryCatalogLocation, new AbstractMap.SimpleEntry<>(resource, secondary));
             }
+        }
+        if (nFrames > 0) {
+            // There are some primary imaging data in this scan, so fill out
+            // the primary catalog and build a resource for it.
+            for (final ExtAttrValue val : SessionBuilder.setValues(catalog, catalogValues, "dimensions")) {
+                if (!"dimensions".equals(val.getName())) {
+                    logger.warn("unexpected attribute {}", val);
+                }
+                // "dimensions" is set in both the series and the catalog.
+                // It's attributes-only and contains only "x" and "y";
+                // "z" must be computed from individual DICOM objects.
+                catalog.setDimensions_x(val.getAttrs().get("x"));
+                catalog.setDimensions_y(val.getAttrs().get("y"));
+            }
+            catalog.setDimensions_z(nFrames);
 
-        } catch (IOException e) {
-            log.log("Unable to save file for scan " + id, e);
+            final XnatResourcecatalogBean resource = new XnatResourcecatalogBean();
+            resource.setLabel(RESOURCE_LABEL_DICOM);
+            resource.setFormat(RESOURCE_FORMAT);
+            resource.setContent(RESOURCE_CONTENT);
+
+            catalogFileMap.put(primaryCatalogLocation, new AbstractMap.SimpleEntry<>(resource, catalog));
+        }
+
+        // We might have some secondary files (i.e., those with different SOP class)
+        // in the series as well
+        if (!secondaryFiles.isEmpty()) {
+            final CatDcmcatalogBean secondary = new CatDcmcatalogBean();
+            for (final URI uri : secondaryFiles.keySet()) {
+                final CatDcmentryBean entry = new CatDcmentryBean();
+                for (final ExtAttrValue val : SessionBuilder.setValues(entry, fileValues.get(uri), "URI", "instanceNumber", "numFrames")) {
+                    if ("URI".equals(val.getName())) {
+                        String relativePath = secondaryFiles.get(uri);
+                        if (relativePath != null) {
+                            entry.setUri(relativePath);
+                        }
+                    }
+                    // ignore instanceNumber, numFrames, as they don't really apply to secondary files
+                }
+                secondary.addEntries_entry(entry);
+            }
+            final XnatResourcecatalogBean resource = new XnatResourcecatalogBean();
+            resource.setLabel(RESOURCE_LABEL_SECONDARY);
+            resource.setFormat(RESOURCE_FORMAT);
+            resource.setContent(RESOURCE_CONTENT_SECONDARY);
+            catalogFileMap.put(secondaryCatalogLocation, new AbstractMap.SimpleEntry<>(resource, secondary));
         }
 
         return catalogFileMap;
     }
 
-    private File fixLocation(File file, @Nullable File catalogLocation, boolean isPrimaryImagingSOP) {
+    private ImmutablePair<Path, String> fixLocation(File file, @Nullable File catalogLocation, boolean isPrimaryImagingSOP) {
         if (catalogLocation != null) {
             // We've already determined the location, just move files
-            return moveFile(file, catalogLocation.toPath());
+            return moveFile(catalogLocation.toPath(), file);
+        }
+
+        if (root.getAbsolutePath().matches(XNAT_GENERATED_SCAN_PARENT_PATH_REGEX)) {
+            // If root is the parent of DICOM and/or secondary subdirs, return whichever corresponds to file
+            Path relative = root.toPath().relativize(file.toPath());
+            for (String label : Arrays.asList(RESOURCE_LABEL_DICOM, RESOURCE_LABEL_SECONDARY)) {
+                if (relative.startsWith(label)) {
+                    return getDestinationAndRelativePath(root.toPath().resolve(label), file);
+                }
+            }
         }
 
         if (!root.getAbsolutePath().matches(XNAT_GENERATED_SCAN_PATH_REGEX)) {
-            // This isn't an XNAT-generated path, let's not modify it
-            return root;
+            // This isn't an XNAT-generated DICOM path, let's not modify it
+            return getDestinationAndRelativePath(root.toPath(), file);
         }
 
         Path location = root.toPath();
@@ -268,13 +275,16 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
             location = location.getParent().resolve(RESOURCE_LABEL_SECONDARY);
         }
 
-        return moveFile(file, location);
+        return moveFile(location, file);
     }
 
-    private File moveFile(File file, Path destination) {
+    private ImmutablePair<Path, String> moveFile(Path destination, File file) {
         // If the destination hasn't changed, use root
         if (destination.toAbsolutePath().equals(root.toPath())) {
-            return root;
+            return getDestinationAndRelativePath(root.toPath(), file);
+        }
+        if (file.toPath().startsWith(destination)) {
+            return getDestinationAndRelativePath(destination, file);
         }
 
         // Move files if we've changed the location
@@ -283,11 +293,20 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
                 Files.createDirectories(destination);
             }
             Files.move(file.toPath(), destination.resolve(file.getName()));
+            return ImmutablePair.of(destination, file.getName());
         } catch (IOException e) {
             logger.error("Unable to move {} to {}", file, destination, e);
-            return root;
+            return getDestinationAndRelativePath(root.toPath(), file);
         }
-        return destination.toFile();
+    }
+
+    private ImmutablePair<Path, String> getDestinationAndRelativePath(Path destination, File file) {
+        try {
+            return ImmutablePair.of(destination, destination.relativize(file.toPath()).toString());
+        } catch (IllegalArgumentException e) {
+            logger.error("session directory {} not root for image file {}", destination, file, e);
+            return ImmutablePair.of(destination, null);
+        }
     }
 
     private static final Object MUTEX = new Object();

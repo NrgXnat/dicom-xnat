@@ -9,6 +9,7 @@
 package org.nrg.dcm.xnat;
 
 import static org.nrg.dcm.Attributes.*;
+import static org.nrg.xdat.preferences.HandlePetMr.DEFAULT_EXCLUDED_FIELDS;
 
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableMap;
@@ -68,7 +69,6 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
     private static final String                                                 XML_SUFFIX                              = ".xml";
     private static final String                                                 UNKNOWN_MODALITY                        = "OT";  // DICOM: Other
-    private static final List<String>                                           DEFAULT_EXCLUDED_FIELDS                 = Arrays.asList("SOURCE", "separatePetMr", "prearchivePath");
     private static final Map<String, BeanBuilder>                               imageScanBeanBuilders                   = new HashMap<>();
     private static final Comparator<DicomAttributeIndex>                        COMPARATOR                              = new DicomAttributeIndex.Comparator();
     private static final List<Class<? extends XnatImagesessiondataBeanFactory>> DEFAULT_SESSIONDATABEAN_FACTORY_CLASSES = Arrays.asList(XnatPetmrImagesessiondataBeanFactory.class, SOPMapXnatImagesessiondataBeanFactory.class, ModalityMapXnatImagesessiondataBeanFactory.class);
