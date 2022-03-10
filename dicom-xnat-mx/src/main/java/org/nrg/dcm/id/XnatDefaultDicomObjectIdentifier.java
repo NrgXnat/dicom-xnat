@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
 
 @SuppressWarnings("WeakerAccess")
 @Slf4j
-public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObjectIdentifier {
+public class XnatDefaultDicomObjectIdentifier extends CompositeDicomObjectIdentifier {
 	public static final String DICOM_ROUTING_TOOL = "dicom";
 	public static final String PROJECT_ROUTING_CONFIG = "projectRules";
 	public static final String SUBJECT_ROUTING_CONFIG = "subjectRules";
@@ -55,10 +55,17 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
 			.add(new TextExtractor(Tag.PatientName))
 			.build();
 
-    public XnatDefaultDicomObjectIdentifier(final String name, final XnatUserProvider userProvider, final DicomProjectIdentifier identifier) {
-        super(name, identifier, subjectExtractors, sessionExtractors, attributeExtractors);
-        setUserProvider(userProvider);
-    }
+	public XnatDefaultDicomObjectIdentifier(final String name, final XnatUserProvider userProvider, final DicomProjectIdentifier identifier) {
+		super(name, identifier, subjectExtractors, sessionExtractors, attributeExtractors);
+		setUserProvider(userProvider);
+	}
+
+	public XnatDefaultDicomObjectIdentifier(final String name, final XnatUserProvider userProvider, final DicomProjectIdentifier identifier, final Iterable<Extractor> subjectExtractors,
+											final Iterable<Extractor> sessionExtractors,
+											final Iterable<Extractor> attributeExtractors) {
+		super(name, identifier, subjectExtractors, sessionExtractors, attributeExtractors);
+		setUserProvider(userProvider);
+	}
 
 	@Override
 	@Nullable
