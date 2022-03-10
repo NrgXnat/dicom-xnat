@@ -135,6 +135,11 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
 
     @Nullable
 	public static Extractor parseDicomRuleToExtractor(final String rule) {
+		try {
+			return new CompositePatternExtractorWithReplacement(rule);
+		} catch (IOException e) {
+			log.error( String.format("Rule '%s' is not a Composite Pattern with replacement rule.", rule));
+		}
 		final DicomPatternRuleMetaData md = parseDicomRule(rule);
 		if (md == null) {
 			return null;
