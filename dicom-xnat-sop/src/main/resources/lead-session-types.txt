@@ -15,3 +15,5 @@ otherDicomSessionData
 smSessionData
 gmSessionData
 rfSessionData
+esSessionData
+rgSessionData

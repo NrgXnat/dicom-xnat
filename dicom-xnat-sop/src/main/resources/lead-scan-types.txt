@@ -17,3 +17,5 @@ otherDicomScanData
 smScanData
 gmScanData
 rfScanData
+esScanData
+rgScanData
