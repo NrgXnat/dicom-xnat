@@ -237,9 +237,5 @@ public final class SOPModel {
     /**
      * Function that returns the lead SOP UID&em;if any&em;from a set of SOP UIDs.
      */
-    public final static Function<Set<String>, String> LEAD_SOP_EXTRACTOR = new Function<Set<String>, String>() {
-        public String apply(final Set<String> sops) {
-            return SOPModel.getSessionType(sops);
-        }
-    };
+    public final static Function<Set<String>, String> LEAD_SOP_EXTRACTOR = sops -> SOPModel.getLead(PRIMARY_SOP_UIDS, sops);
 }

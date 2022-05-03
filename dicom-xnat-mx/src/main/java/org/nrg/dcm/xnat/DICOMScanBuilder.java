@@ -120,10 +120,11 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatSrscandataBean.class, ImageScanAttributes.get())
                     .put(XnatSmscandataBean.class, ImageScanAttributes.get())
                     .put(XnatUsscandataBean.class, ImageScanAttributes.get())
-                    .put(XnatXascandataBean.class, ImageScanAttributes.get())
+                    .put(XnatXascandataBean.class, XAScanAttributes.get())
                     .put(XnatXcscandataBean.class, ImageScanAttributes.get())
                     .put(XnatXcvscandataBean.class, ImageScanAttributes.get())
                     .put(XnatOtherdicomscandataBean.class, ImageScanAttributes.get())
+                    .put(XnatXa3dscandataBean.class, ImageScanAttributes.get())
                     .build();
 
     private static final XnatImagescandataBeanFactory DEFAULT_SCAN_BEAN_FACTORY = new DefaultXnatImagescandataBeanFactory();
@@ -203,8 +204,10 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             throw new UnableToBuildScanException("No suitable scan bean factories");
         }
 
-        final AttrAdapter scanAttrs = new AttrAdapter(store, scanTypeAttrs.get(scan.getClass()));
+        final AttrDefs scanAttrDefs = scanTypeAttrs.containsKey(scan.getClass())
+                ? scanTypeAttrs.get(scan.getClass()) : ImageScanAttributes.get();
 
+        final AttrAdapter scanAttrs = new AttrAdapter(store, scanAttrDefs);
         final Map<DicomAttributeIndex, String> scanSpec = Collections.singletonMap(SeriesInstanceUID, series.getUID());
 
         final Map<ExtAttrDef<DicomAttributeIndex>, Throwable> scanFailures = new HashMap<>();
@@ -213,7 +216,10 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
             DICOMSessionBuilder.report("scan " + id, me.getKey(), me.getValue(), uLog);
         }
 
-        for (final ExtAttrValue val : SessionBuilder.setValues(scan, scanValues, scanBeanBuilders.get(scan.getClass()), "ID", "parameters/addParam")) {
+        final Map<String, BeanBuilder> scanBeanBuilder = scanBeanBuilders.containsKey(scan.getClass())
+                ? scanBeanBuilders.get(scan.getClass()) : ImmutableMap.copyOf(imageScanBeanBuilders);
+
+        for (final ExtAttrValue val : SessionBuilder.setValues(scan, scanValues, scanBeanBuilder, "ID", "parameters/addParam")) {
             switch (val.getName()) {
                 case "ID":
                     scan.setId(id);

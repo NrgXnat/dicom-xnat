@@ -8,9 +8,6 @@
  */
 package org.nrg.dcm.xnat;
 
-import static org.nrg.dcm.Attributes.*;
-import static org.nrg.xdat.preferences.HandlePetMr.DEFAULT_EXCLUDED_FIELDS;
-
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterables;
@@ -48,6 +45,9 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import static org.nrg.dcm.Attributes.*;
+import static org.nrg.xdat.preferences.HandlePetMr.DEFAULT_EXCLUDED_FIELDS;
 
 /**
  * Generates an XNAT session metadata XML from a DICOM study.
@@ -170,6 +170,9 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         sessionTypeAttrs.put(XnatXasessiondataBean.class, XASessionAttributes.get());
         sessionBeanBuilders.put(XnatXasessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
+        sessionTypeAttrs.put(XnatXa3dsessiondataBean.class, ImageSessionAttributes.get());
+        sessionBeanBuilders.put(XnatXa3dsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
         sessionTypeAttrs.put(XnatUssessiondataBean.class, USSessionAttributes.get());
         sessionBeanBuilders.put(XnatUssessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
@@ -205,7 +208,6 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
         sessionTypeAttrs.put(XnatGmsessiondataBean.class, GMSessionAttributes.get());
         sessionBeanBuilders.put(XnatGmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
-
 
 
         try {
@@ -491,7 +493,11 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
             }
             final AttrAdapter sessionAttrs = new AttrAdapter(store, Collections.singletonMap(StudyInstanceUID, studyInstanceUID));
             sessionAttrs.add(sessionAttrDefs);
-            sessionAttrs.add(sessionTypeAttrs.get(session.getClass()));
+
+            final AttrDefs sessionAttrDefs = sessionTypeAttrs.containsKey(session.getClass())
+                    ? sessionTypeAttrs.get(session.getClass()) : ImageSessionAttributes.get();
+
+            sessionAttrs.add(sessionAttrDefs);
 
             final Map<ExtAttrDef<DicomAttributeIndex>,Throwable> failures = new HashMap<>();
             final List<ExtAttrValue> sessionValues = getValues(sessionAttrs, failures);
@@ -509,8 +515,11 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
             }
 
             final List<String> excludedFields = getExcludedFields();
-            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilders.get(session.getClass()),
-                    excludedFields.toArray(new String[0]))) {
+
+            final Map<String, BeanBuilder> sessionBeanBuilder = sessionBeanBuilders.containsKey(session.getClass())
+                    ? sessionBeanBuilders.get(session.getClass()) : ImmutableMap.copyOf(imageSessionBeanBuilders);
+
+            for (final ExtAttrValue val : setValues(session, sessionValues, sessionBeanBuilder, excludedFields.toArray(new String[0]))) {
                 final String name = val.getName();
                 // prearchivePath is a special case; we set this by hand. SOURCE is just ignored.
                 if ("prearchivePath".equals(name)) {
