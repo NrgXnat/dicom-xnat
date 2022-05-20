@@ -26,7 +26,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 @Slf4j
-public class CompositeDicomObjectIdentifier extends DicomObjectIdentifier<XnatProjectdata> {
+public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<XnatProjectdata> {
     public CompositeDicomObjectIdentifier(final DicomProjectIdentifier identifier,
                                           final Iterable<Extractor> subjectExtractors,
                                           final Iterable<Extractor> sessionExtractors,
