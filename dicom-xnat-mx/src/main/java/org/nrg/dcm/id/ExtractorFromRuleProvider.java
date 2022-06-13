@@ -136,7 +136,7 @@ public class ExtractorFromRuleProvider implements ExtractorProvider {
      * @return Empty list if valid else List of error messages.
      */
      public List<String> validate( CompositeDicomObjectIdentifier.ExtractorType type) {
-         return _routingExpressionProvider.provide( type);
+         return validate( _routingExpressionProvider.provide( type));
     }
 
     public List<String> validate() {
