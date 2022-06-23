@@ -197,6 +197,10 @@ public final class SOPModel {
         return getType(sopClassUIDs, LEAD_SESSION_TYPES, SOP_TO_SESSION_TYPE);
     }
 
+    public static List<String> getSessionTypesFromSOPMap(){
+        return new ArrayList<>(new HashSet<>(SOP_TO_SESSION_TYPE.values()));
+    }
+
     /**
      * Is the given SOP class a primary imaging type?
      * @param sopClassUID    The SOP class UID to test.
@@ -237,5 +241,5 @@ public final class SOPModel {
     /**
      * Function that returns the lead SOP UID&em;if any&em;from a set of SOP UIDs.
      */
-    public final static Function<Set<String>, String> LEAD_SOP_EXTRACTOR = sops -> SOPModel.getLead(PRIMARY_SOP_UIDS, sops);
+    public final static Function<Set<String>, String> LEAD_SOP_EXTRACTOR = SOPModel::getSessionType;
 }

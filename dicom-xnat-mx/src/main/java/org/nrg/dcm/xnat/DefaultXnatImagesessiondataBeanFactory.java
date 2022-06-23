@@ -19,7 +19,7 @@ import java.util.Set;
 public class DefaultXnatImagesessiondataBeanFactory extends AttributeMapXnatImagesessiondataBeanFactory {
     public DefaultXnatImagesessiondataBeanFactory() {
         // Same as SOPMapXnatImagesessiondataBeanFactory
-        super(SOPClassUID, SOPModel.getSOPClassToSessionTypes(), LEAD_SOP_EXTRACTOR);
+        super(SOPClassUID, SOPModel.getSessionTypesFromSOPMap(), LEAD_SOP_EXTRACTOR);
     }
 
     @Override
