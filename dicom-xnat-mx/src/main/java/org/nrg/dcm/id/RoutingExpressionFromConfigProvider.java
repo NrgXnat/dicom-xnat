@@ -3,6 +3,7 @@ package org.nrg.dcm.id;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.nrg.config.entities.Configuration;
+import org.nrg.config.services.ConfigService;
 import org.nrg.xdat.XDAT;
 
 import javax.annotation.Nonnull;
@@ -17,11 +18,17 @@ import java.util.List;
  */
 @Slf4j
 public class RoutingExpressionFromConfigProvider implements RoutingExpressionProvider {
+    private ConfigService _configService;
+
     public static final String DICOM_ROUTING_TOOL = "dicom";
     public static final String PROJECT_ROUTING_CONFIG = "projectRules";
     public static final String SUBJECT_ROUTING_CONFIG = "subjectRules";
     public static final String SESSION_ROUTING_CONFIG = "sessionRules";
     public static final String AA_ROUTING_CONFIG = "aaRules";
+
+    public RoutingExpressionFromConfigProvider() {
+        _configService = getConfigService();
+    }
 
     @Override
     public List<String> provide(CompositeDicomObjectIdentifier.ExtractorType type) {
@@ -41,7 +48,7 @@ public class RoutingExpressionFromConfigProvider implements RoutingExpressionPro
                 config = AA_ROUTING_CONFIG;
                 break;
         }
-        final Configuration configuration = XDAT.getConfigService().getConfig(DICOM_ROUTING_TOOL, config);
+        final Configuration configuration = getConfigService().getConfig(DICOM_ROUTING_TOOL, config);
         if (configuration == null
                 || !configuration.isEnabled()
                 || !configuration.getStatus().equals(Configuration.ENABLED_STRING)
@@ -73,6 +80,13 @@ public class RoutingExpressionFromConfigProvider implements RoutingExpressionPro
     @Nonnull
     protected List<String> parseConfig( String s) {
         return Arrays.asList( s.split("\\R"));
+    }
+
+    protected ConfigService getConfigService() {
+        if( _configService == null) {
+            _configService = XDAT.getConfigService();
+        }
+        return _configService;
     }
 
 }
