@@ -12,12 +12,10 @@ package org.nrg.dcm.id;
 import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.dcm4che2.data.Tag;
-import org.nrg.config.services.ConfigService;
 import org.nrg.dcm.ContainedAssignmentExtractor;
 import org.nrg.dcm.Extractor;
 import org.nrg.dcm.TextExtractor;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef;
-import org.nrg.xdat.XDAT;
 import org.nrg.xdat.security.user.XnatUserProvider;
 
 import javax.annotation.Nullable;
@@ -50,10 +48,10 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
 			.add(new TextExtractor(Tag.PatientName))
 			.build();
 
-    public XnatDefaultDicomObjectIdentifier(final String name, final XnatUserProvider userProvider, final ConfigService configService, final DicomProjectIdentifier identifier) {
+    public XnatDefaultDicomObjectIdentifier(final String name, final XnatUserProvider userProvider, final DicomProjectIdentifier identifier) {
         super(name, identifier, subjectExtractors, sessionExtractors, attributeExtractors);
         setUserProvider(userProvider);
-		_extractorProvider = new ExtractorFromConfigProvider( configService);
+		_extractorProvider = new ExtractorFromConfigProvider();
 
 	}
 
@@ -70,7 +68,7 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
 
 	@Nullable
 	public static List<AbstractConditionalAttrDef.Rule> getRulesFromConfig(ExtractorType type) {
-		ExtractorProvider extractorProvider = new ExtractorFromConfigProvider( XDAT.getConfigService());
+		ExtractorProvider extractorProvider = new ExtractorFromConfigProvider();
 		return extractorProvider.provideRules( type);
 	}
 
