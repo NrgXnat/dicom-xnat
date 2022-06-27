@@ -2,7 +2,6 @@ petScanData
 mrScanData
 ctScanData
 xaScanData
-xa3DScanData
 usScanData
 rtImageScanData
 crScanData

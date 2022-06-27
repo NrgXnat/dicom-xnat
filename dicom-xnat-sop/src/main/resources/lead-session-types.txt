@@ -2,7 +2,6 @@ petSessionData
 mrSessionData
 ctSessionData
 xaSessionData
-xa3DSessionData
 usSessionData
 rtImageSessionData
 crSessionData
