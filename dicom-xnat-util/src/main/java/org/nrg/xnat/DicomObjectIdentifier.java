@@ -42,4 +42,12 @@ public interface DicomObjectIdentifier<ProjectT> {
      * @return null if object does not specify autoarchiving
      */
     Boolean requestsAutoarchive(DicomObject o);
+
+    /**
+     * Does this object support processing per-receiver routing expressions?
+     * @return true if supported.
+     */
+    default boolean isCustomRoutingSupported() {
+        return false;
+    }
 }
