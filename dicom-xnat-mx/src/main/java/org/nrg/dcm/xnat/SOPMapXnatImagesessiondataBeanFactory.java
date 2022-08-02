@@ -8,10 +8,10 @@
  */
 package org.nrg.dcm.xnat;
 
+import org.nrg.dcm.SOPModel;
+
 import static org.nrg.dcm.Attributes.SOPClassUID;
 import static org.nrg.dcm.SOPModel.LEAD_SOP_EXTRACTOR;
-
-import org.nrg.dcm.SOPModel;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -21,6 +21,6 @@ public final class SOPMapXnatImagesessiondataBeanFactory extends AttributeMapXna
      * Creates a new instance of the factory class
      */
     public SOPMapXnatImagesessiondataBeanFactory() {
-        super(SOPClassUID, SOPModel.getSOPClassToSessionTypes(), LEAD_SOP_EXTRACTOR);
+        super(SOPClassUID, SOPModel.getSessionTypesFromSOPMap(), LEAD_SOP_EXTRACTOR);
     }
 }

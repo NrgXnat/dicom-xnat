@@ -14,8 +14,8 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>dicom-xnat</artifactId>
-        <version>1.8.4</version>
-        <relativePath>..</relativePath>
+        <version>1.8.5-RC-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>dicom-xnat-sop</artifactId>

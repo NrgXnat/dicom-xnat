@@ -12,6 +12,9 @@ nmScanData
 srScanData
 segScanData
 scScanData
-otherDicomScanData
 smScanData
 gmScanData
+rfScanData
+esScanData
+rgScanData
+otherDicomScanData

@@ -10,6 +10,9 @@ mgSessionData
 dxSessionData
 nmSessionData
 srSessionData
-otherDicomSessionData
 smSessionData
 gmSessionData
+rfSessionData
+esSessionData
+rgSessionData
+otherDicomSessionData

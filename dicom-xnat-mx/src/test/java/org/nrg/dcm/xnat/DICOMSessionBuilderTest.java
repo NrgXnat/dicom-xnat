@@ -81,7 +81,7 @@ public class DICOMSessionBuilderTest extends Scan4TestCase {
             assertEquals(Double.valueOf(2400.0), scan4.getParameters_tr());
             assertEquals(Double.valueOf(3.08), scan4.getParameters_te());
             assertEquals(Double.valueOf(1000.0), scan4.getParameters_ti());
-            assertEquals(Integer.valueOf(8), scan4.getParameters_flip());
+            assertEquals(Double.valueOf(8.0), scan4.getParameters_flip());
             assertEquals("ORIGINAL\\PRIMARY\\M\\ND\\NORM", scan4.getParameters_imagetype());
             assertEquals("GR\\IR", scan4.getParameters_scansequence());
             assertEquals(Integer.valueOf(9), scan4.getFrames());

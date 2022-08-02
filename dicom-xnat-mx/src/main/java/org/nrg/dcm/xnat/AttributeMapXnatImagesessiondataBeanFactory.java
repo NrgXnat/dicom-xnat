@@ -19,8 +19,10 @@ import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.xdat.bean.XnatImagesessiondataBean;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.nrg.dcm.Attributes.StudyInstanceUID;
 
@@ -37,6 +39,14 @@ public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessio
         this.attribute = attribute;
         this.leadExtractor = leadExtractor;
         this.classes = ImmutableMap.copyOf(Maps.transformValues(keysToDataTypes, XnatClassMapping.forBaseClass(XnatImagesessiondataBean.class)));
+    }
+
+    public AttributeMapXnatImagesessiondataBeanFactory(final DicomAttributeIndex attribute, final List<String> sessionTypes, final Function<Set<String>,String> leadExtractor) {
+        this.attribute = attribute;
+        this.leadExtractor = leadExtractor;
+
+        final XnatClassMapping<XnatImagesessiondataBean> classMapping = XnatClassMapping.forBaseClass(XnatImagesessiondataBean.class);
+        this.classes = sessionTypes.stream().collect(Collectors.toMap(java.util.function.Function.identity(), classMapping::apply));
     }
 
     private static <K,C> C getInstance(final K key, final Map<? extends K,Class<? extends C>> classes) {
