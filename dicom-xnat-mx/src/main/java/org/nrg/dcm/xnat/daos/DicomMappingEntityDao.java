@@ -2,28 +2,36 @@ package org.nrg.dcm.xnat.daos;
 
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Criteria;
-import org.hibernate.criterion.*;
+import org.hibernate.criterion.DetachedCriteria;
+import org.hibernate.criterion.LogicalExpression;
+import org.hibernate.criterion.Projections;
+import org.hibernate.criterion.Restrictions;
+import org.hibernate.criterion.SimpleExpression;
+import org.hibernate.criterion.Subqueries;
 import org.nrg.framework.constants.Scope;
 import org.nrg.framework.orm.hibernate.AbstractHibernateDAO;
 import org.nrg.dcm.xnat.entities.DicomMappingEntity;
+import org.nrg.framework.orm.hibernate.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Nullable;
+import javax.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 public class DicomMappingEntityDao extends AbstractHibernateDAO<DicomMappingEntity> {
-
     /**
      * Find entities with project scope and matching projectid OR in site scope (and not overridden by project)
-     * @param project the project or null to only search site scope
+     *
+     * @param project  the project or null to only search site scope
      * @param property the property
-     * @param value the value
+     * @param value    the value
+     *
      * @return list of matching entities or null if none configured
      */
     @Nullable
     public List<DicomMappingEntity> findInScopeByProperty(@Nullable String project, String property, String value) {
-
         Criteria criteria = this.getCriteriaForType();
         SimpleExpression propertyCriteria = Restrictions.eq(property, value);
         SimpleExpression siteScopeCriteria = Restrictions.eq("scope", Scope.Site);
@@ -47,7 +55,7 @@ public class DicomMappingEntityDao extends AbstractHibernateDAO<DicomMappingEnti
 
             // and then exclude them from the site scope results
             LogicalExpression restrictedSiteScope = Restrictions.and(siteScopeCriteria,
-                    Subqueries.propertiesNotIn(new String[]{dicomTagProperty}, subquery));
+                                                                     Subqueries.propertiesNotIn(new String[]{dicomTagProperty}, subquery));
 
             criteria.add(Restrictions.or(projectScopeCriteria, restrictedSiteScope));
         }
