@@ -34,7 +34,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.Callable;
@@ -51,9 +50,9 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
     public static final String SCANS_DIR                  = "SCANS";
 
     private static final Map<?, String> EMPTY_CONSTRAINTS = Collections.emptyMap();
-    private static final String XNAT_GENERATED_SCAN_PARENT_PATH_REGEX = Paths.get(".*", SCANS_DIR,
+    private static final String XNAT_GENERATED_SCAN_PARENT_PATH_REGEX = Path.of(".*", SCANS_DIR,
             "[^" + File.separator + "]+").toString();
-    private static final String XNAT_GENERATED_SCAN_PATH_REGEX = Paths.get(XNAT_GENERATED_SCAN_PARENT_PATH_REGEX,
+    private static final String XNAT_GENERATED_SCAN_PATH_REGEX = Path.of(XNAT_GENERATED_SCAN_PARENT_PATH_REGEX,
             RESOURCE_LABEL_DICOM).toString();
 
     private final Logger logger = LoggerFactory.getLogger(CatalogBuilder.class);
@@ -152,7 +151,7 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
             for (final URI uri : fileValues.keySet()) {
                 final File file = new File(uri);
                 final List<ExtAttrValue> values = fileValues.get(uri);
-                final ExtAttrValue sopAttr = values.remove(0);
+                final ExtAttrValue sopAttr = values.removeFirst();
                 assert ImageFileAttributes.SOPClassUID.equals(sopAttr.getName()) : "expected SOP Class UID, found " + sopAttr;
                 final String fileSOPClass = sopAttr.getText();
                 if (SOPModel.isPrimaryImagingSOP(fileSOPClass)) {

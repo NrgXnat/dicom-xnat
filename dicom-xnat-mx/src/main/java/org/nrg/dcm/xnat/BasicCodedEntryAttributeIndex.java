@@ -70,7 +70,7 @@ extends AbstractDicomAttributeIndex implements DicomAttributeIndex {
 			final String designator, final String version) {
 		final StringBuilder sb = new StringBuilder("cosq");
 		for (final int elem : sequencePath) {
-			sb.append(String.format("%08x", elem));
+			sb.append("%08x".formatted(elem));
 		}
 		sb.append("_").append(makeColumnName(designator));
 		sb.append("_").append(makeColumnName(version));

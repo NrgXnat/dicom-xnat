@@ -47,7 +47,7 @@ public class DICOMScanBuilderTest extends Scan4TestCase {
     }
 
     /**
-     * Test method for {@link org.nrg.dcm.xnat.DICOMScanBuilder#getNativeTypeAttrs(Map<Class<? extends XnatImagescandataBean>, AttrDefs >)}.
+     * Test method for {@testFromScanDirectoryWithAbsolutePathslink org.nrg.dcm.xnat.DICOMScanBuilder#getNativeTypeAttrs(Map<Class<? extends XnatImagescandataBean>, AttrDefs >)}.
      */
     @Test
     public void testGetNativeTypeAttrs() {
