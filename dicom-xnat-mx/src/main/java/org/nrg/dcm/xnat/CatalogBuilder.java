@@ -7,11 +7,12 @@
  * Released under the Simplified BSD.
  */
 
-
 package org.nrg.dcm.xnat;
 
-import com.google.common.base.Supplier;
-import com.google.common.collect.*;
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.ListMultimap;
+import com.google.common.collect.Multimaps;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.nrg.attr.ExtAttrDef;
 import org.nrg.attr.ExtAttrValue;
@@ -21,11 +22,11 @@ import org.nrg.dcm.DicomMetadataStore;
 import org.nrg.dcm.SOPModel;
 import org.nrg.session.SessionBuilder;
 import org.nrg.ulog.MicroLog;
+import org.nrg.xdat.XDAT;
 import org.nrg.xdat.bean.CatDcmcatalogBean;
 import org.nrg.xdat.bean.CatDcmentryBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.nrg.xdat.preferences.SiteConfigPreferences;
 
 import javax.annotation.Nullable;
 import java.io.File;
@@ -34,13 +35,24 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.concurrent.Callable;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
+@Slf4j
 public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>>> {
     public static final String RESOURCE_LABEL_DICOM       = "DICOM";
     public static final String RESOURCE_LABEL_SECONDARY   = "secondary";
@@ -49,40 +61,26 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
     public static final String RESOURCE_CONTENT_SECONDARY = "secondary";
     public static final String SCANS_DIR                  = "SCANS";
 
-    private static final Map<?, String> EMPTY_CONSTRAINTS = Collections.emptyMap();
-    private static final String XNAT_GENERATED_SCAN_PARENT_PATH_REGEX = Path.of(".*", SCANS_DIR,
-            "[^" + File.separator + "]+").toString();
-    private static final String XNAT_GENERATED_SCAN_PATH_REGEX = Path.of(XNAT_GENERATED_SCAN_PARENT_PATH_REGEX,
-            RESOURCE_LABEL_DICOM).toString();
+    private static final Map<?, String> EMPTY_CONSTRAINTS                     = new HashMap<>();
+    private static final String         XNAT_GENERATED_SCAN_PARENT_PATH_REGEX = Paths.get(".*", SCANS_DIR, "[^" + File.separator + "]+").toString();
+    private static final String         XNAT_GENERATED_SCAN_PATH_REGEX        = Paths.get(XNAT_GENERATED_SCAN_PARENT_PATH_REGEX, RESOURCE_LABEL_DICOM).toString();
+    private static final Object         MUTEX                                 = new Object();
 
-    private final Logger logger = LoggerFactory.getLogger(CatalogBuilder.class);
-    private final String             id;
-    private final MicroLog           log;
-    private final DicomMetadataStore store;
-    private final File               root;
-    private final boolean            shouldLoadFiles;
-    private final Map<Object, String> constraints = Maps.newLinkedHashMap();
+    private final Map<Object, String> constraints = new LinkedHashMap<>();
+
+    private final String              id;
+    private final MicroLog            microLog;
+    private final DicomMetadataStore  store;
+    private final File                root;
+    private final boolean             shouldLoadFiles;
+    private final boolean             separateSecondaryDicomOnArchive;
 
     private Integer nFrames = null;
 
-    public CatalogBuilder(final String id, final MicroLog log,
-                          final DicomMetadataStore store, final File root,
-                          final Map<?, String> constraints,
-                          final boolean shouldLoadFiles) {
-        this.id = id;
-        this.log = log;
-        this.store = store;
-        this.root = root;
-        if (null != constraints) {
-            this.constraints.putAll(constraints);
-        }
-        this.shouldLoadFiles = shouldLoadFiles;
-    }
-
-    public CatalogBuilder(final String id, final MicroLog log,
+    public CatalogBuilder(final String id, final MicroLog microLog,
                           final DicomMetadataStore store, final File root,
                           final boolean shouldLoadFiles) {
-        this(id, log, store, root, EMPTY_CONSTRAINTS, shouldLoadFiles);
+        this(id, microLog, store, root, EMPTY_CONSTRAINTS, shouldLoadFiles);
     }
 
     public CatalogBuilder(final String id, final MicroLog log,
@@ -91,42 +89,24 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
         this(id, log, store, root, constraints, false);
     }
 
-    private static ListMultimap<URI, ExtAttrValue> getSortedFileValues(final DicomMetadataStore store, final Map<?, String> constraints)
-            throws IOException, SQLException {
-        final AttrAdapter fileAttrs = new AttrAdapter(store, constraints);
-        fileAttrs.add(ImageFileAttributes.get());
-        final ListMultimap<URI, ExtAttrValue> unsorted = fileAttrs.getValuesForResources();
-        if (unsorted.isEmpty()) {
-            throw new FileNotFoundException("scan contains no image files");
+    public CatalogBuilder(final String id, final MicroLog microLog,
+                          final DicomMetadataStore store, final File root,
+                          final Map<?, String> constraints,
+                          final boolean shouldLoadFiles) {
+        this.id       = id;
+        this.microLog = microLog;
+        this.store    = store;
+        this.root     = root;
+        if (null != constraints) {
+            this.constraints.putAll(constraints);
         }
-        final ListMultimap<URI, ExtAttrValue> sorted = Multimaps.newListMultimap(
-                new TreeMap<URI, Collection<ExtAttrValue>>(new ImageURIComparator(unsorted)),
-                new Supplier<List<ExtAttrValue>>() {
-                    public List<ExtAttrValue> get() {
-                        return Lists.newArrayList();
-                    }
-                });
-        sorted.putAll(unsorted);
-        return ArrayListMultimap.create(sorted);
-    }
-
-    private List<ExtAttrValue> getCatalogValues(final Map<?, String> constraints) throws IOException {
-        final AttrAdapter catalogAttrs = new AttrAdapter(store, constraints);
-        catalogAttrs.add(CatalogAttributes.get());
-        final Map<ExtAttrDef<DicomAttributeIndex>, Throwable> catalogFailures = Maps.newHashMap();
-        final List<ExtAttrValue> catalogValues = SessionBuilder.getValues(catalogAttrs, catalogFailures);
-        for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>, Throwable> me : catalogFailures.entrySet()) {
-            DICOMSessionBuilder.report(id, me.getKey(), me.getValue(), log);
-        }
-        return catalogValues;
+        this.shouldLoadFiles = shouldLoadFiles;
+        final SiteConfigPreferences preferences = XDAT.getSiteConfigPreferences();
+        this.separateSecondaryDicomOnArchive = preferences == null || preferences.getSeparateSecondaryDicomOnArchive();
     }
 
     public int getFrameCount() {
-        if (null == nFrames) {
-            throw new IllegalStateException("frame count not ready");
-        } else {
-            return nFrames;
-        }
+        return Optional.ofNullable(nFrames).orElseThrow(() -> new IllegalStateException("frame count not ready"));
     }
 
     public Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> call() throws IOException, SQLException {
@@ -136,16 +116,16 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
             constraints.putAll(addCols);
         }
 
-        final ListMultimap<URI, ExtAttrValue> fileValues = getSortedFileValues(store, constraints);
-        final List<ExtAttrValue> catalogValues = getCatalogValues(constraints);
+        final ListMultimap<URI, ExtAttrValue> fileValues    = getSortedFileValues(store, constraints);
+        final List<ExtAttrValue>              catalogValues = getCatalogValues(constraints);
 
         // Build the catalog beans and resource records.
         final Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>> catalogFileMap = new HashMap<>();
-        final CatDcmcatalogBean catalog = new CatDcmcatalogBean();
+        final CatDcmcatalogBean                                                              catalog        = new CatDcmcatalogBean();
         // Add an entry for each file to the catalog, and count total number of frames (z dimension)
         final Map<URI, String> secondaryFiles = new HashMap<>();
         nFrames = 0;
-        File primaryCatalogLocation = null;
+        File primaryCatalogLocation   = null;
         File secondaryCatalogLocation = null;
         synchronized (MUTEX) {
             for (final URI uri : fileValues.keySet()) {
@@ -154,15 +134,15 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
                 final ExtAttrValue sopAttr = values.removeFirst();
                 assert ImageFileAttributes.SOPClassUID.equals(sopAttr.getName()) : "expected SOP Class UID, found " + sopAttr;
                 final String fileSOPClass = sopAttr.getText();
-                if (SOPModel.isPrimaryImagingSOP(fileSOPClass)) {
+                if (!separateSecondaryDicomOnArchive || SOPModel.isPrimaryImagingSOP(fileSOPClass)) {
                     ImmutablePair<Path, String> primaryLocation = fixLocation(file, primaryCatalogLocation, true);
                     primaryCatalogLocation = primaryLocation.getKey().toFile();
-                    int frames = 1;        // one frame per file unless otherwise specified
-                    final CatDcmentryBean entry = new CatDcmentryBean();
+                    int                   frames = 1;        // one frame per file unless otherwise specified
+                    final CatDcmentryBean entry  = new CatDcmentryBean();
                     for (final ExtAttrValue val : SessionBuilder.setValues(entry, values, ImageFileAttributes.SOPClassUID, "URI", "numFrames")) {
                         if (ImageFileAttributes.SOPClassUID.equals(val.getName())) {
                             // ignore; we're done with this attribute
-                            logger.debug("Done processing {}", val.getName());
+                            log.debug("Done processing {}", val.getName());
                         } else if ("URI".equals(val.getName())) {
                             String relativePath = primaryLocation.getValue();
                             if (relativePath != null) {
@@ -172,10 +152,10 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
                             try {
                                 frames = Integer.parseInt(val.getText());
                             } catch (NumberFormatException e) {
-                                logger.warn("invalid frame count value {} in {}", val.getText(), uri);
+                                log.warn("invalid frame count value {} in {}", val.getText(), uri);
                             }
                         } else {
-                            logger.warn("unexpected file attribute {}", val);
+                            log.warn("unexpected file attribute {}", val);
                         }
                     }
                     catalog.addEntries_entry(entry);
@@ -192,7 +172,7 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
             // the primary catalog and build a resource for it.
             for (final ExtAttrValue val : SessionBuilder.setValues(catalog, catalogValues, "dimensions")) {
                 if (!"dimensions".equals(val.getName())) {
-                    logger.warn("unexpected attribute {}", val);
+                    log.warn("unexpected attribute {}", val);
                 }
                 // "dimensions" is set in both the series and the catalog.
                 // It's attributes-only and contains only "x" and "y";
@@ -237,6 +217,17 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
         return catalogFileMap;
     }
 
+    private List<ExtAttrValue> getCatalogValues(final Map<?, String> constraints) throws IOException {
+        final AttrAdapter catalogAttrs = new AttrAdapter(store, constraints);
+        catalogAttrs.add(CatalogAttributes.get());
+        final Map<ExtAttrDef<DicomAttributeIndex>, Throwable> catalogFailures = new HashMap<>();
+        final List<ExtAttrValue>                              catalogValues   = SessionBuilder.getValues(catalogAttrs, catalogFailures);
+        for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>, Throwable> me : catalogFailures.entrySet()) {
+            DICOMSessionBuilder.report(id, me.getKey(), me.getValue(), microLog);
+        }
+        return catalogValues;
+    }
+
     private ImmutablePair<Path, String> fixLocation(File file, @Nullable File catalogLocation, boolean isPrimaryImagingSOP) {
         if (catalogLocation != null) {
             // We've already determined the location, just move files
@@ -244,7 +235,7 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
         }
 
         if (root.getAbsolutePath().matches(XNAT_GENERATED_SCAN_PARENT_PATH_REGEX)) {
-            // If root is the parent of DICOM and/or secondary subdirs, return whichever corresponds to file
+            // If root is the parent of DICOM and/or secondary subdirectories, return whichever corresponds to file
             Path relative = root.toPath().relativize(file.toPath());
             for (String label : Arrays.asList(RESOURCE_LABEL_DICOM, RESOURCE_LABEL_SECONDARY)) {
                 if (relative.startsWith(label)) {
@@ -258,23 +249,26 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
             return getDestinationAndRelativePath(root.toPath(), file);
         }
 
+        return moveFile(getPath(isPrimaryImagingSOP), file);
+    }
+
+    private Path getPath(boolean isPrimaryImagingSOP) {
         Path location = root.toPath();
 
         // Set subdir to scanID
-        int count = location.getNameCount();
-        int scanDirIdx = count - 2;
-        Path scanDir = location.getName(scanDirIdx);
+        int  count      = location.getNameCount();
+        int  scanDirIdx = count - 2;
+        Path scanDir    = location.getName(scanDirIdx);
         if (!scanDir.toString().equals(id)) {
             location = location.getRoot().resolve(location.subpath(0, scanDirIdx))
-                    .resolve(id).resolve(location.subpath(scanDirIdx+1, count));
+                               .resolve(id).resolve(location.subpath(scanDirIdx + 1, count));
         }
 
         // Set resource dir to secondary
         if (!isPrimaryImagingSOP && !location.endsWith(RESOURCE_LABEL_SECONDARY)) {
             location = location.getParent().resolve(RESOURCE_LABEL_SECONDARY);
         }
-
-        return moveFile(location, file);
+        return location;
     }
 
     private ImmutablePair<Path, String> moveFile(Path destination, File file) {
@@ -294,7 +288,7 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
             Files.move(file.toPath(), destination.resolve(file.getName()));
             return ImmutablePair.of(destination, file.getName());
         } catch (IOException e) {
-            logger.error("Unable to move {} to {}", file, destination, e);
+            log.error("Unable to move {} to {}", file, destination, e);
             return getDestinationAndRelativePath(root.toPath(), file);
         }
     }
@@ -303,10 +297,21 @@ public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntr
         try {
             return ImmutablePair.of(destination, destination.relativize(file.toPath()).toString());
         } catch (IllegalArgumentException e) {
-            logger.error("session directory {} not root for image file {}", destination, file, e);
+            log.error("session directory {} not root for image file {}", destination, file, e);
             return ImmutablePair.of(destination, null);
         }
     }
 
-    private static final Object MUTEX = new Object();
+    private static ListMultimap<URI, ExtAttrValue> getSortedFileValues(final DicomMetadataStore store, final Map<?, String> constraints)
+            throws IOException, SQLException {
+        final AttrAdapter fileAttrs = new AttrAdapter(store, constraints);
+        fileAttrs.add(ImageFileAttributes.get());
+        final ListMultimap<URI, ExtAttrValue> unsorted = fileAttrs.getValuesForResources();
+        if (unsorted.isEmpty()) {
+            throw new FileNotFoundException("scan contains no image files");
+        }
+        final ListMultimap<URI, ExtAttrValue> sorted = Multimaps.newListMultimap(new TreeMap<>(new ImageURIComparator(unsorted)), ArrayList::new);
+        sorted.putAll(unsorted);
+        return ArrayListMultimap.create(sorted);
+    }
 }
