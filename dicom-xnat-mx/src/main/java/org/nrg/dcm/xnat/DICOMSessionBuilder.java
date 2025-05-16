@@ -542,7 +542,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
                 String tempSeriesNumber = entry.get(SeriesNumber);
 
-                if (tempSeriesNumber.startsWith("+")) {
+                if (StringUtils.startsWith(tempSeriesNumber, "+" )) {
                     tempSeriesNumber = "_" + tempSeriesNumber.substring(1);
                 }
 
@@ -550,7 +550,6 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
                         tempSeriesNumber,
                         seriesInstanceUID.replaceAll("[^\\w]", "_")
                 );
-
 
                 Map<String,Series> seriesMap = seriesToUID.computeIfAbsent(seriesNumber, k -> new TreeMap<>());
                 final Series series = seriesMap.computeIfAbsent(seriesInstanceUID, k -> new Series(seriesNumber, seriesInstanceUID));
