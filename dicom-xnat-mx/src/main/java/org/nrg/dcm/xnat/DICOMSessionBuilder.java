@@ -539,14 +539,21 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
             for (final Map<DicomAttributeIndex,String> entry : seriesIds) {
                 final String seriesInstanceUID = entry.get(SeriesInstanceUID);
-                final String seriesNumber = StringUtils.defaultIfBlank(entry.get(SeriesNumber), seriesInstanceUID.replaceAll("[^\\w]", "_"));
-                if (!seriesToUID.containsKey(seriesNumber)) {
-                    seriesToUID.put(seriesNumber, new TreeMap<>());
+
+                String tempSeriesNumber = entry.get(SeriesNumber);
+
+                if (StringUtils.startsWith(tempSeriesNumber, "+" )) {
+                    tempSeriesNumber = "_" + tempSeriesNumber.substring(1);
                 }
-                if (!seriesToUID.get(seriesNumber).containsKey(seriesInstanceUID)) {
-                    seriesToUID.get(seriesNumber).put(seriesInstanceUID, new Series(seriesNumber, seriesInstanceUID));
-                }
-                final Series series = seriesToUID.get(seriesNumber).get(seriesInstanceUID);
+
+                final String seriesNumber = StringUtils.defaultIfBlank(
+                        tempSeriesNumber,
+                        seriesInstanceUID.replaceAll("[^\\w]", "_")
+                );
+
+                Map<String,Series> seriesMap = seriesToUID.computeIfAbsent(seriesNumber, k -> new TreeMap<>());
+                final Series series = seriesMap.computeIfAbsent(seriesInstanceUID, k -> new Series(seriesNumber, seriesInstanceUID));
+
                 series.addModality(entry.get(Modality));
                 series.addSOPClass(entry.get(SOPClassUID));
             }
