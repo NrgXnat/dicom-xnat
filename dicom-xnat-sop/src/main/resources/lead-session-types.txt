@@ -15,4 +15,16 @@ gmSessionData
 rfSessionData
 esSessionData
 rgSessionData
+cfmSessionData
+dmsSessionData
+ecgSessionData
+eegSessionData
+emgSessionData
+eogSessionData
+esSessionData
+objSessionData
+paSessionData
+posSessionData
+respSessionData
+xcSessionData
 otherDicomSessionData

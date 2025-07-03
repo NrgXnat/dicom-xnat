@@ -51,7 +51,7 @@ public class MatchedPatternExtractorWithLengthLimit implements Extractor {
             try {
                 v = el.getString(o.getSpecificCharacterSet(), false);
             } catch (Exception e) {
-                logger.error("Unable to getString for tag " + Integer.toHexString(tag), e);
+                logger.error("Unable to getString for tag {}", Integer.toHexString(tag), e);
                 return null;
             }
             v = (maxLength < 0 || v.length() <= maxLength)? v: v.substring(0, maxLength);
@@ -80,9 +80,7 @@ public class MatchedPatternExtractorWithLengthLimit implements Extractor {
      */
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder(super.toString());
-        sb.append(":").append(TagUtils.toString(tag)).append("~");
-        sb.append(pattern).append("[").append(group).append("]");
-        return sb.toString();
+        return super.toString() + ":" + TagUtils.toString(tag) + "~" +
+               pattern + "[" + group + "]";
     }
 }
