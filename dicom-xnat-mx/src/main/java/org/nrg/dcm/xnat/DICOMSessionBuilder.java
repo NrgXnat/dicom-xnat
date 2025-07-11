@@ -504,8 +504,8 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
             for (final Map.Entry<ExtAttrDef<DicomAttributeIndex>,Throwable> me: failures.entrySet()) {
                 if ("UID".equals(me.getKey().getName())) {
                     final Throwable cause = me.getValue();
-                    if (cause instanceof NoUniqueValueException) {
-                        throw new NoUniqueSessionException(((NoUniqueValueException)cause).getValues());
+                    if (cause instanceof NoUniqueValueException exception) {
+                        throw new NoUniqueSessionException(exception.getValues());
                     } else {
                         throw new RuntimeException("Unable to derive UID for unexpected cause", cause);
                     }
@@ -619,10 +619,10 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
     static void report(final Object context, final ExtAttrDef<?> subject, final Throwable t, final MicroLog microLog) {
         try {
-            if (t instanceof ConversionFailureException) {
-                report(context, subject, (ConversionFailureException)t, microLog);
-            } else if (t instanceof NoUniqueValueException) {
-                report(context, subject, (NoUniqueValueException)t, microLog);
+            if (t instanceof ConversionFailureException exception) {
+                report(context, subject, exception, microLog);
+            } else if (t instanceof NoUniqueValueException exception) {
+                report(context, subject, exception, microLog);
             } else {
                 final StringBuilder sb = startReport(context, subject);
                 sb.append(" could not be resolved :").append(t);

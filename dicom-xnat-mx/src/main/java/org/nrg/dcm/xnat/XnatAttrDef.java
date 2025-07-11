@@ -65,7 +65,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         @Nullable
         @Override
         public XnatAttrDef.Constant apply(final XnatAttrDef attribute) {
-            return attribute instanceof XnatAttrDef.Constant ? (XnatAttrDef.Constant) attribute : null;
+            return attribute instanceof XnatAttrDef.Constant c ? c : null;
         }
     };
 
@@ -252,12 +252,12 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             final String xsddate;
             switch (a.length()) {
                 case 8: // DICOM v. 3.0 and later
-                    xsddate = String.format(DATE_FORMAT, a.substring(0, 4), a.substring(4, 6), a.substring(6, 8));
+                    xsddate = DATE_FORMAT.formatted(a.substring(0, 4), a.substring(4, 6), a.substring(6, 8));
                     break;
 
                 case 10:  // old DICOM
                     if (a.charAt(4) == '.' && a.charAt(7) == '.') {
-                        xsddate = String.format(DATE_FORMAT, a.substring(0, 4), a.substring(5, 7), a.substring(8, 10));
+                        xsddate = DATE_FORMAT.formatted(a.substring(0, 4), a.substring(5, 7), a.substring(8, 10));
                         break;
                     }
                     // else fall through to throw exception
@@ -370,7 +370,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
                     throw new ConversionFailureException(index, a, getName(), "invalid");
                 }
             } else if (a.length() >= 6) {
-                xsdtime = String.format(format, a.substring(0,2), a.substring(2,4), a.substring(4,6));
+                xsdtime = format.formatted(a.substring(0, 2), a.substring(2, 4), a.substring(4, 6));
             } else {
                 throw new ConversionFailureException(index, a, getName(), "invalid");
 
