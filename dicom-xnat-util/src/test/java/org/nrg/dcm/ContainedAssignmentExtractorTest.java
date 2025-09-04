@@ -8,15 +8,16 @@
  */
 package org.nrg.dcm;
 
-import static org.junit.Assert.*;
-
-import java.util.regex.Pattern;
-
-import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+
+import java.util.regex.Pattern;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -30,13 +31,13 @@ public class ContainedAssignmentExtractorTest {
     @Test
     public void testContainedAssignmentExtractorIntStringStringStringInt() {
         final Extractor extractor = new ContainedAssignmentExtractor(Tag.PatientComments, "foo", "=", Pattern.CASE_INSENSITIVE);
-        final DicomObject o = new BasicDicomObject();
+        final DicomObjectI o = DicomObjectFactory.newInstance();
         assertNull(extractor.extract(o));
-        o.putString(Tag.PatientComments, VR.LO, "baz");
+        o.putString(Tag.PatientComments, VR.LO.toString(), "baz");
         assertNull(extractor.extract(o));
-        o.putString(Tag.PatientComments, VR.LO, "foo=baz");
+        o.putString(Tag.PatientComments, VR.LO.toString(), "foo=baz");
         assertEquals("baz", extractor.extract(o));
-        o.putString(Tag.PatientComments, VR.LO, "baz=foo;foo=bar;");
+        o.putString(Tag.PatientComments, VR.LO.toString(), "baz=foo;foo=bar;");
         assertEquals("bar", extractor.extract(o));
     }
 

@@ -8,11 +8,11 @@
  */
 package org.nrg.dcm;
 
-import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 
 import java.util.regex.Pattern;
 
@@ -26,21 +26,21 @@ import static org.junit.Assert.assertNull;
 public class MatchedPatternExtractorWithLengthLimitTest {
 
     /**
-     * Test method for {@link MatchedPatternExtractor#extract(DicomObject)}.
+     * Test method for {@link MatchedPatternExtractor#extract(DicomObjectI)}.
      */
     @Test
     public void testExtract() {
         final Extractor extractor = new MatchedPatternExtractorWithLengthLimit(Tag.PatientComments,
                 Pattern.compile(".*"), 0, 5);
-        final DicomObject o = new BasicDicomObject();
+        final DicomObjectI o = DicomObjectFactory.newInstance();
         assertNull(extractor.extract(o));
-        o.putString( Tag.PatientComments, VR.LO, "123456789");
+        o.putString( Tag.PatientComments, VR.LO.toString(), "123456789");
         assertEquals("12345", extractor.extract(o));
-        o.putString( Tag.PatientComments, VR.LO, "12345");
+        o.putString( Tag.PatientComments, VR.LO.toString(), "12345");
         assertEquals("12345", extractor.extract(o));
-        o.putString( Tag.PatientComments, VR.LO, "123");
+        o.putString( Tag.PatientComments, VR.LO.toString(), "123");
         assertEquals("123", extractor.extract(o));
-        o.putString(Tag.PatientComments, VR.LO, "");
+        o.putString(Tag.PatientComments, VR.LO.toString(), "");
         assertNull( extractor.extract(o));
     }
 }

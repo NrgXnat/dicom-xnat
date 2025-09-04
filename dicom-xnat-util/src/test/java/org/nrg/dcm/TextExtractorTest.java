@@ -8,13 +8,14 @@
  */
 package org.nrg.dcm;
 
-import static org.junit.Assert.*;
-
-import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -28,9 +29,9 @@ public class TextExtractorTest {
     @Test
     public void testExtract() {
         final TextExtractor extractor = new TextExtractor(Tag.StudyComments);
-        final DicomObject o = new BasicDicomObject();
+        final DicomObjectI o = DicomObjectFactory.newInstance();
         assertNull(extractor.extract(o));
-        o.putString(Tag.StudyComments, VR.LO, "test");
+        o.putString(Tag.StudyComments, VR.LO.toString(), "test");
         assertEquals("test", extractor.extract(o));
     }
 }

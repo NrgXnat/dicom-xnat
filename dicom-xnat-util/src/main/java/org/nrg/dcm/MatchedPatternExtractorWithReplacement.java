@@ -8,15 +8,8 @@
  */
 package org.nrg.dcm;
 
-import com.google.common.base.Strings;
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.util.TagUtils;
-import org.nrg.framework.utilities.SortedSets;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 
-import java.util.SortedSet;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -39,7 +32,7 @@ public class MatchedPatternExtractorWithReplacement extends MatchedPatternExtrac
      * (non-Javadoc)
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
-    public String extract(final DicomObject o) {
+    public String extract(final DicomObjectI o) {
         String origVal = super.extract(o);
         if (origVal == null) {
             return null;

@@ -8,16 +8,15 @@
  */
 package org.nrg.dcm;
 
-import java.util.Arrays;
-import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSortedSet;
 import com.google.common.collect.Sets;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+
+import java.util.Arrays;
+import java.util.SortedSet;
 
 /**
  * Extractor that applies its constituent Extractors in order until
@@ -46,7 +45,7 @@ public class ChainExtractor implements Extractor {
     /* (non-Javadoc)
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
-    public String extract(final DicomObject o) {
+    public String extract(final DicomObjectI o) {
         for (final Extractor extractor : extractors) {
             final String v = extractor.extract(o);
             if (!Strings.isNullOrEmpty(v)) {

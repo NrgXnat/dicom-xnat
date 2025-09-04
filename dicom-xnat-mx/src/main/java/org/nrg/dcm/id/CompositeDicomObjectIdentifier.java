@@ -15,6 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.ChainExtractor;
 import org.nrg.dcm.Extractor;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
 import org.nrg.xdat.om.XnatProjectdata;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnat.DicomObjectIdentifier;
@@ -86,7 +87,7 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      */
     @Override
     public final String getSessionLabel(final DicomObject o) {
-        return Labels.toLabelChars(addAndChainExtractors(_sessionExtractors, ExtractorType.SESSION).extract(o));
+        return Labels.toLabelChars(addAndChainExtractors(_sessionExtractors, ExtractorType.SESSION).extract(DicomObjectFactory.newInstance(o)));
     }
 
     /*
@@ -95,7 +96,7 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      */
     @Override
     public final String getSubjectLabel(final DicomObject o) {
-        return Labels.toLabelChars(addAndChainExtractors(_subjectExtractors, ExtractorType.SUBJECT).extract(o));
+        return Labels.toLabelChars(addAndChainExtractors(_subjectExtractors, ExtractorType.SUBJECT).extract(DicomObjectFactory.newInstance(o)));
     }
 
     /*
@@ -133,7 +134,7 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      */
     @Override
     public final Boolean requestsAutoarchive(DicomObject o) {
-        final String aa = addAndChainExtractors(_aaExtractors, ExtractorType.AA).extract(o);
+        final String aa = addAndChainExtractors(_aaExtractors, ExtractorType.AA).extract(DicomObjectFactory.newInstance(o));
         if (null == aa) {
             return null;
         } else if (TRUE.matcher(aa).matches()) {
