@@ -8,19 +8,18 @@
  */
 package org.nrg.dcm.xnat;
 
-import java.util.Collection;
-import java.util.List;
-
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.Tag;
+import com.google.common.base.Joiner;
+import com.google.common.collect.Lists;
+import org.dcm4che3.data.Tag;
 import org.nrg.dcm.DicomFileNamer;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.xnat.Files;
 import org.nrg.xnat.Labels;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.base.Joiner;
-import com.google.common.collect.Lists;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * FileNamer that uses an alphanumeric hash of the SOP Class and SOP Instance UIDs
@@ -37,10 +36,13 @@ public final class SOPHashDicomFileNamer implements DicomFileNamer {
     /* (non-Javadoc)
      * @see org.nrg.dcm.DicomFileNamer#makeFileName(org.dcm4che2.data.DicomObject)
      */
-    public String makeFileName(final DicomObject o) {
+    public String makeFileName(final DicomObjectI o) {
         final List<String> components = Lists.newArrayList();
 
-        final String studyID = o.getString(Tag.StudyID, "NULL");
+        String studyID = o.getString(Tag.StudyID);
+        studyID = studyID == null ? "NULL" : studyID;
+        String patientName = o.getString(Tag.PatientName);
+        patientName = patientName == null ? studyID : patientName;
         if (logger.isTraceEnabled()) {
             logger.trace("Study {} @{} {} - {}:{}", new String[] {
                     o.getString(Tag.StudyDescription),
@@ -50,7 +52,7 @@ public final class SOPHashDicomFileNamer implements DicomFileNamer {
         }
 
         addIfNotNull(components,
-                o.getString(Tag.PatientName, studyID),
+                patientName,
                 Labels.toLabelChars(o.getString(Tag.Modality)),
                 Labels.toLabelChars(o.getString(Tag.StudyDescription)),
                 Labels.toLabelChars(o.getString(Tag.SeriesNumber)),

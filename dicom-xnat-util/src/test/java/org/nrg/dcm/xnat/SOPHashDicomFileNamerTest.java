@@ -8,16 +8,17 @@
  */
 package org.nrg.dcm.xnat;
 
-import static org.junit.Assert.*;
-
-import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
+import com.google.common.collect.ImmutableMap;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.xnat.Files;
 
-import com.google.common.collect.ImmutableMap;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -57,9 +58,9 @@ public class SOPHashDicomFileNamerTest {
 
     @Test
     public void shouldWorkWithFullyPopulatedObject() {
-        final DicomObject o = new BasicDicomObject();
+        final DicomObjectI o = DicomObjectFactory.newInstance();
         for (final Integer tag : values.keySet()) {
-            o.putString(tag, vrs.get(tag), values.get(tag));
+            o.putString(tag, vrs.get(tag).toString(), values.get(tag));
         }
         assertEquals("StudyID.OT.Study_Description.1.42.20101101.130130." + hashString + ".dcm",
                 new SOPHashDicomFileNamer().makeFileName(o));
@@ -68,10 +69,10 @@ public class SOPHashDicomFileNamerTest {
     @Test
     public void shouldWorkWithMissingTags() {
         for (final Integer missingTag : values.keySet()) {
-            final DicomObject o = new BasicDicomObject();
+            final DicomObjectI o = DicomObjectFactory.newInstance();
             for (final Integer tag : values.keySet()) {
                 if (!tag.equals(missingTag)) {
-                    o.putString(tag, vrs.get(tag), values.get(tag));
+                    o.putString(tag, vrs.get(tag).toString(), values.get(tag));
                 }
             }
             final String name = new SOPHashDicomFileNamer().makeFileName(o);
