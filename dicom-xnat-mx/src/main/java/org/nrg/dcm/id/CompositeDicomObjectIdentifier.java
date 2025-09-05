@@ -16,6 +16,7 @@ import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.ChainExtractor;
 import org.nrg.dcm.Extractor;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.xdat.om.XnatProjectdata;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnat.DicomObjectIdentifier;
@@ -74,11 +75,12 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      * @see org.nrg.xnat.DicomObjectIdentifier#getProject(org.dcm4che2.data.DicomObject)
      */
     @Override
-    public final XnatProjectdata getProject(final DicomObject o) {
+    public final XnatProjectdata getProject(DicomObject o) {
         if (null == user && null != userProvider) {
             user = userProvider.get();
         }
-        return _identifier.apply(user, o);
+        DicomObjectI doi = DicomObjectFactory.newInstance(o);
+        return _identifier.apply(user,doi);
     }
 
     /*
