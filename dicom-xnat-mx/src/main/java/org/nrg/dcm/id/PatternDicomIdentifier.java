@@ -10,9 +10,9 @@
 package org.nrg.dcm.id;
 
 import com.google.common.base.Strings;
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.util.TagUtils;
+import org.dcm4che3.util.TagUtils;
 import org.nrg.dcm.MatchedPatternExtractor;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.framework.utilities.SortedSets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +45,7 @@ public final class PatternDicomIdentifier implements DicomDerivedString {
      * {@inheritDoc}
      */
     @Override
-    public String apply(final DicomObject dicomObject) {
+    public String apply(final DicomObjectI dicomObject) {
         final String v = dicomObject.getString(tag);
         if (Strings.isNullOrEmpty(v)) {
             logger.trace("no match to {}: null or empty tag", this);

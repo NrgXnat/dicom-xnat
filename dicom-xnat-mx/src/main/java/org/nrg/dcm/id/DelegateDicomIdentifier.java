@@ -9,7 +9,7 @@
 
 package org.nrg.dcm.id;
 
-import org.dcm4che2.data.DicomObject;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 
 import java.util.SortedSet;
 
@@ -39,7 +39,7 @@ public class DelegateDicomIdentifier implements DicomDerivedString {
      * {@inheritDoc}
      */
     @Override
-    public final String apply(final DicomObject dicomObject) {
+    public final String apply(final DicomObjectI dicomObject) {
         return _identifier.apply(dicomObject);
     }
 
