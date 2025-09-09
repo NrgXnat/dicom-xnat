@@ -12,10 +12,8 @@ package org.nrg.dcm.id;
 import com.google.common.collect.ImmutableSortedSet;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.ChainExtractor;
 import org.nrg.dcm.Extractor;
-import org.nrg.dicom.mizer.objects.DicomObjectFactory;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.xdat.om.XnatProjectdata;
 import org.nrg.xft.security.UserI;
@@ -24,7 +22,12 @@ import org.nrg.xnat.Labels;
 
 import javax.annotation.Nullable;
 import javax.inject.Provider;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 @Slf4j
@@ -75,11 +78,10 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      * @see org.nrg.xnat.DicomObjectIdentifier#getProject(org.dcm4che2.data.DicomObject)
      */
     @Override
-    public final XnatProjectdata getProject(DicomObject o) {
+    public final XnatProjectdata getProject(DicomObjectI doi) {
         if (null == user && null != userProvider) {
             user = userProvider.get();
         }
-        DicomObjectI doi = DicomObjectFactory.newInstance(o);
         return _identifier.apply(user,doi);
     }
 
@@ -88,8 +90,8 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      * @see org.nrg.xnat.DicomObjectIdentifier#getSessionLabel(org.dcm4che2.data.DicomObject)
      */
     @Override
-    public final String getSessionLabel(final DicomObject o) {
-        return Labels.toLabelChars(addAndChainExtractors(_sessionExtractors, ExtractorType.SESSION).extract(DicomObjectFactory.newInstance(o)));
+    public final String getSessionLabel(final DicomObjectI doi) {
+        return Labels.toLabelChars(addAndChainExtractors(_sessionExtractors, ExtractorType.SESSION).extract(doi));
     }
 
     /*
@@ -97,8 +99,8 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      * @see org.nrg.xnat.DicomObjectIdentifier#getSubjectLabel(org.dcm4che2.data.DicomObject)
      */
     @Override
-    public final String getSubjectLabel(final DicomObject o) {
-        return Labels.toLabelChars(addAndChainExtractors(_subjectExtractors, ExtractorType.SUBJECT).extract(DicomObjectFactory.newInstance(o)));
+    public final String getSubjectLabel(final DicomObjectI doi) {
+        return Labels.toLabelChars(addAndChainExtractors(_subjectExtractors, ExtractorType.SUBJECT).extract(doi));
     }
 
     /*
@@ -135,8 +137,8 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      * @see org.nrg.xnat.DicomObjectIdentifier#requestsAutoarchive(org.dcm4che2.data.DicomObject)
      */
     @Override
-    public final Boolean requestsAutoarchive(DicomObject o) {
-        final String aa = addAndChainExtractors(_aaExtractors, ExtractorType.AA).extract(DicomObjectFactory.newInstance(o));
+    public final Boolean requestsAutoarchive(DicomObjectI doi) {
+        final String aa = addAndChainExtractors(_aaExtractors, ExtractorType.AA).extract(doi);
         if (null == aa) {
             return null;
         } else if (TRUE.matcher(aa).matches()) {
