@@ -23,6 +23,7 @@ import org.nrg.dcm.*;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
 import org.nrg.dcm.xnat.services.DicomMappingService;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.framework.exceptions.NotFoundException;
 import org.nrg.framework.services.ContextService;
 import org.nrg.io.RelativePathWriterFactory;
@@ -290,7 +291,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     public DICOMSessionBuilder(final File fileSetDir, final Writer writer,
                                final Collection<XnatAttrDef> sessionAttrDefs,
                                final Collection<XnatAttrDef> scanAttrDefs,
-                               @Nullable final Function<DicomObject, DicomObject> function,
+                               @Nullable final Function<DicomObjectI, DicomObjectI> function,
                                @Nullable final DicomMetadataStore store)
             throws IOException, NoUniqueSessionException, SQLException {
         super(fileSetDir, fileSetDir.getPath(), writer, new File(fileSetDir.getPath() + XML_SUFFIX));
@@ -325,7 +326,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     }
 
     @SuppressWarnings("unused")
-    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<DicomObject,DicomObject> function) throws IOException, NoUniqueSessionException, SQLException {
+    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<DicomObjectI,DicomObjectI> function) throws IOException, NoUniqueSessionException, SQLException {
         this(fileSetDir, null, Arrays.asList(sessionAttrs), Collections.emptyList(), function, null);
     }
 
@@ -379,7 +380,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     }
 
     private DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
-                                        @Nullable Function<DicomObject, DicomObject> function) throws IOException, SQLException {
+                                        @Nullable Function<DicomObjectI, DicomObjectI> function) throws IOException, SQLException {
         DicomMetadataStore s = createStore(extraTags);
         if (function == null) {
             s.add(Collections.singleton(root.toURI()));
