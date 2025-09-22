@@ -14,7 +14,6 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.SetMultimap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.dcm4che2.data.DicomObject;
 import org.nrg.attr.*;
 import org.nrg.dcm.AttrAdapter;
 import org.nrg.dcm.AttrDefs;
