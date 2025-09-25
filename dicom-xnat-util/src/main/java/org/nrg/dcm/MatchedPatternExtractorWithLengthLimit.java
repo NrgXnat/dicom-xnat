@@ -8,8 +8,8 @@
  */
 package org.nrg.dcm;
 
+import org.dcm4che3.data.Attributes;
 import org.dcm4che3.util.TagUtils;
-import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.framework.utilities.SortedSets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +40,7 @@ public class MatchedPatternExtractorWithLengthLimit implements Extractor {
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
     @Override
-    public String extract(final DicomObjectI dicomObject) {
+    public String extract(final Attributes dicomObject) {
         String tagValue;
         try {
             tagValue = dicomObject.getString(tag);

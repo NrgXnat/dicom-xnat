@@ -8,11 +8,10 @@
  */
 package org.nrg.dcm;
 
+import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Tag;
 import org.dcm4che3.data.VR;
 import org.junit.Test;
-import org.nrg.dicom.mizer.objects.DicomObjectFactory;
-import org.nrg.dicom.mizer.objects.DicomObjectI;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -24,14 +23,14 @@ import static org.junit.Assert.assertNull;
 public class TextExtractorTest {
 
     /**
-     * Test method for {@link org.nrg.dcm.TextExtractor#extract(org.dcm4che2.data.DicomObject)}.
+     * Test method for {@link org.nrg.dcm.TextExtractor#extract(Attributes)}.
      */
     @Test
     public void testExtract() {
         final TextExtractor extractor = new TextExtractor(Tag.StudyComments);
-        final DicomObjectI o = DicomObjectFactory.newInstance();
-        assertNull(extractor.extract(o));
-        o.putString(Tag.StudyComments, VR.LO.toString(), "test");
-        assertEquals("test", extractor.extract(o));
+        final Attributes a = new Attributes();
+        assertNull(extractor.extract(a));
+        a.setString(Tag.StudyComments, VR.LO, "test");
+        assertEquals("test", extractor.extract(a));
     }
 }

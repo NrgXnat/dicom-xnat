@@ -8,7 +8,7 @@
  */
 package org.nrg.dcm;
 
-import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.dcm4che3.data.Attributes;
 import org.nrg.framework.utilities.SortedSets;
 
 import java.util.SortedSet;
@@ -29,7 +29,9 @@ public class TextExtractor implements Extractor {
      * (non-Javadoc)
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
-    public String extract(final DicomObjectI o) { return o.getString(tag); }
+    public String extract(final Attributes attributes) {
+        return attributes.getString(tag);
+    }
     
     /*
      * (non-Javadoc)

@@ -8,11 +8,10 @@
  */
 package org.nrg.dcm;
 
+import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Tag;
 import org.dcm4che3.data.VR;
 import org.junit.Test;
-import org.nrg.dicom.mizer.objects.DicomObjectFactory;
-import org.nrg.dicom.mizer.objects.DicomObjectI;
 
 import java.util.regex.Pattern;
 
@@ -26,17 +25,17 @@ import static org.junit.Assert.assertNull;
 public class MatchedPatternExtractorTest {
 
     /**
-     * Test method for {@link org.nrg.dcm.MatchedPatternExtractor#extract(DicomObjectI)}.
+     * Test method for {@link org.nrg.dcm.MatchedPatternExtractor#extract(Attributes)}.
      */
     @Test
     public void testExtract() {
         final Extractor extractor = new MatchedPatternExtractor(Tag.PatientComments,
                 Pattern.compile("\\s*(\\w+)\\s*"), 1);
-        final DicomObjectI o = DicomObjectFactory.newInstance();
-        assertNull(extractor.extract(o));
-        o.putString(Tag.PatientComments, VR.LO.toString(), "a b");
-        assertNull(extractor.extract(o));
-        o.putString(Tag.PatientComments, VR.LO.toString(), " ab");
-        assertEquals("ab", extractor.extract(o));
+        final Attributes a = new Attributes();
+        assertNull(extractor.extract(a));
+        a.setString(Tag.PatientComments, VR.LO, "a b");
+        assertNull(extractor.extract(a));
+        a.setString(Tag.PatientComments, VR.LO, " ab");
+        assertEquals("ab", extractor.extract(a));
     }
 }

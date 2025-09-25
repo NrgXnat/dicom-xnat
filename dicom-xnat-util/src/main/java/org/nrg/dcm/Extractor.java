@@ -8,7 +8,7 @@
  */
 package org.nrg.dcm;
 
-import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.dcm4che3.data.Attributes;
 
 import java.util.SortedSet;
 
@@ -18,6 +18,6 @@ import java.util.SortedSet;
  *
  */
 public interface Extractor {
-    String extract(DicomObjectI o);
+    String extract(Attributes o);
     SortedSet<Integer> getTags();
 }

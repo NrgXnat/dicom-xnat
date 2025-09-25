@@ -8,7 +8,7 @@
  */
 package org.nrg.dcm;
 
-import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.dcm4che3.data.Attributes;
 
 import java.util.regex.Pattern;
 
@@ -32,7 +32,7 @@ public class MatchedPatternExtractorWithReplacement extends MatchedPatternExtrac
      * (non-Javadoc)
      * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
      */
-    public String extract(final DicomObjectI o) {
+    public String extract(final Attributes o) {
         String origVal = super.extract(o);
         if (origVal == null) {
             return null;

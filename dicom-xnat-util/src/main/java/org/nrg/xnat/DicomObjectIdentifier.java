@@ -1,5 +1,5 @@
 /*
- * dicom-xnat-util: org.nrg.xnat.DicomObjectIdentifier
+ * dicom-xnat-util: org.nrg.xnat.Attributesdentifier
  * XNAT http://www.xnat.org
  * Copyright (c) 2017, Washington University School of Medicine
  * All Rights Reserved
@@ -8,7 +8,7 @@
  */
 package org.nrg.xnat;
 
-import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.dcm4che3.data.Attributes;
 
 import java.util.SortedSet;
 
@@ -22,11 +22,11 @@ public interface DicomObjectIdentifier<ProjectT> {
      * @param o DicomObject
      * @return project object
      */
-    ProjectT getProject(DicomObjectI o);
+    ProjectT getProject(Attributes o);
     
-    String getSessionLabel(DicomObjectI o);
+    String getSessionLabel(Attributes o);
     
-    String getSubjectLabel(DicomObjectI o);
+    String getSubjectLabel(Attributes o);
 
     /**
      * What DICOM attributes does this identifier use?
@@ -41,7 +41,7 @@ public interface DicomObjectIdentifier<ProjectT> {
      * @return false if object requests no autoarchiving
      * @return null if object does not specify autoarchiving
      */
-    Boolean requestsAutoarchive(DicomObjectI o);
+    Boolean requestsAutoarchive(Attributes o);
 
     /**
      * Does this object support processing per-receiver routing expressions?
