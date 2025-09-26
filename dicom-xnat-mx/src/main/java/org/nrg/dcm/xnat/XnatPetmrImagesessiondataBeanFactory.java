@@ -31,15 +31,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static org.nrg.dcm.Attributes.Modality;
-import static org.nrg.dcm.Attributes.SOPClassUID;
-import static org.nrg.dcm.Attributes.SeriesDescription;
-import static org.nrg.dcm.Attributes.StudyInstanceUID;
+import static org.nrg.dcm.NamedAttributes.Modality;
+import static org.nrg.dcm.NamedAttributes.SOPClassUID;
+import static org.nrg.dcm.NamedAttributes.SeriesDescription;
+import static org.nrg.dcm.NamedAttributes.StudyInstanceUID;
 
 /**
  * Creates a PET/MR session if both MR and 2PET SOPs are present in the named study.
- *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 @Slf4j
 public final class XnatPetmrImagesessiondataBeanFactory extends XnatImagesessiondataBeanFactory {

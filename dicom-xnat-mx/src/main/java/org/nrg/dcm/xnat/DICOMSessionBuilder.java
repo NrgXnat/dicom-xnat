@@ -14,6 +14,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.SetMultimap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.dcm4che3.data.Attributes;
 import org.nrg.attr.*;
 import org.nrg.dcm.AttrAdapter;
 import org.nrg.dcm.AttrDefs;
@@ -22,7 +23,6 @@ import org.nrg.dcm.*;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
 import org.nrg.dcm.xnat.services.DicomMappingService;
-import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.framework.exceptions.NotFoundException;
 import org.nrg.framework.services.ContextService;
 import org.nrg.io.RelativePathWriterFactory;
@@ -46,12 +46,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static org.nrg.dcm.Attributes.*;
+import static org.nrg.dcm.NamedAttributes.*;
 import static org.nrg.xdat.preferences.HandlePetMr.DEFAULT_EXCLUDED_FIELDS;
 
 /**
  * Generates an XNAT session metadata XML from a DICOM study.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 @Slf4j
 public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
@@ -290,7 +289,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     public DICOMSessionBuilder(final File fileSetDir, final Writer writer,
                                final Collection<XnatAttrDef> sessionAttrDefs,
                                final Collection<XnatAttrDef> scanAttrDefs,
-                               @Nullable final Function<DicomObjectI, DicomObjectI> function,
+                               @Nullable final Function<Attributes, Attributes> function,
                                @Nullable final DicomMetadataStore store)
             throws IOException, NoUniqueSessionException, SQLException {
         super(fileSetDir, fileSetDir.getPath(), writer, new File(fileSetDir.getPath() + XML_SUFFIX));
@@ -325,7 +324,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     }
 
     @SuppressWarnings("unused")
-    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<DicomObjectI,DicomObjectI> function) throws IOException, NoUniqueSessionException, SQLException {
+    public DICOMSessionBuilder(final File fileSetDir, final XnatAttrDef[]sessionAttrs, final Function<Attributes, Attributes> function) throws IOException, NoUniqueSessionException, SQLException {
         this(fileSetDir, null, Arrays.asList(sessionAttrs), Collections.emptyList(), function, null);
     }
 
@@ -379,7 +378,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     }
 
     private DicomMetadataStore getStore(final File root, final Collection<DicomAttributeIndex> extraTags,
-                                        @Nullable Function<DicomObjectI, DicomObjectI> function) throws IOException, SQLException {
+                                        @Nullable Function<Attributes, Attributes> function) throws IOException, SQLException {
         DicomMetadataStore s = createStore(extraTags);
         if (function == null) {
             s.add(Collections.singleton(root.toURI()));

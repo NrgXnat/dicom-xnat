@@ -9,12 +9,12 @@
 
 package org.nrg.dcm.id;
 
-import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.dcm4che3.data.Attributes;
 import org.nrg.xdat.om.XnatProjectdata;
 import org.nrg.xft.security.UserI;
 
 public interface DicomProjectIdentifier extends DicomObjectFunction {
-    XnatProjectdata apply(UserI user, DicomObjectI o);
+    XnatProjectdata apply(UserI user, Attributes o);
 
     void reset();
 }
