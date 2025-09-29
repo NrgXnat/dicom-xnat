@@ -13,30 +13,26 @@ import org.nrg.framework.utilities.SortedSets;
 
 import java.util.SortedSet;
 
-/**
- * 
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public class TextExtractor implements Extractor {
     private final int tag;
     
     public TextExtractor(final int tag) {
         this.tag = tag;
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
+
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public String extract(final Attributes attributes) {
         return attributes.getString(tag);
     }
     
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.Extractor#getTags()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public SortedSet<Integer> getTags() {
         return SortedSets.singleton(tag);
     }

@@ -18,11 +18,7 @@ import java.util.SortedSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * 
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public class MatchedPatternExtractorWithLengthLimit implements Extractor {
     private final Logger logger = LoggerFactory.getLogger(MatchedPatternExtractorWithLengthLimit.class);
     private final int tag, group, maxLength;
@@ -35,15 +31,14 @@ public class MatchedPatternExtractorWithLengthLimit implements Extractor {
         this.maxLength = maxLength;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.Extractor#extract(org.dcm4che2.data.DicomObject)
+    /**
+     * {@inheritDoc}
      */
     @Override
-    public String extract(final Attributes dicomObject) {
+    public String extract(final Attributes attributes) {
         String tagValue;
         try {
-            tagValue = dicomObject.getString(tag);
+            tagValue = attributes.getString(tag);
         } catch (Exception e) {
             logger.error("Unable to getString for tag " + Integer.toHexString(tag), e);
             return null;
@@ -63,17 +58,16 @@ public class MatchedPatternExtractorWithLengthLimit implements Extractor {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.Extractor#getTags()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public SortedSet<Integer> getTags() {
         return SortedSets.singleton(tag);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#toString()
+    /**
+     * {@inheritDoc}
      */
     @Override
     public String toString() {

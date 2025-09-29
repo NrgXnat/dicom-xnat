@@ -12,12 +12,10 @@ import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Tag;
 import org.nrg.dcm.DicomFileNamer;
 import org.nrg.xnat.Files;
-import org.nrg.xnat.Labels;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -26,44 +24,43 @@ import java.util.stream.Stream;
  * FileNamer that uses an alphanumeric hash of the SOP Class and SOP Instance UIDs
  * to construct filenames. This provides better separation between files with very
  * similar metadata.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public final class SOPHashDicomFileNamer implements DicomFileNamer {
     private static final String FIELD_SEPARATOR = ".";
     private static final String SUFFIX = ".dcm";
     private final Logger logger = LoggerFactory.getLogger(SOPHashDicomFileNamer.class);
 
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.DicomFileNamer#makeFileName(org.dcm4che2.data.DicomObject)
+    /**
+     * {@inheritDoc}
      */
-    public String makeFileName(final Attributes o) {
+    @Override
+    public String makeFileName(final Attributes attributes) {
         final List<String> components = new ArrayList<>();
 
-        String studyID = o.getString(Tag.StudyID);
+        String studyID = attributes.getString(Tag.StudyID);
         studyID = studyID == null ? "NULL" : studyID;
-        String patientName = o.getString(Tag.PatientName);
+        String patientName = attributes.getString(Tag.PatientName);
         patientName = patientName == null ? studyID : patientName;
         if (logger.isTraceEnabled()) {
             logger.trace("Study {} @{} {} - {}:{}", new String[] {
-                    o.getString(Tag.StudyDescription),
-                    o.getString(Tag.StudyDate), o.getString(Tag.StudyTime),
-                    o.getString(Tag.SeriesNumber), o.getString(Tag.InstanceNumber)
+                    attributes.getString(Tag.StudyDescription),
+                    attributes.getString(Tag.StudyDate), attributes.getString(Tag.StudyTime),
+                    attributes.getString(Tag.SeriesNumber), attributes.getString(Tag.InstanceNumber)
             });
         }
 
         components.add(patientName);
         Stream.of(Tag.Modality, Tag.StudyDescription, Tag.SeriesNumber, Tag.InstanceNumber)
-                .map(o::getString)
+                .map(attributes::getString)
                 .filter(Objects::nonNull)
                 .forEach(components::add);
 
-        final String studyDate = o.getString(Tag.StudyDate);
+        final String studyDate = attributes.getString(Tag.StudyDate);
         if (null != studyDate) {
             components.add(studyDate.replace(".", ""));
         }
 
-        final String studyTime = o.getString(Tag.StudyTime);
+        final String studyTime = attributes.getString(Tag.StudyTime);
         if (null != studyTime) {
             String fixedTime = studyTime.replace(":", "");    // fix ACR-NEMA standard 300-style times
             final int msecStart = studyTime.indexOf(".");
@@ -73,8 +70,8 @@ public final class SOPHashDicomFileNamer implements DicomFileNamer {
             components.add(fixedTime);
         }
 
-        final String sopClassUID = o.getString(Tag.SOPClassUID);
-        final String instanceUID = o.getString(Tag.SOPInstanceUID);
+        final String sopClassUID = attributes.getString(Tag.SOPClassUID);
+        final String instanceUID = attributes.getString(Tag.SOPInstanceUID);
 
         int hash = (null == sopClassUID) ? 0 : sopClassUID.hashCode();
         if (null != instanceUID) {
