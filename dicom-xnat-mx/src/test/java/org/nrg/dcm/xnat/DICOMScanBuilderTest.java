@@ -23,18 +23,15 @@ import org.nrg.xdat.bean.XnatResourcecatalogBean;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.Date;
 import java.util.Map;
 
 import static org.junit.Assert.*;
-import static org.nrg.dcm.Attributes.*;
+import static org.nrg.dcm.NamedAttributes.*;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- */
+
 public class DICOMScanBuilderTest extends Scan4TestCase {
     @Before
     public void setUp() throws IOException {

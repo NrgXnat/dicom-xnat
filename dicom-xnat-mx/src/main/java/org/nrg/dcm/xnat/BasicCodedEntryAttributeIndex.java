@@ -8,31 +8,29 @@
  */
 package org.nrg.dcm.xnat;
 
-import com.google.common.collect.Iterators;
-import com.google.common.collect.Sets;
+import lombok.Getter;
+import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Tag;
+import org.dcm4che3.util.TagUtils;
 import org.nrg.dcm.AbstractDicomAttributeIndex;
 import org.nrg.dcm.DicomAttributeIndex;
-import org.nrg.dcm.MultipleDicomElement;
-import org.nrg.dicom.mizer.objects.DicomElementI;
-import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicomtools.utilities.DicomUtils;
 
 import java.util.Arrays;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
-import java.util.Set;
+
 
 /**
  * Describes an attribute derived from a Code Sequence as described in PS 3.3 Section 8
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class BasicCodedEntryAttributeIndex extends AbstractDicomAttributeIndex implements DicomAttributeIndex {
 	private static final int DEFAULT_VALUE_TAG = Tag.CodeMeaning;
 
 	private final Integer[] sequencePath;
+    private final Integer[] codingSchemeDesignatorPath;
 	private final String codingSchemeDesignator;
 	private final String codingSchemeVersion;
+    @Getter
 	private final String columnName;
 	private final int valueTag;
 
@@ -46,6 +44,10 @@ public final class BasicCodedEntryAttributeIndex extends AbstractDicomAttributeI
 		this.codingSchemeDesignator = codingSchemeDesignator;
 		this.codingSchemeVersion = codingSchemeVersion;
 		this.columnName = columnName;
+        this.codingSchemeDesignatorPath = new Integer[sequencePath.length + 2];
+        System.arraycopy(sequencePath, 0, codingSchemeDesignatorPath, 0, sequencePath.length);
+        codingSchemeDesignatorPath[sequencePath.length] = null;
+        codingSchemeDesignatorPath[sequencePath.length+1] = Tag.CodingSchemeDesignator;
 		this.valueTag = valueTag;
 	}
 
@@ -79,62 +81,33 @@ public final class BasicCodedEntryAttributeIndex extends AbstractDicomAttributeI
 		return s.replaceAll("[^\\w]", "_");
 	}
 
-	/* (non-Javadoc)
-	 * @see org.nrg.dcm.DicomAttributeIndex#getAttributeName(org.dcm4che2.data.DicomObject)
-	 */
-	public String getAttributeName(final DicomObjectI unused) {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getAttributeName(final Attributes attributes) {
 		if (null == attributeName) {
-			final StringBuilder sb = new StringBuilder();
-			sb.append(getAttributeName(unused, sequencePath[sequencePath.length - 1]));
-			sb.append("[").append(codingSchemeDesignator);
-			sb.append(":v").append(codingSchemeVersion).append("]");
-			attributeName = sb.toString();
+            attributeName = DicomUtils.getAttributeName(attributes, sequencePath[sequencePath.length - 1]) +
+                    "[" + codingSchemeDesignator + ":v" + codingSchemeVersion + "]";
 		}
 		return attributeName;
 	}
 
-	public String getColumnName() {
-		return columnName;
-	}
-
-	/* (non-Javadoc)
-	 * @see org.nrg.dcm.DicomAttributeIndex#getElement(org.dcm4che2.data.DicomObject)
+	/**
+     * {@inheritDoc}
 	 */
-	public DicomElementI getElement(final DicomObjectI doi) {
-	    final Set<DicomElementI> sqs = AbstractDicomAttributeIndex.getElements(doi, sequencePath, 0, new LinkedHashSet<>());
-	    if (sqs.isEmpty()) {
-	        return null;
-	    }
-	    final Set<DicomElementI> ves = Sets.newLinkedHashSet();
-	    for (final DicomElementI sq : sqs) {
-	        for (int i = 0, n = sq.countItems(); i < n; i++) {
-	            final DicomObjectI elem = sq.getDicomObject(i);
-	            if (codingSchemeDesignator.equals(elem.getString(Tag.CodingSchemeDesignator)) &&
-	                    codingSchemeVersion.equals(elem.getString(Tag.CodingSchemeVersion))) {
-	                final DicomElementI ve = elem.get(valueTag);
-	                if (null != ve) {
-	                    ves.add(ve);
-	                }
-	                break;
-	            }
-	        }
-		}
-	    final Iterator<DicomElementI> vesi = ves.iterator();
-	    if (!vesi.hasNext()) {
-	        return null;
-	    }
-	    final DicomElementI ve0 = vesi.next();
-	    if (vesi.hasNext()) {
-	        return new MultipleDicomElement(doi, ve0, Iterators.toArray(vesi, DicomElementI.class));
-	    } else {
-	        return ve0;
-	    }
-	}
-
-	/* (non-Javadoc)
-	 * @see org.nrg.dcm.DicomAttributeIndex#getPath(org.dcm4che2.data.DicomObject)
-	 */
-	public Integer[] getPath(final DicomObjectI unused) {
+	public Integer[] getPath(final Attributes unused) {
 		return Arrays.copyOf(sequencePath, sequencePath.length);
 	}
+
+    @Override
+    public String[] getStrings(final Attributes attributes) {
+        return getNestedContexts(attributes, codingSchemeDesignatorPath).stream()
+                .filter(context ->
+                        codingSchemeDesignator.equals(context.getString(Tag.CodingSchemeDesignator)))
+                .filter(context ->
+                        codingSchemeVersion.equals(context.getString(Tag.CodingSchemeVersion)))
+                .map(context -> DicomUtils.combineValues(context.getStrings(valueTag)))
+                .toArray(String[]::new);
+    }
 }

@@ -9,16 +9,13 @@
 package org.nrg.dcm.xnat;
 
 import com.google.common.collect.ImmutableMap;
+import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Tag;
 import org.dcm4che3.data.VR;
 import org.junit.Test;
-import org.nrg.dicom.mizer.objects.DicomObjectFactory;
-import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.xnat.Files;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.*;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -58,26 +55,26 @@ public class SOPHashDicomFileNamerTest {
 
     @Test
     public void shouldWorkWithFullyPopulatedObject() {
-        final DicomObjectI o = DicomObjectFactory.newInstance();
+        final Attributes a = new Attributes();
         for (final Integer tag : values.keySet()) {
-            o.putString(tag, vrs.get(tag).toString(), values.get(tag));
+            a.setString(tag, vrs.get(tag), values.get(tag));
         }
         assertEquals("StudyID.OT.Study_Description.1.42.20101101.130130." + hashString + ".dcm",
-                new SOPHashDicomFileNamer().makeFileName(o));
+                new SOPHashDicomFileNamer().makeFileName(a));
     }
 
     @Test
     public void shouldWorkWithMissingTags() {
         for (final Integer missingTag : values.keySet()) {
-            final DicomObjectI o = DicomObjectFactory.newInstance();
+            final Attributes o = new Attributes();
             for (final Integer tag : values.keySet()) {
                 if (!tag.equals(missingTag)) {
-                    o.putString(tag, vrs.get(tag).toString(), values.get(tag));
+                    o.setString(tag, vrs.get(tag), values.get(tag));
                 }
             }
             final String name = new SOPHashDicomFileNamer().makeFileName(o);
             assertNotNull(name);
-            assertFalse("".equals(name));
+            assertNotEquals("", name);
             assertEquals(name, Files.toFileNameChars(name));
         }
     }

@@ -10,8 +10,8 @@
 package org.nrg.dcm.id;
 
 import com.google.common.base.Function;
-import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.dcm4che3.data.Attributes;
 
 @Deprecated
-public interface DicomDerivedString extends DicomObjectFunction,Function<DicomObjectI,String> {
+public interface DicomDerivedString extends DicomObjectFunction,Function<Attributes,String> {
 }
