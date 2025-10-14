@@ -128,7 +128,10 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatHdscandataBean.class, imageScanBeanBuilders)
                     .put(XnatIoscandataBean.class, imageScanBeanBuilders)
                     .put(XnatMgscandataBean.class, imageScanBeanBuilders)
-                    .put(XnatMrscandataBean.class, imageScanBeanBuilders)
+                    .put(XnatMrscandataBean.class, new ImmutableMap.Builder<String, BeanBuilder>()
+                            .putAll(imageScanBeanBuilders)
+                            .putAll(MRScanAttributes.getBeanBuilders())
+                            .build())
                     .put(XnatNmscandataBean.class, imageScanBeanBuilders)
                     .put(XnatOpscandataBean.class, imageScanBeanBuilders)
                     .put(XnatOptscandataBean.class, imageScanBeanBuilders)
@@ -140,6 +143,10 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatSrscandataBean.class, imageScanBeanBuilders)
                     .put(XnatSmscandataBean.class, imageScanBeanBuilders)
                     .put(XnatUsscandataBean.class, imageScanBeanBuilders)
+                    .put(XnatXascandataBean.class,  new ImmutableMap.Builder<String, BeanBuilder>()
+                            .putAll(imageScanBeanBuilders)
+                            .putAll(XAScanAttributes.getBeanBuilders())
+                            .build())
                     .put(XnatXcscandataBean.class, imageScanBeanBuilders)
                     .put(XnatXcvscandataBean.class, imageScanBeanBuilders)
                     .put(XnatOtherdicomscandataBean.class, imageScanBeanBuilders)
@@ -299,6 +306,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         } catch (Throwable t) {
             uLog.log("unable to determine frame count for scan " + id, t);
         }
+
         return scan;
     }
 

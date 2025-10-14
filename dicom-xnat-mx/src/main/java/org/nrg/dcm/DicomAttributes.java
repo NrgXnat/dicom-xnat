@@ -43,7 +43,6 @@ public class DicomAttributes {
     CT_TABLE_SPEED = chain("CT_TableSpeed", Tag.TableSpeed, Tag.CTTableDynamicsSequence),
     CT_TOTAL_COLLIMATION_WIDTH = chain("CT_TotalCollimationWidth", Tag.TotalCollimationWidth, Tag.CTAcquisitionDetailsSequence),
 
-
     MR_FLIP_ANGLE = chain("MR_FlipAngle", Tag.FlipAngle, Tag.MRTimingAndRelatedParametersSequence),
     MR_PIXEL_BANDWIDTH = chain("MR_PixelBandwidth", Tag.PixelBandwidth, Tag.MRImagingModifierSequence),
     MR_RECEIVE_COIL_NAME = chain("MR_ReceiveCoilName", Tag.ReceiveCoilName, Tag.MRReceiveCoilSequence),
@@ -64,5 +63,6 @@ public class DicomAttributes {
     PET_RADIOPHARMACEUTICAL               = new FixedDicomAttributeIndex("Radiopharmaceutical", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.Radiopharmaceutical),
     PET_RADIOPHARMACEUTICAL_DOSE          = new FixedDicomAttributeIndex("RadiopharmaceuticalDose", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.RadionuclideTotalDose),
     PET_RADIOPHARMACEUTICAL_STARTDATETIME = new FixedDicomAttributeIndex("RadiopharmaceuticalStartDateTime", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.RadiopharmaceuticalStartDateTime),
-    PET_RADIONUCLIDE_HALFLIFE             = new FixedDicomAttributeIndex("RadionuclideHalfLife", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.RadionuclideHalfLife);
+    PET_RADIONUCLIDE_HALFLIFE             = new FixedDicomAttributeIndex("RadionuclideHalfLife", Tag.RadiopharmaceuticalInformationSequence, 0, Tag.RadionuclideHalfLife),
+    CONTRAST_BOLUS_SEQUENCE = new FixedDicomAttributeIndex("ContrastBolus", Tag.ContrastBolusAgentSequence, 0, Tag.CodeMeaning);
 }

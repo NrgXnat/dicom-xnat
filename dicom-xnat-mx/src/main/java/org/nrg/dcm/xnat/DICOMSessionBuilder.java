@@ -47,6 +47,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.nrg.dcm.NamedAttributes.*;
+import org.nrg.framework.utilities.Reflection;
+
 import static org.nrg.xdat.preferences.HandlePetMr.DEFAULT_EXCLUDED_FIELDS;
 
 /**
@@ -99,6 +101,11 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
     private final File                           fileSetDir;
     private final String                         studyInstanceUID;
     private final String                         project;
+
+    //TODO Remove this once we are no longer injecting the old implementation
+    final static String scanExtensionsPackage = "org.nrg.dcm.xnat.scanBuilder.extensions";
+    final static String sessionExtensionsPackage = "org.nrg.dcm.xnat.sessionBuilder.extensions";
+
 
     private ContextService getContextService() {
         if (contextService == null) {
@@ -589,12 +596,33 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
                     final DICOMScanBuilder scanBuilder = DICOMScanBuilder.fromStore(store, sessionLog,
                             nse.getKey(), nse.getValue(), scanSpec, catalogWriterFactory, useRelativePaths(),
                             scanBeanFactories, scanBeanBuilders, scanTypeAttrs);
-                    session.addScans_scan(scanBuilder.call());
+
+                    XnatImagescandataBean scan = scanBuilder.call();
+
+                    //allow injection of other behavior
+                    Map<String, Object> params = new HashMap<>();
+                    params.put("series",nse.getValue());
+                    params.put("scan", scan);
+                    params.put("scanSpec", scanSpec);
+                    params.put("scanBuilder", scanBuilder);
+                    params.put("store", store);
+                    Reflection.injectDynamicImplementations(scanExtensionsPackage, params);
+
+                    session.addScans_scan(scan);
                 } catch (Throwable t) {
                     log.info("Unable to process scan " + nse.getKey(), t);
                     sessionLog.log("Unable to process scan " + nse.getKey(), t);
                 }
             }
+
+            //allow injection of other behavior
+            Map<String, Object> params = new HashMap<>();
+            params.put("studyInstanceUID",studyInstanceUID);
+            params.put("session", session);
+            params.put("sessionAttrs", sessionAttrs);
+            params.put("store", store);
+            Reflection.injectDynamicImplementations(sessionExtensionsPackage, params);
+
             return session;
         } finally {
             if (sessionLog.hasMessages()) {
