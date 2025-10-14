@@ -95,7 +95,7 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
                 vals.add(new BasicExtAttrValue("parameters/addParam", 
                         String.valueOf(me.getValue()),
                         Collections.singletonMap("name",
-                                String.format(meFormat, me.getKey()))));
+                                meFormat.formatted(me.getKey()))));
             }
         }
         return vals;

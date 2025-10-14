@@ -14,7 +14,7 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.9.3-SNAPSHOT</version>
+        <version>1.10.0-RC-SNAPSHOT</version>
     </parent>
 
     <artifactId>dicom-xnat</artifactId>
@@ -24,8 +24,9 @@
     <url>https://www.xnat.org</url>
 
     <properties>
+    <maven.compiler.release>21</maven.compiler.release>
         <xnat.dicom.version>${project.version}</xnat.dicom.version>
-        <xnat.compiler.version>1.8</xnat.compiler.version>
+        <xnat.compiler.version>21</xnat.compiler.version>
     </properties>
 
     <modules>
