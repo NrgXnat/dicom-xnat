@@ -25,10 +25,6 @@
 
     <dependencies>
         <dependency>
-            <groupId>dcm4che</groupId>
-            <artifactId>dcm4che-core</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.dcm4che</groupId>
             <artifactId>dcm4che-core</artifactId>
         </dependency>
