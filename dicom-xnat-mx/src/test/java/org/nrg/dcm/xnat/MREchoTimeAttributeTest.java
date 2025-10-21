@@ -22,16 +22,14 @@ import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.DicomAttributeIndex;
 
-import static org.nrg.dcm.Attributes.*;
+import static org.nrg.dcm.NamedAttributes.EchoNumbers;
+import static org.nrg.dcm.NamedAttributes.EchoTime;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public class MREchoTimeAttributeTest {
     private List<ExtAttrValue> getValues(final XnatAttrDef def, Map<DicomAttributeIndex,String>...ms) throws ExtAttrException {
         final Iterable<ExtAttrValue> vs = AbstractExtAttrDef.foldl(def, Arrays.asList(ms));
