@@ -16,3 +16,4 @@ rfSessionData
 esSessionData
 rgSessionData
 otherDicomSessionData
+dmsSessionData

@@ -18,3 +18,4 @@ rfScanData
 esScanData
 rgScanData
 otherDicomScanData
+dmsScanData
