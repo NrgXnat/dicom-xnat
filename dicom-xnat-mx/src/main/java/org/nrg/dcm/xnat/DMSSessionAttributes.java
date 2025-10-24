@@ -15,8 +15,8 @@ import org.nrg.dcm.MutableAttrDefs;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-final class DmsSessionAttributes {
-    private DmsSessionAttributes() {}    // no instantiation
+final class DMSSessionAttributes {
+    private DMSSessionAttributes() {}    // no instantiation
     static public AttrDefs get() { return s; }
 
     static final private MutableAttrDefs s = new MutableAttrDefs(ImageSessionAttributes.get());

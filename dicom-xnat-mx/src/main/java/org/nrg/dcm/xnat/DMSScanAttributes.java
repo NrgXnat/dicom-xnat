@@ -15,8 +15,8 @@ import org.nrg.dcm.MutableAttrDefs;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-final class DmsScanAttributes {
-    private DmsScanAttributes() {}  // no instantation
+final class DMSScanAttributes {
+    private DMSScanAttributes() {}  // no instantation
 
     static public AttrDefs get() { return s; }
 

@@ -184,7 +184,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatXascandataBean.class, XAScanAttributes.get())
                     .put(XnatXcscandataBean.class, ImageScanAttributes.get())
                     .put(XnatXcvscandataBean.class, ImageScanAttributes.get())
-                    .put(XnatDmsscandataBean.class, DmsScanAttributes.get())
+                    .put(XnatDmsscandataBean.class, DMSScanAttributes.get())
                     .put(XnatOtherdicomscandataBean.class, ImageScanAttributes.get())
                     .put(XnatXa3dscandataBean.class, ImageScanAttributes.get())
                     .build();
