@@ -27,18 +27,23 @@ final class ESSessionAttributes {
 
     static {
         // Endoscope device information
-        s.add("endoscopeType", Tag.Modality);
+        // CodeValue stores the endoscope type (gastroscope, colonoscope, etc.)
+        s.add("endoscopeType", Tag.CodeValue);
         s.add("endoscopeManufacturer", Tag.Manufacturer);
         s.add("endoscopeModel", Tag.ManufacturerModelName);
 
         // Video recording information
+        // SeriesDescription should contain recording format (NTSC, PAL, HD, FullHD, 4K, other)
         s.add("recordingFormat", Tag.SeriesDescription);
-        s.add("frameRate", Tag.StudyDescription);
+        // ConvolutionKernel is repurposed to store frameRate (numeric value)
+        s.add("frameRate", Tag.ConvolutionKernel);
 
         // Clinical procedure information
-        s.add("procedureName", Tag.StudyDescription);
+        // RequestedProcedureDescription stores the procedure name
+        s.add("procedureName", Tag.RequestedProcedureDescription);
         s.add("clinicalIndication", Tag.StudyComments);
-        s.add("sedationType", Tag.StudyComments);
+        // ImageComments stores sedationType
+        s.add("sedationType", Tag.ImageComments);
 
         // Endoscopy findings
         s.add("findings", Tag.StudyComments);

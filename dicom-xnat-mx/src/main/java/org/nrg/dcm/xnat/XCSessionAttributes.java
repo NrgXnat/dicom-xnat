@@ -31,18 +31,24 @@ final class XCSessionAttributes {
         s.add("cameraModel", Tag.ManufacturerModelName);
 
         // Photography parameters
-        s.add("lensType", Tag.SeriesDescription);
+        // lensType uses CodeMeaning to store macro/standard/telephoto/wide/other
+        s.add("lensType", Tag.CodeMeaning);
+        // focalLength uses ConvolutionKernel to store focal length value
         s.add("focalLength", Tag.ConvolutionKernel);
 
         // Lighting conditions
-        s.add("lightSource", Tag.SeriesDescription);
+        // lightSource uses CodingSchemeDesignator to store natural/LED/halogen/fluorescent/flash/polarized/other
+        s.add("lightSource", Tag.CodingSchemeDesignator);
+        // colorTemperature uses CodeValue
         s.add("colorTemperature", Tag.CodeValue);
 
         // Photography purpose and documentation
-        s.add("imagingPurpose", Tag.SeriesDescription);
+        // imagingPurpose uses CodingSchemeVersion for purpose classification
+        s.add("imagingPurpose", Tag.CodingSchemeVersion);
         s.add("bodyPart", Tag.BodyPartExamined);
         s.add("clinicalIndication", Tag.StudyComments);
         s.add("observations", Tag.StudyComments);
-        s.add("standardizationLevel", Tag.StudyDescription);
+        // standardizationLevel uses SeriesComments to store standardization info
+        s.add("standardizationLevel", Tag.SeriesDescription);
     }
 }
