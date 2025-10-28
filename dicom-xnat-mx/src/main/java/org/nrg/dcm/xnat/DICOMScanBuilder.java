@@ -38,6 +38,7 @@ import org.nrg.util.FileURIOpener;
 import org.nrg.xdat.bean.CatDcmcatalogBean;
 import org.nrg.xdat.bean.XnatCrscandataBean;
 import org.nrg.xdat.bean.XnatCtscandataBean;
+import org.nrg.xdat.bean.XnatDmsscandataBean;
 import org.nrg.xdat.bean.XnatDx3dcraniofacialscandataBean;
 import org.nrg.xdat.bean.XnatDxscandataBean;
 import org.nrg.xdat.bean.XnatEcgscandataBean;
@@ -149,6 +150,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                             .build())
                     .put(XnatXcscandataBean.class, imageScanBeanBuilders)
                     .put(XnatXcvscandataBean.class, imageScanBeanBuilders)
+                    .put(XnatDmsscandataBean.class, imageScanBeanBuilders)
                     .put(XnatOtherdicomscandataBean.class, imageScanBeanBuilders)
                     .build();
 
@@ -182,6 +184,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatXascandataBean.class, XAScanAttributes.get())
                     .put(XnatXcscandataBean.class, XCScanAttributes.get())
                     .put(XnatXcvscandataBean.class, ImageScanAttributes.get())
+                    .put(XnatDmsscandataBean.class, DMSScanAttributes.get())
                     .put(XnatOtherdicomscandataBean.class, ImageScanAttributes.get())
                     .put(XnatXa3dscandataBean.class, ImageScanAttributes.get())
                     .build();

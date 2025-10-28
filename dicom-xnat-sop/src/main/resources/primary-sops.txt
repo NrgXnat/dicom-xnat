@@ -34,3 +34,4 @@ XRayRadiofluoroscopicImageStorage
 TwelveLeadECGWaveformStorage
 VLWholeSlideMicroscopyImageStorage
 VLMicroscopicImageStorage
+DermoscopyImageStorage
