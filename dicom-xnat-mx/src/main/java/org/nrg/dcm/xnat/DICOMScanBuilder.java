@@ -94,6 +94,16 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import org.nrg.dcm.xnat.CTScanAttributes;
+import org.nrg.dcm.xnat.DMSScanAttributes;
+import org.nrg.dcm.xnat.ESScanAttributes;
+import org.nrg.dcm.xnat.ImageScanAttributes;
+import org.nrg.dcm.xnat.MRScanAttributes;
+import org.nrg.dcm.xnat.OPTScanAttributes;
+import org.nrg.dcm.xnat.PETScanAttributes;
+import org.nrg.dcm.xnat.XAScanAttributes;
+import org.nrg.dcm.xnat.XCScanAttributes;
+
 import static org.nrg.dcm.Attributes.Modality;
 import static org.nrg.dcm.Attributes.SOPClassUID;
 import static org.nrg.dcm.Attributes.SeriesInstanceUID;
