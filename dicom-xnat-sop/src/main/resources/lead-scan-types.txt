@@ -19,3 +19,6 @@ esScanData
 rgScanData
 otherDicomScanData
 dmsScanData
+cfmScanData
+paScanData
+annScanData

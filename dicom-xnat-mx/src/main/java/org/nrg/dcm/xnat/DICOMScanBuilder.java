@@ -36,6 +36,8 @@ import org.nrg.ulog.FileMicroLogFactory;
 import org.nrg.ulog.MicroLog;
 import org.nrg.util.FileURIOpener;
 import org.nrg.xdat.bean.CatDcmcatalogBean;
+import org.nrg.xdat.bean.XnatAnnscandataBean;
+import org.nrg.xdat.bean.XnatCfmscandataBean;
 import org.nrg.xdat.bean.XnatCrscandataBean;
 import org.nrg.xdat.bean.XnatCtscandataBean;
 import org.nrg.xdat.bean.XnatDmsscandataBean;
@@ -56,6 +58,7 @@ import org.nrg.xdat.bean.XnatNmscandataBean;
 import org.nrg.xdat.bean.XnatOpscandataBean;
 import org.nrg.xdat.bean.XnatOptscandataBean;
 import org.nrg.xdat.bean.XnatOtherdicomscandataBean;
+import org.nrg.xdat.bean.XnatPascandataBean;
 import org.nrg.xdat.bean.XnatPetscandataBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
 import org.nrg.xdat.bean.XnatRfscandataBean;
@@ -161,6 +164,9 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatXcscandataBean.class, imageScanBeanBuilders)
                     .put(XnatXcvscandataBean.class, imageScanBeanBuilders)
                     .put(XnatDmsscandataBean.class, imageScanBeanBuilders)
+                    .put(XnatCfmscandataBean.class, imageScanBeanBuilders)
+                    .put(XnatPascandataBean.class, imageScanBeanBuilders)
+                    .put(XnatAnnscandataBean.class, imageScanBeanBuilders)
                     .put(XnatOtherdicomscandataBean.class, imageScanBeanBuilders)
                     .build();
 
@@ -195,6 +201,9 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatXcscandataBean.class, XCScanAttributes.get())
                     .put(XnatXcvscandataBean.class, ImageScanAttributes.get())
                     .put(XnatDmsscandataBean.class, DMSScanAttributes.get())
+                    .put(XnatCfmscandataBean.class, CFMScanAttributes.get())
+                    .put(XnatPascandataBean.class, PAScanAttributes.get())
+                    .put(XnatAnnscandataBean.class, ANNScanAttributes.get())
                     .put(XnatOtherdicomscandataBean.class, ImageScanAttributes.get())
                     .put(XnatXa3dscandataBean.class, ImageScanAttributes.get())
                     .build();

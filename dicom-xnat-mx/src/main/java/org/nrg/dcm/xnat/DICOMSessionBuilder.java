@@ -225,6 +225,12 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         sessionTypeAttrs.put(XnatDmssessiondataBean.class, DMSSessionAttributes.get());
         sessionBeanBuilders.put(XnatDmssessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
+        sessionTypeAttrs.put(XnatCfmsessiondataBean.class, CFMSessionAttributes.get());
+        sessionBeanBuilders.put(XnatCfmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatPasessiondataBean.class, PASessionAttributes.get());
+        sessionBeanBuilders.put(XnatPasessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
         try {
             Map<String, DICOMImageSessionAttributes> attrs;
             if (contextService != null && (attrs = contextService.getBeansOfType(DICOMImageSessionAttributes.class)) != null) {

@@ -17,3 +17,5 @@ esSessionData
 rgSessionData
 otherDicomSessionData
 dmsSessionData
+cfmSessionData
+paSessionData
