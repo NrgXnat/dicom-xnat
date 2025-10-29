@@ -19,3 +19,8 @@ otherDicomSessionData
 dmsSessionData
 cfmSessionData
 paSessionData
+annSessionData
+emgSessionData
+eogSessionData
+respSessionData
+posSessionData

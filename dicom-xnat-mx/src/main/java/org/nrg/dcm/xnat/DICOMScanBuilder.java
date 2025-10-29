@@ -44,6 +44,8 @@ import org.nrg.xdat.bean.XnatDmsscandataBean;
 import org.nrg.xdat.bean.XnatDx3dcraniofacialscandataBean;
 import org.nrg.xdat.bean.XnatDxscandataBean;
 import org.nrg.xdat.bean.XnatEcgscandataBean;
+import org.nrg.xdat.bean.XnatEmgscandataBean;
+import org.nrg.xdat.bean.XnatEogscandataBean;
 import org.nrg.xdat.bean.XnatEpsscandataBean;
 import org.nrg.xdat.bean.XnatEsscandataBean;
 import org.nrg.xdat.bean.XnatEsvscandataBean;
@@ -60,7 +62,9 @@ import org.nrg.xdat.bean.XnatOptscandataBean;
 import org.nrg.xdat.bean.XnatOtherdicomscandataBean;
 import org.nrg.xdat.bean.XnatPascandataBean;
 import org.nrg.xdat.bean.XnatPetscandataBean;
+import org.nrg.xdat.bean.XnatPosscandataBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
+import org.nrg.xdat.bean.XnatRespscandataBean;
 import org.nrg.xdat.bean.XnatRfscandataBean;
 import org.nrg.xdat.bean.XnatRtimagescandataBean;
 import org.nrg.xdat.bean.XnatScscandataBean;
@@ -203,6 +207,10 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatDmsscandataBean.class, DMSScanAttributes.get())
                     .put(XnatCfmscandataBean.class, CFMScanAttributes.get())
                     .put(XnatPascandataBean.class, PAScanAttributes.get())
+                    .put(XnatEmgscandataBean.class, EMGScanAttributes.get())
+                    .put(XnatEogscandataBean.class, EOGScanAttributes.get())
+                    .put(XnatRespscandataBean.class, RESPScanAttributes.get())
+                    .put(XnatPosscandataBean.class, POSScanAttributes.get())
                     .put(XnatAnnscandataBean.class, ANNScanAttributes.get())
                     .put(XnatOtherdicomscandataBean.class, ImageScanAttributes.get())
                     .put(XnatXa3dscandataBean.class, ImageScanAttributes.get())

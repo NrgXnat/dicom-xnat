@@ -38,3 +38,7 @@ DermoscopyImageStorage
 ConfocalMicroscopyImageStorage
 PhotoacousticImageStorage
 MicroscopyBulkSimpleAnnotationStorage
+ElectromyogramWaveformStorage
+ElectroocularWaveformStorage
+RespiratoryWaveformStorage
+BodyPositionWaveformStorage

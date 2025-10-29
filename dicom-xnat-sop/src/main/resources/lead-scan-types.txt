@@ -22,3 +22,7 @@ dmsScanData
 cfmScanData
 paScanData
 annScanData
+emgScanData
+eogScanData
+respScanData
+posScanData
