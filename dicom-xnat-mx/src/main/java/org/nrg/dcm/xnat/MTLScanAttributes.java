@@ -1,0 +1,41 @@
+/*
+ * dicom-xnat-mx: org.nrg.dcm.xnat.MTLScanAttributes
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+package org.nrg.dcm.xnat;
+
+import org.dcm4che2.data.Tag;
+import org.nrg.dcm.AttrDefs;
+import org.nrg.dcm.MutableAttrDefs;
+
+/**
+ * DICOM to XNAT attribute mappings for MTL (Material Library Storage) scan data.
+ * Maps 3D material library-level DICOM attributes to XNAT scan properties.
+ *
+ * @author XNAT Development Team
+ */
+final class MTLScanAttributes {
+    private MTLScanAttributes() {}    // no instantiation
+
+    static public AttrDefs get() { return s; }
+
+    static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
+
+    static {
+        // Material library information
+        s.add("libraryName", Tag.SeriesDescription);
+        s.add("libraryType", Tag.Modality);
+
+        // Material and texture information
+        s.add("materialCount", Tag.ImageComments);
+        s.add("textureCount", Tag.NumberOfFrames);
+
+        // File and encoding metadata
+        s.add("fileFormat", Tag.MIMETypeOfEncapsulatedDocument);
+        s.add("libraryDescription", Tag.StudyComments);
+    }
+}

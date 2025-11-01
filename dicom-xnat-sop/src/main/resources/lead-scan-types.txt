@@ -26,3 +26,5 @@ emgScanData
 eogScanData
 respScanData
 posScanData
+objScanData
+mtlScanData

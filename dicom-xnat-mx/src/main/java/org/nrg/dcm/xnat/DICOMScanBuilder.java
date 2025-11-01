@@ -63,6 +63,8 @@ import org.nrg.xdat.bean.XnatOtherdicomscandataBean;
 import org.nrg.xdat.bean.XnatPascandataBean;
 import org.nrg.xdat.bean.XnatPetscandataBean;
 import org.nrg.xdat.bean.XnatPosscandataBean;
+import org.nrg.xdat.bean.XnatObjscandataBean;
+import org.nrg.xdat.bean.XnatMtlscandataBean;
 import org.nrg.xdat.bean.XnatResourcecatalogBean;
 import org.nrg.xdat.bean.XnatRespscandataBean;
 import org.nrg.xdat.bean.XnatRfscandataBean;
@@ -211,6 +213,8 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
                     .put(XnatEogscandataBean.class, EOGScanAttributes.get())
                     .put(XnatRespscandataBean.class, RESPScanAttributes.get())
                     .put(XnatPosscandataBean.class, POSScanAttributes.get())
+                    .put(XnatObjscandataBean.class, OBJScanAttributes.get())
+                    .put(XnatMtlscandataBean.class, MTLScanAttributes.get())
                     .put(XnatAnnscandataBean.class, ANNScanAttributes.get())
                     .put(XnatOtherdicomscandataBean.class, ImageScanAttributes.get())
                     .put(XnatXa3dscandataBean.class, ImageScanAttributes.get())

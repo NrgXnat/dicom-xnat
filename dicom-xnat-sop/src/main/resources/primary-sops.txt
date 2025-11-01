@@ -42,3 +42,5 @@ ElectromyogramWaveformStorage
 ElectroocularWaveformStorage
 RespiratoryWaveformStorage
 BodyPositionWaveformStorage
+EncapsulatedObjStorage
+MaterialLibraryStorage
