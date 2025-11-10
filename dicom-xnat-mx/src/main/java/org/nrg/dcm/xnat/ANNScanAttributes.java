@@ -8,16 +8,19 @@
  */
 package org.nrg.dcm.xnat;
 
-import org.dcm4che2.data.Tag;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * DICOM to XNAT attribute mappings for ANN (Microscopy Bulk Simple Annotation) scan data.
  * Maps annotation-level DICOM attributes to XNAT scan properties for microscopy annotations.
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
  *
- * @author XNAT Development Team
+ * Released under the Simplified BSD.
  */
+
 final class ANNScanAttributes {
     private ANNScanAttributes() {}    // no instantiation
 
