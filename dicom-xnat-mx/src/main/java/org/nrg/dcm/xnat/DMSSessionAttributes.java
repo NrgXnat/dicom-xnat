@@ -8,16 +8,16 @@
  */
 package org.nrg.dcm.xnat;
 
+import org.dcm4che2.data.Tag;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
-/**
- * @author Kevin A. Archie <karchie@wustl.edu>
- *
- */
 final class DMSSessionAttributes {
-    private DMSSessionAttributes() {}    // no instantiation
+    private DMSSessionAttributes() {}
     static public AttrDefs get() { return s; }
 
     static final private MutableAttrDefs s = new MutableAttrDefs(ImageSessionAttributes.get());
+
+    static {
+    }
 }

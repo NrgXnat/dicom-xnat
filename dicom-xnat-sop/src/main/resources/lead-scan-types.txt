@@ -17,5 +17,16 @@ gmScanData
 rfScanData
 esScanData
 rgScanData
-otherDicomScanData
 dmsScanData
+cfmScanData
+paScanData
+ecgScanData
+annScanData
+emgScanData
+eogScanData
+respScanData
+posScanData
+objScanData
+mtlScanData
+eegScanData
+otherDicomScanData

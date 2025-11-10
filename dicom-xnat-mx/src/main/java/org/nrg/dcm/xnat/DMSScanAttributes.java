@@ -12,9 +12,12 @@ import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
 final class DMSScanAttributes {
-    private DMSScanAttributes() {}  // no instantation
+    private DMSScanAttributes() {}
 
     static public AttrDefs get() { return s; }
 
     static final private MutableAttrDefs s = new MutableAttrDefs(ImageScanAttributes.get());
+
+    static {
+    }
 }
