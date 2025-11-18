@@ -18,9 +18,13 @@ import org.nrg.xdat.bean.XnatOtherdicomscandataBean;
  *
  */
 public class DefaultXnatImagescandataBeanFactory extends XnatImagescandataBeanFactory {
+
     @Override
     public XnatImagescandataBean create(Series series, DicomMetadataStore store) {
         final String scanSOPClass = SOPModel.getScanType(series.getSOPClasses());
+        if (scanSOPClass == null) {
+            return new XnatOtherdicomscandataBean();
+        }
         try {
             return XnatClassMapping.forBaseClass(XnatImagescandataBean.class).create(scanSOPClass);
         } catch (InstantiationException | IllegalAccessException e) {
