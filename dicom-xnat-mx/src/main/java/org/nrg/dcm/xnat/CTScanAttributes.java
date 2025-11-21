@@ -8,10 +8,13 @@
  */
 package org.nrg.dcm.xnat;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
+import com.gs.collections.impl.tuple.AbstractImmutableEntry;
+import org.apache.commons.lang.StringUtils;
 import org.dcm4che2.data.Tag;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrValue;
@@ -20,6 +23,7 @@ import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.dcm.xnat.XnatAttrDef;
 import org.nrg.session.BeanBuilder;
+import org.nrg.xdat.bean.XnatContrastbolusv2Bean;
 import org.nrg.xdat.bean.XnatCtscandataFocalspotBean;
 import org.nrg.xdat.bean.base.BaseElement;
 
@@ -62,6 +66,8 @@ final class CTScanAttributes {
         s.add("parameters/filter", CT_FILTER_TYPE);
         s.add("parameters/generatorPower", Tag.GeneratorPower);
         s.add("parameters/focalSpots/focalSpot", CT_FOCAL_SPOTS);	// requires additional processing from bean builder
+        s.add("contrasts/contrastBolusV2", Tag.ContrastBolusAgent);
+        s.add("contrasts/contrastBolusV2", CONTRAST_BOLUS_SEQUENCE);
         s.add("parameters/convolutionKernel", CT_CONVOLUTION_KERNEL);
         s.add("parameters/collimationWidth/single", CT_SINGLE_COLLIMATION_WIDTH);
         s.add("parameters/collimationWidth/total", CT_TOTAL_COLLIMATION_WIDTH);
@@ -96,7 +102,27 @@ final class CTScanAttributes {
         }
     };
 
-    private final static Map<String,BeanBuilder> beanBuilders = ImmutableMap.of(FOCAL_SPOTS, focalSpotsBeanBuilder);
+    private final static String CONTRAST_BOLUS = "contrasts/contrastBolusV2";
+    private final static BeanBuilder contrastBolusBeanBuilder = new BeanBuilder() {
+        public Collection<BaseElement> buildBeans(final ExtAttrValue contrastBolusValue) throws ConversionFailureException {
+            final Collection<BaseElement> beans = new ArrayList<>();
+            String contrastBolus = contrastBolusValue.getText();
+            if(StringUtils.endsWith(contrastBolus, "-text")){
+                contrastBolus = StringUtils.stripEnd(contrastBolus,"-text");
+            }
+            if (null == contrastBolus || nullValues.contains(contrastBolus)) {
+                return beans;
+            }
+            final XnatContrastbolusv2Bean contrastBolusBean = new XnatContrastbolusv2Bean();
+            contrastBolusBean.setAgent(contrastBolus);
+            beans.add(contrastBolusBean);
+            return beans;
+        }
+    };
+
+    private final static Map<String,BeanBuilder> beanBuilders = ImmutableMap.ofEntries(
+            new AbstractImmutableEntry<>(FOCAL_SPOTS, focalSpotsBeanBuilder),
+            new AbstractImmutableEntry<>(CONTRAST_BOLUS, contrastBolusBeanBuilder));
 
     public final static Map<String,BeanBuilder> getBeanBuilders() { return beanBuilders; }
 }
