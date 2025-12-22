@@ -26,10 +26,6 @@ import java.util.stream.Collectors;
 
 import static org.nrg.dcm.NamedAttributes.StudyInstanceUID;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessiondataBeanFactory {
     private final DicomAttributeIndex attribute;
     private final Map<String,Class<? extends XnatImagesessiondataBean>> classes;
@@ -64,8 +60,8 @@ public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessio
         }
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.xnat.XnatImagesessiondataBeanFactory#create(org.nrg.dcm.DicomMetadataStore, java.lang.String)
+    /**
+     * {@inheritDoc}
      */
     @Override
     public XnatImagesessiondataBean create(DicomMetadataStore store, String studyInstanceUID) {

@@ -15,11 +15,18 @@ import com.google.common.collect.SetMultimap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.dcm4che3.data.Attributes;
-import org.nrg.attr.*;
+import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.ExtAttrDef;
+import org.nrg.attr.ExtAttrValue;
+import org.nrg.attr.NoUniqueValueException;
+import org.nrg.attr.Utils;
 import org.nrg.dcm.AttrAdapter;
 import org.nrg.dcm.AttrDefs;
+import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.DicomMetadataStore;
+import org.nrg.dcm.EnumeratedMetadataStore;
 import org.nrg.dcm.MutableAttrDefs;
-import org.nrg.dcm.*;
+import org.nrg.dcm.SOPModel;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.ContainsAssignmentRule;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef.EqualsRule;
 import org.nrg.dcm.xnat.services.DicomMappingService;
@@ -33,15 +40,53 @@ import org.nrg.sl4fj.PrintWriterLogger;
 import org.nrg.ulog.MicroLog;
 import org.nrg.util.FileURIOpener;
 import org.nrg.xdat.XDAT;
-import org.nrg.xdat.bean.*;
+import org.nrg.xdat.bean.XnatCrsessiondataBean;
+import org.nrg.xdat.bean.XnatCtsessiondataBean;
+import org.nrg.xdat.bean.XnatDxsessiondataBean;
+import org.nrg.xdat.bean.XnatExperimentdataFieldBean;
+import org.nrg.xdat.bean.XnatGmsessiondataBean;
+import org.nrg.xdat.bean.XnatImagescandataBean;
+import org.nrg.xdat.bean.XnatImagesessiondataBean;
+import org.nrg.xdat.bean.XnatMgsessiondataBean;
+import org.nrg.xdat.bean.XnatMrsessiondataBean;
+import org.nrg.xdat.bean.XnatNmsessiondataBean;
+import org.nrg.xdat.bean.XnatOptsessiondataBean;
+import org.nrg.xdat.bean.XnatOtherdicomsessiondataBean;
+import org.nrg.xdat.bean.XnatPetmrsessiondataBean;
+import org.nrg.xdat.bean.XnatPetsessiondataBean;
+import org.nrg.xdat.bean.XnatRfsessiondataBean;
+import org.nrg.xdat.bean.XnatRtsessiondataBean;
+import org.nrg.xdat.bean.XnatSmsessiondataBean;
+import org.nrg.xdat.bean.XnatSrsessiondataBean;
+import org.nrg.xdat.bean.XnatUssessiondataBean;
+import org.nrg.xdat.bean.XnatXa3dsessiondataBean;
+import org.nrg.xdat.bean.XnatXasessiondataBean;
 import org.nrg.xdat.bean.base.BaseElement;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
-import java.io.*;
+import java.io.Closeable;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.Writer;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -302,7 +347,13 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         super(fileSetDir, fileSetDir.getPath(), writer, new File(fileSetDir.getPath() + XML_SUFFIX));
 
         // Parse out project
-        this.project = Iterables.tryFind(Iterables.transform(sessionAttrDefs, XnatAttrDef.ATTR_TO_CONSTANT_FN), PROJECT_ATTRIBUTE_PREDICATE).or(EMPTY_PROJECT_ATTRIBUTE).getValue();
+        this.project = sessionAttrDefs.stream()
+                .map(XnatAttrDef.ATTR_TO_CONSTANT_FN)
+                .filter(c -> c != null)
+                .filter(PROJECT_ATTRIBUTE_PREDICATE)
+                .findFirst()
+                .orElse(EMPTY_PROJECT_ATTRIBUTE)
+                .getValue();
         this.ALL_TAGS = setBeanFactoriesBuildersAttrsAndTags();
         this.store = store == null ? getStore(fileSetDir, getTags(sessionAttrDefs, scanAttrDefs), function) : store;
         this.studyInstanceUID = getStudyInstanceUID(this.store);
@@ -484,9 +535,8 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         excludedFields.addAll(fields);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.util.concurrent.Callable#call()
+    /**
+     * {@inheritDoc}
      */
     public XnatImagesessiondataBean call() throws IOException,NoUniqueSessionException,SQLException {
         log.info("Building session for {}", studyInstanceUID);

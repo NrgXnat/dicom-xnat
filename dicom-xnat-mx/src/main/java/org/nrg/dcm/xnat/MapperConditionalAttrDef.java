@@ -8,20 +8,17 @@
  */
 package org.nrg.dcm.xnat;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.attr.NoUniqueValueException;
 import org.nrg.dcm.DicomAttributeIndex;
 
-import com.google.common.base.Function;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class MapperConditionalAttrDef extends AbstractConditionalAttrDef<String> {
     private final Function<String,String> mapper;
 
@@ -37,19 +34,19 @@ public class MapperConditionalAttrDef extends AbstractConditionalAttrDef<String>
         this.mapper = mapper;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
+    /**
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+    @Override
+    public Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
         return applyString(a);
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+
+    /**
+     * {@inheritDoc}
      */
-    public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+    @Override
+    public String accumulate(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
             throws ExtAttrException {
         String v = null;
         for (final Rule rule : this) {
@@ -67,13 +64,21 @@ public class MapperConditionalAttrDef extends AbstractConditionalAttrDef<String>
         } else if (a == null || a.equals(v)) {
             return v;
         } else {
-            throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
+            throw new NoUniqueValueException(getName(), List.of(a, v));
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+    /**
+     * {@inheritDoc}
      */
-    public String start() { return null; }
+    @Override
+    public String combine(final String a1, final String a2) throws NoUniqueValueException {
+        return combineUnique(a1, a2);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String identity() { return null; }
 }

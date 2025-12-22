@@ -9,7 +9,8 @@
 
 package org.nrg.dcm.id;
 
-import com.google.common.base.Function;
+import java.util.function.Function;
+
 import org.dcm4che3.data.Attributes;
 
 @Deprecated

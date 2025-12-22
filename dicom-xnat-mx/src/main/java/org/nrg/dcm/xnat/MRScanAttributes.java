@@ -8,11 +8,15 @@
  */
 package org.nrg.dcm.xnat;
 
-import org.dcm4che3.data.Tag;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import org.apache.commons.lang3.StringUtils;
+import static org.nrg.dcm.DicomAttributes.*;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+
+import org.apache.commons.lang3.StringUtils;
+import org.dcm4che3.data.Tag;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.AttrDefs;
@@ -21,16 +25,8 @@ import org.nrg.session.BeanBuilder;
 import org.nrg.xdat.bean.XnatContrastbolusv2Bean;
 import org.nrg.xdat.bean.base.BaseElement;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
-
-import static org.nrg.dcm.DicomAttributes.*;
-
 /**
  * mrScanData attributes
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 class MRScanAttributes {
     private MRScanAttributes() {} // no instantiation
@@ -65,7 +61,7 @@ class MRScanAttributes {
         s.add("parameters/diffusion/anisotropyType", MR_DIFF_ANISOTROPY_TYPE);
     }
 
-    private final static Set<String> nullValues = ImmutableSet.of("", "null");
+    private final static Set<String> nullValues = Set.of("", "null");
 
     private final static String CONTRAST_BOLUS = "contrasts/contrastBolusV2";
     private final static BeanBuilder contrastBolusBeanBuilder = new BeanBuilder() {
@@ -84,7 +80,7 @@ class MRScanAttributes {
             return beans;
         }
     };
-    private final static Map<String,BeanBuilder> beanBuilders = ImmutableMap.of(CONTRAST_BOLUS, contrastBolusBeanBuilder);
+    private final static Map<String,BeanBuilder> beanBuilders = Map.of(CONTRAST_BOLUS, contrastBolusBeanBuilder);
 
     public final static Map<String,BeanBuilder> getBeanBuilders() { return beanBuilders; }
 

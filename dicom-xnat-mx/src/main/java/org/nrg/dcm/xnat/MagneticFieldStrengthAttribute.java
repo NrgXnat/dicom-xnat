@@ -17,9 +17,6 @@ import org.nrg.dcm.xnat.XnatAttrDef.Real;
  * Corrects common problems in MR magnetic field strength:
  *  * some scanners use Gauss instead of Tesla
  *  * rounds to nearest 0.5 T
- *  
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public final class MagneticFieldStrengthAttribute
 extends Real implements XnatAttrDef {
@@ -49,24 +46,11 @@ extends Real implements XnatAttrDef {
         return Math.round(f*2.0)/2.0;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.RealExtAttrDef#valueOf(java.lang.String)
+    /**
+     * {@inheritDoc}
      */
     @Override
     public Double valueOf(final String s) {
-        return roundToHalf(degauss(Double.valueOf(s)));
+        return roundToHalf(degauss(Double.parseDouble(s)));
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
-     * 
-     * Another in-principle-unnecessary redefinition to avoid AbstractMethodError.
-     *
-    @Override
-    public Iterable<ExtAttrValue> apply(final Double d) throws ExtAttrException {
-        return super.apply(d);
-    }
-    */
 }

@@ -10,9 +10,12 @@ package org.nrg.dcm.xnat;
 
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-import org.nrg.attr.AbstractExtAttrDef;
+import org.nrg.attr.EvaluableAttrDef;
 import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.DicomAttributeIndex;
@@ -23,20 +26,20 @@ import junit.framework.TestCase;
 
 
 public class LabelAttrDefTest extends TestCase {
-    private String getValText(final XnatAttrDef def, Map<DicomAttributeIndex,String> m) throws ExtAttrException {
-        final Iterable<ExtAttrValue> vs = AbstractExtAttrDef.foldl(def, Collections.singletonList(m));
-        final Iterator<ExtAttrValue> vsi = vs.iterator();
-        assertTrue(vsi.hasNext());
-        final ExtAttrValue v = vsi.next();
-        assertFalse(vsi.hasNext());
-        return v.getText();
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private String getValText(final EvaluableAttrDef def, Map<DicomAttributeIndex,String> m) throws ExtAttrException {
+        final List<ExtAttrValue> vs = def.reduce(Stream.of(m))
+                .map(ExtAttrValue.class::cast)
+                .toList();
+        assertEquals(1, vs.size());
+        return vs.getFirst().getText();
     }
 
     /**
      * Test method for {@link org.nrg.dcm.xnat.LabelAttrDef#convertText(java.util.Map)}.
      */
     public void testConvertTextMapOfIntegerString() throws Exception {
-        final XnatAttrDef def = LabelAttrDef.wrap(new XnatAttrDef.Text("test", StudyDescription));
+        var def = LabelAttrDef.wrap(new XnatAttrDef.Text("test", StudyDescription));
 
         assertEquals("value_with_underscores", getValText(def, Collections.singletonMap(StudyDescription, "value_with_underscores")));
         assertEquals("value-with-hyphens", getValText(def, Collections.singletonMap(StudyDescription, "value-with-hyphens")));

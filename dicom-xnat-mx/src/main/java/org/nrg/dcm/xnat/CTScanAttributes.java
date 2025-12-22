@@ -8,10 +8,11 @@
  */
 package org.nrg.dcm.xnat;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
-import com.gs.collections.impl.tuple.AbstractImmutableEntry;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+
 import org.apache.commons.lang3.StringUtils;
 import org.dcm4che3.data.Tag;
 import org.nrg.attr.ConversionFailureException;
@@ -23,11 +24,6 @@ import org.nrg.session.BeanBuilder;
 import org.nrg.xdat.bean.XnatContrastbolusv2Bean;
 import org.nrg.xdat.bean.XnatCtscandataFocalspotBean;
 import org.nrg.xdat.bean.base.BaseElement;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
 
 import static org.nrg.dcm.DicomAttributes.CONTRAST_BOLUS_SEQUENCE;
 import static org.nrg.dcm.DicomAttributes.CT_CONVOLUTION_KERNEL;
@@ -50,10 +46,6 @@ import static org.nrg.dcm.DicomAttributes.CT_TOTAL_COLLIMATION_WIDTH;
 import static org.nrg.dcm.DicomAttributes.RESCALE_INTERCEPT;
 import static org.nrg.dcm.DicomAttributes.RESCALE_SLOPE;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 final class CTScanAttributes {
     private CTScanAttributes() {} // no instantiation
 
@@ -98,14 +90,14 @@ final class CTScanAttributes {
         s.add(new ImageFOVAttribute("parameters/fov"));
     }
 
-    private final static Set<String> nullValues = ImmutableSet.of("", "null");
+    private final static Set<String> nullValues = Set.of("", "null");
 
     private final static String FOCAL_SPOTS = "parameters/focalSpots/focalSpot";
     private final static BeanBuilder focalSpotsBeanBuilder = new BeanBuilder() {
         private final static String FOCAL_SPOT_SEPARATOR = "\\\\";
         public Collection<BaseElement> buildBeans(final ExtAttrValue focalSpotsValue)
         throws ConversionFailureException {
-            final Collection<BaseElement> beans = Lists.newArrayList();
+            final Collection<BaseElement> beans = new ArrayList<>();
             final String focalSpots = focalSpotsValue.getText();
             if (null == focalSpots || nullValues.contains(focalSpots)) {
                 return beans;
@@ -137,9 +129,9 @@ final class CTScanAttributes {
         }
     };
 
-    private final static Map<String,BeanBuilder> beanBuilders = ImmutableMap.ofEntries(
-            new AbstractImmutableEntry<>(FOCAL_SPOTS, focalSpotsBeanBuilder),
-            new AbstractImmutableEntry<>(CONTRAST_BOLUS, contrastBolusBeanBuilder));
+    private final static Map<String,BeanBuilder> beanBuilders = Map.ofEntries(
+            Map.entry(FOCAL_SPOTS, focalSpotsBeanBuilder),
+            Map.entry(CONTRAST_BOLUS, contrastBolusBeanBuilder));
 
     public final static Map<String,BeanBuilder> getBeanBuilders() { return beanBuilders; }
 }

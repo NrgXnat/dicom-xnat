@@ -80,7 +80,6 @@ import java.net.URI;
 import java.sql.SQLException;
 import java.util.AbstractMap;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -107,7 +106,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
     private final        List<XnatImagescandataBeanFactory>                                    scanBeanFactories     = new ArrayList<>();
     private final        Map<Class<? extends XnatImagescandataBean>, Map<String, BeanBuilder>> scanBeanBuilders;
     private final        Map<Class<? extends XnatImagescandataBean>, AttrDefs>                 scanTypeAttrs;
-    private static final List<DicomAttributeIndex>                                             ATTRIBUTES            = Arrays.asList(SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality);
+    private static final List<DicomAttributeIndex>                                             ATTRIBUTES            = List.of(SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality);
     private final static Map<String, BeanBuilder>                                              imageScanBeanBuilders = new HashMap<>();
 
     private final static ImmutableMap<Class<? extends XnatImagescandataBean>, Map<String, BeanBuilder>> defaultScanBeanBuilders =
@@ -484,7 +483,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         final Set<DicomAttributeIndex> attrs = new LinkedHashSet<>(getNativeTypeAttrs(defaultScanTypeAttrs));
         attrs.addAll(ImageFileAttributes.get().getNativeAttrs());
         attrs.addAll(CatalogAttributes.get().getNativeAttrs());
-        attrs.addAll(Arrays.asList(SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality));
+        attrs.addAll(List.of(SeriesInstanceUID, SeriesNumber, SOPClassUID, Modality));
         try (final DicomMetadataStore store = EnumeratedMetadataStore.createHSQLDBBacked(attrs, FileURIOpener.getInstance())) {
             store.add(Collections.singletonList(scanDir.toURI()));
             return fromScanDirectory(store, log, scanID, catalogWriterFactory, useRelativePath, null, defaultScanBeanBuilders, defaultScanTypeAttrs).call();

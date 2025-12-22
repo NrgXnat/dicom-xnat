@@ -9,16 +9,15 @@
 
 package org.nrg.dcm.id;
 
-import com.google.common.base.Strings;
+import java.util.SortedSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.dcm4che3.data.Attributes;
 import org.dcm4che3.util.TagUtils;
 import org.nrg.framework.utilities.SortedSets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.SortedSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Deprecated
 public final class PatternDicomIdentifier implements DicomDerivedString {
@@ -46,7 +45,7 @@ public final class PatternDicomIdentifier implements DicomDerivedString {
     @Override
     public String apply(final Attributes attributes) {
         final String v = attributes.getString(tag);
-        if (Strings.isNullOrEmpty(v)) {
+        if (v == null || v.isEmpty()) {
             logger.trace("no match to {}: null or empty tag", this);
             return null;
         } else {

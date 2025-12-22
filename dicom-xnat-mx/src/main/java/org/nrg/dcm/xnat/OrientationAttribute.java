@@ -10,8 +10,9 @@ package org.nrg.dcm.xnat;
 
 import static org.nrg.dcm.DicomAttributes.IMAGE_ORIENTATION_PATIENT;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrException;
@@ -21,7 +22,6 @@ import org.nrg.dcm.DicomAttributeIndex;
 
 /**
  * XNAT orientation (Sag|Cor|Tra) from DICOM orientation (R^6)
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 final class OrientationAttribute extends XnatAttrDef.Abstract<String> {
     final static String ORI_SAGITTAL = "Sag";
@@ -32,19 +32,19 @@ final class OrientationAttribute extends XnatAttrDef.Abstract<String> {
         super(name, IMAGE_ORIENTATION_PATIENT);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
+    /**
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+    @Override
+    public Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
         return applyString(a);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+    @Override
+    public String accumulate(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
             throws ExtAttrException {
         final String dcmo = m.get(IMAGE_ORIENTATION_PATIENT);
         if (null == dcmo) {
@@ -99,13 +99,21 @@ final class OrientationAttribute extends XnatAttrDef.Abstract<String> {
         if (null == a || a.equals(orientation)) {
             return orientation;
         } else {
-            throw new NoUniqueValueException(getName(), Arrays.asList(a, orientation));
+            throw new NoUniqueValueException(getName(), List.of(a, orientation));
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+    /**
+     * {@inheritDoc}
      */
-    public String start() { return null; }
+    @Override
+    public String combine(final String a1, final String a2) throws NoUniqueValueException {
+        return combineUnique(a1, a2);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String identity() { return null; }
 }

@@ -38,11 +38,11 @@
     <developers>
         <developer>
             <id>karchie</id>
-            <name>Kevin A. Archie</name>
-            <email>karchie@wustl.edu</email>
-            <organization>Washington University Neuroinformatics Research Group</organization>
-            <organizationUrl>https://nrg.wustl.edu</organizationUrl>
-            <timezone>-6</timezone>
+            <name>Kevin Archie</name>
+            <email>kevin@xnatworks.io</email>
+            <organization>XNAT Works</organization>
+            <organizationUrl>https://xnatworks.io</organizationUrl>
+            <timezone>-7</timezone>
             <roles>
                 <role>developer</role>
             </roles>
@@ -50,7 +50,7 @@
     </developers>
 
     <scm>
-        <url>https://bitbucket.org/nrg/dicom-xnat</url>
+        <url>https://bitbucket.org/xnatdcm/dicom-xnat</url>
     </scm>
 
     <organization>

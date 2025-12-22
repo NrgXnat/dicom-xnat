@@ -11,6 +11,7 @@ package org.nrg.dcm.xnat;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.dcm4che3.data.Tag;
 import org.nrg.attr.ConversionFailureException;
@@ -22,12 +23,6 @@ import org.nrg.dcm.DicomAttributes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.base.Strings;
-
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 class XRayTubeCurrentAttribute extends XnatAttrDef.Abstract<Double> {
     private final Logger logger = LoggerFactory.getLogger(XRayTubeCurrentAttribute.class);
 
@@ -41,25 +36,25 @@ class XRayTubeCurrentAttribute extends XnatAttrDef.Abstract<Double> {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
+    /**
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final Double a) throws ExtAttrException {
+    @Override
+    public Stream<ExtAttrValue> apply(final Double a) throws ExtAttrException {
         return applyDouble(a);
     }
     
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public Double foldl(final Double a, final Map<? extends DicomAttributeIndex,? extends String> m)
+    @Override
+    public Double accumulate(final Double a, final Map<? extends DicomAttributeIndex,? extends String> m)
             throws ExtAttrException {
         Double dv = null;
         ConversionFailureException cfe = null;
         for (final Map.Entry<? extends DicomAttributeIndex,? extends String> me : m.entrySet()) {
             final String v = me.getValue();
-            if (!Strings.isNullOrEmpty(v)) {
+            if (v != null && !v.isEmpty()) {
                 try {
                     final String name = me.getKey().getAttributeName(null);
                     if (name.endsWith("Current") || name.endsWith("Current_mA")) {
@@ -87,9 +82,17 @@ class XRayTubeCurrentAttribute extends XnatAttrDef.Abstract<Double> {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+    /**
+     * {@inheritDoc}
      */
-    public Double start() { return null; }
+    @Override
+    public Double combine(final Double a1, final Double a2) throws ExtAttrException {
+        return combineUnique(a1, a2);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Double identity() { return null; }
 }

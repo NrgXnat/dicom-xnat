@@ -9,8 +9,16 @@
 
 package org.nrg.dcm.id;
 
-import com.google.common.collect.ImmutableSortedSet;
-import lombok.extern.slf4j.Slf4j;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
+import javax.inject.Provider;
+
 import org.apache.commons.lang3.StringUtils;
 import org.dcm4che3.data.Attributes;
 import org.nrg.dcm.ChainExtractor;
@@ -20,15 +28,7 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xnat.DicomObjectIdentifier;
 import org.nrg.xnat.Labels;
 
-import javax.annotation.Nullable;
-import javax.inject.Provider;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.SortedSet;
-import java.util.TreeSet;
-import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<XnatProjectdata> {
@@ -104,7 +104,7 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
      * (@inheritDoc}
      */
     @Override
-    public ImmutableSortedSet<Integer> getTags() {
+    public SortedSet<Integer> getTags() {
         if (!_initialized) {
             initialize();
         }
@@ -117,14 +117,13 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
             }
         }
         if (!dynamicExtractors.isEmpty()) {
-            ImmutableSortedSet.Builder<Integer> builder = ImmutableSortedSet.naturalOrder();
-            builder.addAll(_tags);
+            final SortedSet<Integer> allTags = new TreeSet<>(_tags);
             for (Extractor e : dynamicExtractors) {
-                builder.addAll(e.getTags());
+                allTags.addAll(e.getTags());
             }
-            return builder.build();
+            return Collections.unmodifiableSortedSet(allTags);
         } else {
-            return ImmutableSortedSet.copyOf(_tags);
+            return Collections.unmodifiableSortedSet(new TreeSet<>(_tags));
         }
     }
 
@@ -184,14 +183,12 @@ public class CompositeDicomObjectIdentifier implements DicomObjectIdentifier<Xna
 
     protected synchronized void initialize() {
         if (!_initialized) {
-            ImmutableSortedSet.Builder<Integer> builder = ImmutableSortedSet.naturalOrder();
-            builder.addAll(_identifier.getTags());
-            for (Iterable<Extractor> ei : Arrays.asList(_aaExtractors, _sessionExtractors, _subjectExtractors)) {
+            _tags.addAll(_identifier.getTags());
+            for (Iterable<Extractor> ei : List.of(_aaExtractors, _sessionExtractors, _subjectExtractors)) {
                 for (Extractor e : ei) {
-                    builder.addAll(e.getTags());
+                    _tags.addAll(e.getTags());
                 }
             }
-            _tags.addAll(builder.build());
             _initialized = true;
         }
     }

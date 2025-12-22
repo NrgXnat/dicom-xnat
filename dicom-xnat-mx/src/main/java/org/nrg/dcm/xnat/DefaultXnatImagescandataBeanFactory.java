@@ -13,10 +13,6 @@ import org.nrg.dcm.SOPModel;
 import org.nrg.xdat.bean.XnatImagescandataBean;
 import org.nrg.xdat.bean.XnatOtherdicomscandataBean;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class DefaultXnatImagescandataBeanFactory extends XnatImagescandataBeanFactory {
     @Override
     public XnatImagescandataBean create(Series series, DicomMetadataStore store) {

@@ -11,10 +11,13 @@ package org.nrg.dcm.xnat;
 import static org.nrg.dcm.NamedAttributes.EchoNumbers;
 import static org.nrg.dcm.NamedAttributes.EchoTime;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import org.nrg.attr.BasicExtAttrValue;
 import org.nrg.attr.ConversionFailureException;
@@ -24,10 +27,6 @@ import org.nrg.attr.NoUniqueValueException;
 import org.nrg.dcm.DicomAttributeIndex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 
 /**
  * Multiplex attribute for Echo Time (TE).  If multiple values are present, this is
@@ -46,9 +45,17 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
         super("parameters/te", EchoTime, EchoNumbers);
     }
 
-    public Map<Integer,Double> start() { return Maps.newTreeMap(); }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Integer,Double> identity() { return new TreeMap<>(); }
 
-    public Map<Integer,Double> foldl(final Map<Integer,Double> a, final Map<? extends DicomAttributeIndex,? extends String> m)
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Integer,Double> accumulate(final Map<Integer,Double> a, final Map<? extends DicomAttributeIndex,? extends String> m)
             throws ExtAttrException {
         final String sTE = m.get(EchoTime);
         if (null == sTE) {
@@ -61,8 +68,8 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
             throw new ConversionFailureException(EchoTime, sTE, getName(), "not valid real number");
         }
         final String sEchoNum = m.get(EchoNumbers);
-        Integer echoNum;
-        if (Strings.isNullOrEmpty(sEchoNum)) {
+        int echoNum;
+        if (sEchoNum == null || sEchoNum.isEmpty()) {
             echoNum = 0;
         } else {
             try {
@@ -78,26 +85,41 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
         } else if (te.equals(a.get(echoNum))) {
             return a;
         } else {
-            throw new NoUniqueValueException(getName() + "[" + echoNum + "]", Arrays.asList(a.get(echoNum), te));
+            throw new NoUniqueValueException(getName() + "[" + echoNum + "]", List.of(a.get(echoNum), te));
         }
     }
 
-    public Iterable<ExtAttrValue> apply(final Map<Integer,Double> a) throws ExtAttrException {
-        final List<ExtAttrValue> vals = Lists.newArrayList();
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Integer,Double> combine(final Map<Integer,Double> a1, final Map<Integer,Double> a2) throws ExtAttrException {
+        final SortedSet<Integer> echoNums = new TreeSet<>(a1.keySet());
+        echoNums.retainAll(a2.keySet());
+        for (final Integer n : echoNums) {
+            if (!Objects.equals(a1.get(n), a2.get(n))) {
+                throw new NoUniqueValueException(getName(), List.of(a1, a2));
+            }
+        };
+        a1.putAll(a2);
+        return a1;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Stream<ExtAttrValue> apply(final Map<Integer,Double> a) throws ExtAttrException {
         if (a.isEmpty()) {
             throw new NoUniqueValueException(getName());
         } else if (1 == a.size()) {
-            for (final Map.Entry<Integer,Double> me : a.entrySet()) {
-                vals.add(new BasicExtAttrValue(getName(), String.valueOf(me.getValue())));
-            }
+            return a.values().stream()
+                    .map(String::valueOf)
+                    .map(v -> new BasicExtAttrValue(getName(), v));
         } else {
-            for (final Map.Entry<Integer,Double> me : a.entrySet()) {
-                vals.add(new BasicExtAttrValue("parameters/addParam", 
-                        String.valueOf(me.getValue()),
-                        Collections.singletonMap("name",
-                                meFormat.formatted(me.getKey()))));
-            }
+            return a.entrySet().stream()
+                    .map(me -> new BasicExtAttrValue("parameters/addParam",
+                            String.valueOf(me.getValue()), Map.of("name", meFormat.formatted(me.getKey()))));
         }
-        return vals;
     }
 }

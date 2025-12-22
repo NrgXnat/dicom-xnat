@@ -13,10 +13,6 @@ import org.nrg.dcm.MutableAttrDefs;
 
 import static org.nrg.dcm.DicomAttributes.*;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 final class PETSessionAttributes {
     private PETSessionAttributes() {}    // no instantiation
     static public AttrDefs get() { return s; }

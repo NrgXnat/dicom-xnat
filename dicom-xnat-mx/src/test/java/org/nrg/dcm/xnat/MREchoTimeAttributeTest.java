@@ -15,9 +15,11 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
+import java.util.stream.Collectors;
 
 import org.junit.Test;
-import org.nrg.attr.AbstractExtAttrDef;
+import org.nrg.attr.EvaluableAttrDef;
 import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.DicomAttributeIndex;
@@ -31,9 +33,10 @@ import com.google.common.collect.Sets;
 
 
 public class MREchoTimeAttributeTest {
-    private List<ExtAttrValue> getValues(final XnatAttrDef def, Map<DicomAttributeIndex,String>...ms) throws ExtAttrException {
-        final Iterable<ExtAttrValue> vs = AbstractExtAttrDef.foldl(def, Arrays.asList(ms));
-        return Lists.newArrayList(vs);
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private List<ExtAttrValue> getValues(final EvaluableAttrDef def, Map<DicomAttributeIndex,String>...ms) throws ExtAttrException {
+        return def.reduce(Arrays.stream(ms)).map(ExtAttrValue.class::cast)
+                .toList();
     }
 
     /**
@@ -41,7 +44,7 @@ public class MREchoTimeAttributeTest {
      */
     @Test
     public void testMREchoTimeAttribute() {
-        final XnatAttrDef tedef = new MREchoTimeAttribute();
+        var tedef = new MREchoTimeAttribute();
         assertEquals(Sets.newHashSet(EchoTime, EchoNumbers), tedef.getAttrs());
     }
 
@@ -50,7 +53,7 @@ public class MREchoTimeAttributeTest {
      */
     @Test
     public void testConvertTextMapOfDicomAttributeIndexString() throws Exception {
-        final XnatAttrDef tedef = new MREchoTimeAttribute();
+        var tedef = new MREchoTimeAttribute();
         final String text = getValues(tedef, ImmutableMap.of(EchoTime, "1500.0", EchoNumbers, "1")).getFirst().getText();
         assertEquals("1500.0", text);
     }
@@ -60,7 +63,7 @@ public class MREchoTimeAttributeTest {
      */
     @Test
     public void testDemultiplex() throws Exception {
-        final XnatAttrDef tedef = new MREchoTimeAttribute();
+        var tedef = new MREchoTimeAttribute();
         final List<ExtAttrValue> vs = getValues(tedef,
                 ImmutableMap.of(EchoTime, "1200.0", EchoNumbers, "1"),
                 ImmutableMap.of(EchoTime, "1600.0", EchoNumbers, "2"));

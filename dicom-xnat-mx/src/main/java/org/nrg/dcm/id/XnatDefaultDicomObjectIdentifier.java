@@ -9,8 +9,11 @@
 
 package org.nrg.dcm.id;
 
-import com.google.common.collect.ImmutableList;
-import lombok.extern.slf4j.Slf4j;
+import java.util.List;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
+
 import org.dcm4che3.data.Tag;
 import org.nrg.dcm.ContainedAssignmentExtractor;
 import org.nrg.dcm.Extractor;
@@ -18,9 +21,7 @@ import org.nrg.dcm.TextExtractor;
 import org.nrg.dcm.xnat.AbstractConditionalAttrDef;
 import org.nrg.xdat.security.user.XnatUserProvider;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * XnatDefaultDicomObjectIdentifier is a CompositeDicomObjectIdentifier.
@@ -33,20 +34,20 @@ public abstract class XnatDefaultDicomObjectIdentifier extends CompositeDicomObj
 
 	private final ExtractorProvider _extractorProvider;
 
-	private static final ImmutableList<Extractor> attributeExtractors = new ImmutableList.Builder<Extractor>().add(new ContainedAssignmentExtractor(Tag.PatientComments, "AA", Pattern.CASE_INSENSITIVE))
-			.add(new ContainedAssignmentExtractor(Tag.StudyComments, "AA", Pattern.CASE_INSENSITIVE))
-			.add(new ContainedAssignmentExtractor(Tag.AdditionalPatientHistory, "AA", Pattern.CASE_INSENSITIVE))
-			.build();
-	private static final ImmutableList<Extractor> sessionExtractors   = new ImmutableList.Builder<Extractor>().add(new ContainedAssignmentExtractor(Tag.PatientComments, "Session", Pattern.CASE_INSENSITIVE))
-			.add(new ContainedAssignmentExtractor(Tag.StudyComments, "Session", Pattern.CASE_INSENSITIVE))
-			.add(new ContainedAssignmentExtractor(Tag.AdditionalPatientHistory, "Session", Pattern.CASE_INSENSITIVE))
-			.add(new TextExtractor(Tag.PatientID))
-			.build();
-	private static final ImmutableList<Extractor> subjectExtractors   = new ImmutableList.Builder<Extractor>().add(new ContainedAssignmentExtractor(Tag.PatientComments, "Subject", Pattern.CASE_INSENSITIVE))
-			.add(new ContainedAssignmentExtractor(Tag.StudyComments, "Subject", Pattern.CASE_INSENSITIVE))
-			.add(new ContainedAssignmentExtractor(Tag.AdditionalPatientHistory, "Subject", Pattern.CASE_INSENSITIVE))
-			.add(new TextExtractor(Tag.PatientName))
-			.build();
+	private static final List<Extractor> attributeExtractors = List.of(
+			new ContainedAssignmentExtractor(Tag.PatientComments, "AA", Pattern.CASE_INSENSITIVE),
+			new ContainedAssignmentExtractor(Tag.StudyComments, "AA", Pattern.CASE_INSENSITIVE),
+			new ContainedAssignmentExtractor(Tag.AdditionalPatientHistory, "AA", Pattern.CASE_INSENSITIVE));
+	private static final List<Extractor> sessionExtractors = List.of(
+			new ContainedAssignmentExtractor(Tag.PatientComments, "Session", Pattern.CASE_INSENSITIVE),
+			new ContainedAssignmentExtractor(Tag.StudyComments, "Session", Pattern.CASE_INSENSITIVE),
+			new ContainedAssignmentExtractor(Tag.AdditionalPatientHistory, "Session", Pattern.CASE_INSENSITIVE),
+			new TextExtractor(Tag.PatientID));
+	private static final List<Extractor> subjectExtractors = List.of(
+			new ContainedAssignmentExtractor(Tag.PatientComments, "Subject", Pattern.CASE_INSENSITIVE),
+			new ContainedAssignmentExtractor(Tag.StudyComments, "Subject", Pattern.CASE_INSENSITIVE),
+			new ContainedAssignmentExtractor(Tag.AdditionalPatientHistory, "Subject", Pattern.CASE_INSENSITIVE),
+			new TextExtractor(Tag.PatientName));
 
     public XnatDefaultDicomObjectIdentifier(final String name, final XnatUserProvider userProvider, final DicomProjectIdentifier identifier) {
         super(name, identifier, subjectExtractors, sessionExtractors, attributeExtractors);

@@ -8,19 +8,21 @@
  */
 package org.nrg.dcm.xnat;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.nrg.attr.AbstractExtAttrDef;
 import org.nrg.dcm.DicomAttributeIndex;
 
-import com.google.common.collect.Sets;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public abstract class AbstractConditionalAttrDef<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>
 implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
     public static interface Rule {
@@ -183,8 +185,8 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
 
     private final Collection<Rule> rules;
 
-    final private static DicomAttributeIndex[] getTags(final Rule...rules) {
-        final Collection<DicomAttributeIndex> tags = Sets.newTreeSet(new DicomAttributeIndex.Comparator());
+    private static DicomAttributeIndex[] getTags(final Rule...rules) {
+        final Collection<DicomAttributeIndex> tags = new TreeSet<>(new DicomAttributeIndex.Comparator());
         for (final Rule rule : rules) {
             tags.addAll(rule.getTags());
         }
@@ -193,7 +195,7 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
 
     AbstractConditionalAttrDef(final String name, final Rule...rules) {
         super(name, getTags(rules));
-        this.rules = new ArrayList<Rule>(Arrays.asList(rules)); 
+        this.rules = new ArrayList<Rule>(List.of(rules));
     }
 
     public final Iterator<Rule> iterator() {

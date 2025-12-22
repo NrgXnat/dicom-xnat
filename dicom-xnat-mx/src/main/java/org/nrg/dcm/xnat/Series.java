@@ -17,10 +17,6 @@ import java.util.TreeSet;
 
 import org.nrg.attr.Utils;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public final class Series implements Comparable<Series> {
   private final static Comparator<String> nsc = new Utils.MaybeNumericStringComparator();
   private final String number;
@@ -61,27 +57,24 @@ public final class Series implements Comparable<Series> {
   
   public String getUID() { return uid; }
   
-  /*
-   * (non-Javadoc)
-   * @see java.lang.Comparable#compareTo(java.lang.Object)
-   */
+  /**
+     * {@inheritDoc}
+     */
    public int compareTo(final Series o) {
      final int c1 = nsc.compare(number, o.number);
      return 0 == c1 ? uid.compareTo(o.uid) : c1; 
    }
 
-  /*
-   * (non-Javadoc)
-   * @see java.lang.Object#equals(java.lang.Object)
-   */
+  /**
+     * {@inheritDoc}
+     */
   public boolean equals(final Object o) {
     return o instanceof Series s && uid.equals(s.uid) && number.equals(s.uid);
   }
   
-  /*
-   * (non-Javadoc)
-   * @see java.lang.Object#hashCode()
-   */
+  /**
+     * {@inheritDoc}
+     */
   public int hashCode() {
     return 37 * uid.hashCode() + number.hashCode();
   }

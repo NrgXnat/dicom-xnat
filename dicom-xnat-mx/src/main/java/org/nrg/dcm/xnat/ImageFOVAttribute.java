@@ -11,9 +11,10 @@ package org.nrg.dcm.xnat;
 import static org.nrg.dcm.NamedAttributes.Cols;
 import static org.nrg.dcm.NamedAttributes.Rows;
 
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.nrg.attr.BasicExtAttrValue;
 import org.nrg.attr.ConversionFailureException;
@@ -22,25 +23,28 @@ import org.nrg.attr.ExtAttrValue;
 import org.nrg.attr.NoUniqueValueException;
 import org.nrg.dcm.DicomAttributeIndex;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-
 /**
- * 
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
+ *
  *
  */
-final class ImageFOVAttribute extends XnatAttrDef.Abstract<Map<?,Integer>> {
+final class ImageFOVAttribute extends XnatAttrDef.Abstract<Map<ImageFOVAttribute.Fields,Integer>> {
+    enum Fields { ROWS, COLS };
+
     ImageFOVAttribute(final String name) {
         super(name, Rows, Cols);
     }
 
-    enum Fields { ROWS, COLS };
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Fields,Integer> identity() { return new EnumMap<>(Fields.class); }
 
-    public Map<?,Integer> start() { return Maps.newEnumMap(Fields.class); }
-
-    @SuppressWarnings("unchecked")
-    public Map<?,Integer> foldl(final Map<?,Integer> a, final Map<? extends DicomAttributeIndex,? extends String> m)
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Fields,Integer> accumulate(final Map<Fields,Integer> a, final Map<? extends DicomAttributeIndex,? extends String> m)
             throws ExtAttrException {
         final String rows = m.get(Rows), columns = m.get(Cols);
         if (null == rows || null == columns) {
@@ -57,19 +61,32 @@ final class ImageFOVAttribute extends XnatAttrDef.Abstract<Map<?,Integer>> {
         } catch (NumberFormatException e) {
             throw new ConversionFailureException(Cols, columns, getName(), "not valid integer value");
         }
-        final Map<Fields,Integer> v = ImmutableMap.of(Fields.ROWS, y, Fields.COLS, x);
-        if (a.isEmpty() || a.equals(v)) {
-            return v;
+        return combine(a, Map.of(Fields.ROWS, y, Fields.COLS, x));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<Fields,Integer> combine(final Map<Fields,Integer> a1, final Map<Fields,Integer> a2) throws NoUniqueValueException {
+        if (a1 == null || a1.isEmpty() || a1.equals(a2)) {
+            return a2;
+        } else if (a2 == null || a2.isEmpty()) {
+            return a1;
         } else {
-            throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
+            throw new NoUniqueValueException(getName(), List.of(a1, a2));
         }
     }
 
-    public Iterable<ExtAttrValue> apply(final Map<?,Integer> a) throws NoUniqueValueException {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Stream<ExtAttrValue> apply(final Map<Fields,Integer> a) throws NoUniqueValueException {
         if (a.containsKey(Fields.COLS) && a.containsKey(Fields.ROWS)) {
-        return Collections.<ExtAttrValue>singletonList(new BasicExtAttrValue(getName(), null,
-                ImmutableMap.of("x", Integer.toString(a.get(Fields.COLS)),
-                        "y", Integer.toString(a.get(Fields.ROWS)))));
+            return Stream.of(new BasicExtAttrValue(getName(), null,
+                    Map.of("x", Integer.toString(a.get(Fields.COLS)),
+                            "y", Integer.toString(a.get(Fields.ROWS)))));
         } else {
             throw new NoUniqueValueException(getName(), a.entrySet());
         }

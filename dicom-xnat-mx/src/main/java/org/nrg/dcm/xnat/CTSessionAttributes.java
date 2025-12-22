@@ -11,10 +11,6 @@ package org.nrg.dcm.xnat;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 final class CTSessionAttributes {
     private CTSessionAttributes() {}    // no instantiation
     static public AttrDefs get() { return s; }

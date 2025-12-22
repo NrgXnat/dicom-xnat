@@ -50,7 +50,6 @@ import java.util.TreeMap;
 import java.util.concurrent.Callable;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 @Slf4j
 public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>>> {

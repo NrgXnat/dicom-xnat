@@ -20,7 +20,6 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public final class XnatClassMapping<T extends BaseElement> implements Function<String, Class<? extends T>> {
     private static final Logger              _log           = LoggerFactory.getLogger(XnatClassMapping.class);
@@ -37,9 +36,8 @@ public final class XnatClassMapping<T extends BaseElement> implements Function<S
     private XnatClassMapping() {
     }
 
-    /*
-     * (non-Javadoc)
-     * @see com.google.common.base.Function#apply(java.lang.Object)
+    /**
+     * {@inheritDoc}
      */
     public Class<? extends T> apply(final String typeName) {
         try {

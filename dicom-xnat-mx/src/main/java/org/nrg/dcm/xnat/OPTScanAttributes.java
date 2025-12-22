@@ -15,7 +15,6 @@ import org.nrg.dcm.MutableAttrDefs;
 
 /**
  * optScanData attributes
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 class OPTScanAttributes {
     private OPTScanAttributes() {} // no instantiation

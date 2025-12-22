@@ -8,8 +8,9 @@
  */
 package org.nrg.dcm.xnat;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
@@ -18,13 +19,8 @@ import org.nrg.dcm.DicomAttributeIndex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.base.Strings;
 
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class ConditionalAttrDef extends AbstractConditionalAttrDef<String> {
 	private final static String NULL_FORMAT = "%s";
 	private final Logger logger = LoggerFactory.getLogger(ConditionalAttrDef.class);
@@ -39,24 +35,24 @@ public class ConditionalAttrDef extends AbstractConditionalAttrDef<String> {
 		this.format = format;
 	}
 	
-	/*
-	 * (non-Javadoc)
-	 * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
+	/**
+	 * {@inheritDoc}
 	 */
-	public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+	@Override
+	public Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
 	    return applyString(a);
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+	/**
+	 * {@inheritDoc}
 	 */
-	public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+	@Override
+	public String accumulate(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
 	throws NoUniqueValueException {
 	    String v = null;
         for (final Rule rule : this) {
             final String val = rule.getValue(m);
-            if (Strings.isNullOrEmpty(val)) {
+            if (val == null || val.isEmpty()) {
                 logger.trace("no match for {} in {}", rule, m);
             } else {
                 v = format.formatted(val);
@@ -65,18 +61,20 @@ public class ConditionalAttrDef extends AbstractConditionalAttrDef<String> {
                 break;
             }
         }
-        if (null == v) {
-            return a;
-        } else if (null == a || a.equals(v)) {
-            return v;
-        } else {
-            throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
-        }
+        return combine(a, v);
 	}
-	
-	/*
-	 * (non-Javadoc)
-	 * @see org.nrg.attr.Foldable#start()
+
+	/**
+	 * {@inheritDoc}
 	 */
-	public String start() { return null; }
+	@Override
+	public String combine(final String a1, final String a2) throws NoUniqueValueException {
+		return combineUnique(a1, a2);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public String identity() { return null; }
 }

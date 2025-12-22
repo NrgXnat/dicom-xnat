@@ -14,10 +14,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.stream.Stream;
+import java.util.stream.Collectors;
+import java.util.List;
 
 import org.junit.Test;
-import org.nrg.attr.AbstractExtAttrDef;
 import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.EvaluableAttrDef;
 import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.attr.NoUniqueValueException;
@@ -30,15 +33,14 @@ import static org.nrg.dcm.xnat.MagneticFieldStrengthAttribute.*;
  *
  */
 public class MagneticFieldStrengthAttributeTest {
-    private final XnatAttrDef fs = new MagneticFieldStrengthAttribute();
+    private final EvaluableAttrDef fs = new MagneticFieldStrengthAttribute();
 
-    private ExtAttrValue getValue(final XnatAttrDef def, Map<DicomAttributeIndex,String> m) throws ExtAttrException {
-        final Iterable<ExtAttrValue> vs = AbstractExtAttrDef.foldl(def, Collections.singletonList(m));
-        final Iterator<ExtAttrValue> vsi = vs.iterator();
-        assertTrue(vsi.hasNext());
-        final ExtAttrValue v = vsi.next();
-        assertFalse(vsi.hasNext());
-        return v;
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private ExtAttrValue getValue(final EvaluableAttrDef def, Map<DicomAttributeIndex,String> m) throws ExtAttrException {
+        final List<ExtAttrValue> vs = def.reduce(Stream.of(m)).map(ExtAttrValue.class::cast)
+                .toList();
+        assertEquals(1, vs.size());
+        return vs.getFirst();
     }
 
     @Test

@@ -14,7 +14,6 @@ import org.nrg.dcm.MutableAttrDefs;
 /**
  * Attributes for a resourceCatalog element,
  * used in mrScanData/file to point to a DICOM file catalog.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 final class ResourceCatalogAttributes {
 	private ResourceCatalogAttributes() {}    // no instantiation

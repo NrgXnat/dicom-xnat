@@ -12,10 +12,6 @@ import org.dcm4che3.data.Tag;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 final class PETScanAttributes {
     private PETScanAttributes() {}  // no instantation
 

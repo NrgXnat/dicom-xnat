@@ -8,32 +8,48 @@
  */
 package org.nrg.dcm.xnat;
 
-import com.google.common.base.Function;
-import com.google.common.base.Predicate;
-import com.google.common.base.Supplier;
-import org.apache.commons.lang3.StringUtils;
-import org.nrg.attr.*;
-import org.nrg.dcm.DicomAttributeIndex;
-import org.nrg.dcm.FixedDicomAttributeIndex;
-
-import javax.annotation.Nullable;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import org.apache.commons.lang3.StringUtils;
+import org.nrg.attr.AbstractExtAttrDef;
+import org.nrg.attr.AttributesOnlyAttrDef;
+import org.nrg.attr.ConstantAttrDef;
+import org.nrg.attr.ConversionFailureException;
+import org.nrg.attr.EvaluableAttrDef;
+import org.nrg.attr.ExtAttrDef;
+import org.nrg.attr.ExtAttrException;
+import org.nrg.attr.ExtAttrValue;
+import org.nrg.attr.IntegerExtAttrDef;
+import org.nrg.attr.KeyValueAttrDef;
+import org.nrg.attr.LabeledAttrDef;
+import org.nrg.attr.NoUniqueValueException;
+import org.nrg.attr.OptionalAttrDef;
+import org.nrg.attr.RealExtAttrDef;
+import org.nrg.attr.SingleValueTextAttr;
+import org.nrg.attr.TextWithAttrsAttrDef;
+import org.nrg.attr.Utils;
+import org.nrg.dcm.DicomAttributeIndex;
+import org.nrg.dcm.FixedDicomAttributeIndex;
 
 /**
  * Specifies an external (e.g., XNAT) attribute in terms of underlying
  * DICOM attributes.  Includes several ready-to-use subclasses for simple
  * cases:
- *
  * Text defines an element that has only a single text value,
  *      equal to the value of a single DICOM attribute
  * AttributesOnly defines an element that has only attributes (no text),
  *      each equal to the value of a single DICOM attribute
  */
 public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
-    public abstract static class Abstract<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>
+    abstract class Abstract<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>
     implements XnatAttrDef {
         public Abstract(final String name, final DicomAttributeIndex...attrs) {
             super(name, attrs);
@@ -63,21 +79,18 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         public Empty(final String name) { super(name, null); }
     }
 
-    Function<XnatAttrDef, Constant> ATTR_TO_CONSTANT_FN = new Function<XnatAttrDef, Constant>() {
-        @Nullable
-        @Override
-        public XnatAttrDef.Constant apply(final XnatAttrDef attribute) {
-            return attribute instanceof XnatAttrDef.Constant c ? c : null;
-        }
-    };
+    Function<XnatAttrDef, Constant> ATTR_TO_CONSTANT_FN = attribute -> attribute instanceof XnatAttrDef.Constant c ? c : null;
 
     class NamedAttributePredicate implements Predicate<XnatAttrDef> {
         public NamedAttributePredicate(final String name) {
             this.name = name;
         }
 
+        /**
+         * {@inheritDoc}
+         */
         @Override
-        public boolean apply(@Nullable final XnatAttrDef attribute) {
+        public boolean test(final XnatAttrDef attribute) {
             return attribute != null && StringUtils.equals(name, attribute.getName());
         }
 
@@ -89,6 +102,9 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             this.name = name;
         }
 
+        /**
+         * {@inheritDoc}
+         */
         @Override
         public XnatAttrDef.Constant get() {
             return new XnatAttrDef.Empty(name);
@@ -97,7 +113,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         private final String name;
     }
 
-    public static class Labeled<A> extends LabeledAttrDef<DicomAttributeIndex,String,A>
+    class Labeled<A> extends LabeledAttrDef<DicomAttributeIndex,String,A>
     implements XnatAttrDef {
         public Labeled(final EvaluableAttrDef<DicomAttributeIndex,String,A> base, final Map<String,String> labels) {
             super(base, labels);
@@ -119,7 +135,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         }
     }
 
-    public static class Text extends SingleValueTextAttr<DicomAttributeIndex>
+    class Text extends SingleValueTextAttr<DicomAttributeIndex>
     implements XnatAttrDef {
         public Text(final String name, final DicomAttributeIndex attr, final String format) {
             super(name, attr, true, format);
@@ -136,19 +152,9 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         public Text(final String name, final int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
-
-        /*
-         * (non-Javadoc)
-         * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
-         *
-        @Override
-        public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
-            return super.apply(a);
-        }
-        */
     }
 
-    public static final class Optional<A>
+    final class Optional<A>
     extends OptionalAttrDef<DicomAttributeIndex,String,A> implements XnatAttrDef {
         public Optional(final EvaluableAttrDef<DicomAttributeIndex,String,A> attr) {
             super(attr);
@@ -159,7 +165,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
      * Defines a translation from one DICOM attribute to one external numeric
      * value; throws an exception if the value is not a valid number
      */
-    public static class Real extends RealExtAttrDef<DicomAttributeIndex>
+    class Real extends RealExtAttrDef<DicomAttributeIndex>
     implements XnatAttrDef {
         public Real(final String name, final DicomAttributeIndex attr) {
             super(name, attr);
@@ -168,23 +174,13 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         public Real(final String name, final int tag) {
             this(name, new FixedDicomAttributeIndex(tag));
         }
-
-        /*
-         * (non-Javadoc)
-         * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
-         *
-        @Override
-        public Iterable<ExtAttrValue> apply(final Double a) throws ExtAttrException {
-            return super.apply(a);
-        }
-        */
     }
 
     /**
      * Defines a translation from one DICOM attribute to one external integer value.
      * Constructor throws ConversionFailureException if the value cannot be converted to an integer
      */
-    public static class Int extends IntegerExtAttrDef<DicomAttributeIndex>
+    class Int extends IntegerExtAttrDef<DicomAttributeIndex>
     implements XnatAttrDef {
         private final Integer defaultValue;
 
@@ -205,13 +201,12 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             this.defaultValue = defaultValue;
         }
 
-        /*
-         * (non-Javadoc)
-         * @see org.nrg.attr.NumericExtAttrDef#apply(java.lang.Number)
-         *
+        /**
+         * {@inheritDoc}
          */
-        public Iterable<ExtAttrValue> apply(final Integer i) throws ExtAttrException {
-            return null == i ? super.apply(defaultValue) : super.apply(i);
+        @Override
+        public Stream<ExtAttrValue> apply(final Integer i) throws ExtAttrException {
+            return super.apply(null == i ? defaultValue : i);
         }
     }
 
@@ -219,7 +214,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
      * Defines a translation from DICOM to XML date format
      * Constructor throws ConversionFailureException if value cannot be converted
      */
-    public static class Date extends AbstractExtAttrDef<DicomAttributeIndex,String,String>
+    class Date extends AbstractExtAttrDef<DicomAttributeIndex,String,String>
     implements XnatAttrDef {
         private final DicomAttributeIndex index;
 
@@ -232,9 +227,17 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             this(name, new FixedDicomAttributeIndex(tag));
         }
 
-        public String start() { return null; }
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String identity() { return null; }
 
-        public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String accumulate(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
                 throws ExtAttrException {
             final String v = m.get(index);
             if (null == v) {
@@ -242,11 +245,23 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             } else if (null == a || a.equals(v)) {
                 return v;
             } else {
-                throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
+                throw new NoUniqueValueException(getName(), List.of(a, v));
             }
         }
 
-        public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String combine(final String a1, final String a2) throws NoUniqueValueException {
+            return combineUnique(a1, a2);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
             if (a == null) {
                 throw new NoUniqueValueException(getName());
             }
@@ -283,7 +298,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
      * Defines a translation from DICOM to boolean
      * Constructor throws ConversionFailureException if value cannot be converted
      */
-    public static class BooleanAttr extends AbstractExtAttrDef<DicomAttributeIndex,String,Boolean>
+    class BooleanAttr extends AbstractExtAttrDef<DicomAttributeIndex,String,Boolean>
             implements XnatAttrDef {
         private final DicomAttributeIndex index;
 
@@ -296,9 +311,17 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             this(name, new FixedDicomAttributeIndex(tag));
         }
 
-        public Boolean start() { return null; }
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Boolean identity() { return null; }
 
-        public Boolean foldl(final Boolean a, final Map<? extends DicomAttributeIndex,? extends String> m)
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Boolean accumulate(final Boolean a, final Map<? extends DicomAttributeIndex,? extends String> m)
                 throws ExtAttrException {
             final String v = m.get(index);
             if (null == v) {
@@ -306,11 +329,19 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             } else {
                 boolean b = this.valueOf(v);
                 if (null != a && !a.equals(b)) {
-                    throw new NoUniqueValueException(this.getName(), Arrays.asList(a, b));
+                    throw new NoUniqueValueException(this.getName(), List.of(a, b));
                 } else {
                     return b;
                 }
             }
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Boolean combine(final Boolean a1, final Boolean a2) throws NoUniqueValueException {
+            return combineUnique(a1, a2);
         }
 
         private boolean valueOf(String v) throws ConversionFailureException {
@@ -322,7 +353,11 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             return v.equalsIgnoreCase("true");
         }
 
-        public Iterable<ExtAttrValue> apply(final Boolean a) throws ExtAttrException {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Stream<ExtAttrValue> apply(final Boolean a) throws ExtAttrException {
             return applyString(a == null ? null : String.valueOf(a));
         }
     }
@@ -331,7 +366,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
      * Defines a translation from DICOM to XML time format
      * Constructor throws ConversionFailureException if value cannot be converted
      */
-    public static class Time extends AbstractExtAttrDef<DicomAttributeIndex,String,String>
+    class Time extends AbstractExtAttrDef<DicomAttributeIndex,String,String>
     implements XnatAttrDef {
         private final DicomAttributeIndex index;
 
@@ -344,21 +379,41 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             this(name, new FixedDicomAttributeIndex(tag));
         }
 
-        public String start() { return null; }
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String identity() { return null; }
 
-        public String foldl(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
-                throws ExtAttrException {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String accumulate(final String a, final Map<? extends DicomAttributeIndex,? extends String> m)
+                throws NoUniqueValueException {
             final String v = m.get(index);
             if (null == v) {
                 return a;
             } else if (null == a || a.equals(v)) {
                 return v;
             } else {
-                throw new NoUniqueValueException(getName(), Arrays.asList(a, v));
+                throw new NoUniqueValueException(getName(), List.of(a, v));
             }
         }
 
-        public Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String combine(final String a1, final String a2) throws NoUniqueValueException{
+            return combineUnique(a1, a2);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
             if (a == null) {
                 throw new NoUniqueValueException(getName());
             }

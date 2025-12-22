@@ -12,13 +12,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Function;
 
-import com.google.common.base.Function;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public final class EnumIdentityMapper<T> implements Function<T,T> {
     private final Set<T> values;
 
@@ -30,10 +26,10 @@ public final class EnumIdentityMapper<T> implements Function<T,T> {
         this.values = new HashSet<T>(Arrays.asList(ts));
     }
 
-    /*
-     * (non-Javadoc)
-     * @see com.google.common.base.Function#apply(java.lang.Object)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public T apply(final T t) {
         return values.contains(t) ? t : null;
     }

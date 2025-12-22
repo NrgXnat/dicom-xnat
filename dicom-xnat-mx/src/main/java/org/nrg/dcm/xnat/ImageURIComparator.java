@@ -26,7 +26,6 @@ import java.util.Comparator;
  * Files without an instance number always compare larger than Files with an instance number.
  * Files with equal instance number are ordered lexicographically by pathname.
  *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public final class ImageURIComparator implements Comparator<URI> {
     private static final String SORTING_ATTR = "instanceNumber";

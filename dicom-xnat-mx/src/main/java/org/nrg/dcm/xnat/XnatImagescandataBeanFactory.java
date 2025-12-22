@@ -15,7 +15,6 @@ import org.nrg.xdat.bean.XnatImagescandataBean;
  * DICOMScanBuilder uses a chain of these Factories to build the scan bean.
  * The first one in the chain to succeed (i.e., return non-null) wins.
  *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public abstract class XnatImagescandataBeanFactory extends XnatBeanFactory {
 

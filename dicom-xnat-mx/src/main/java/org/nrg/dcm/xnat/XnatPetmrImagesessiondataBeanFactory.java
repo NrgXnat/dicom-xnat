@@ -55,8 +55,8 @@ public final class XnatPetmrImagesessiondataBeanFactory extends XnatImagesession
         SOP_COMBINATIONS = builder.build();
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.xnat.XnatImagesessiondataBeanFactory#create(org.nrg.dcm.DicomMetadataStore, java.lang.String)
+    /**
+     * {@inheritDoc}
      */
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID) {
         return create(store, studyInstanceUID, null);

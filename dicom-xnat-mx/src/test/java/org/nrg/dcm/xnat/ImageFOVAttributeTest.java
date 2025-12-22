@@ -16,18 +16,14 @@ import static org.nrg.dcm.NamedAttributes.Cols;
 import static org.nrg.dcm.NamedAttributes.Rows;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import org.junit.Test;
-import org.nrg.attr.AbstractExtAttrDef;
 import org.nrg.attr.ExtAttrException;
 import org.nrg.attr.ExtAttrValue;
-import org.nrg.dcm.DicomAttributeIndex;
-
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Iterables;
-
 
 public class ImageFOVAttributeTest {	
     /**
@@ -35,8 +31,8 @@ public class ImageFOVAttributeTest {
      */
     @Test
     public void testImageFOVAttribute() {
-        final XnatAttrDef imageFOV = new ImageFOVAttribute("fov");
-        assertEquals(ImmutableSet.of(Rows, Cols), imageFOV.getAttrs());
+        final ImageFOVAttribute imageFOV = new ImageFOVAttribute("fov");
+        assertEquals(Set.of(Cols, Rows), imageFOV.getAttrs());
     }
 
     /**
@@ -44,23 +40,26 @@ public class ImageFOVAttributeTest {
      */
     @Test
     public void testConvertMapOfDicomAttributeIndexString() throws Exception {
-        final XnatAttrDef fovDef = new ImageFOVAttribute("fov");
-
-        final Iterable<ExtAttrValue> fovseq = AbstractExtAttrDef.foldl(fovDef, Collections.singleton(ImmutableMap.of(Rows, "64", Cols, "80")));
-        final ExtAttrValue fov = fovseq.iterator().next();
-        assertEquals(ImmutableMap.of("x", "80", "y", "64"), fov.getAttrs());
+        final ImageFOVAttribute fovDef = new ImageFOVAttribute("fov");
+        final List<ExtAttrValue> vs = fovDef.reduce(Stream.of(Map.of(Rows, "64", Cols, "80")))
+                .toList();
+        assertEquals(1, vs.size());
+        final ExtAttrValue fov = vs.getFirst();
+        assertEquals(Map.of("x", "80", "y", "64"), fov.getAttrs());
         assertNull(fov.getText());
     }
     
     @Test
     public void testAggregateWithNullValues() throws ExtAttrException {
-        final ImageFOVAttribute fovdef = new ImageFOVAttribute("fov");
-        final Map<?,Integer> m0 = fovdef.foldl(Collections.<Object,Integer>emptyMap(), ImmutableMap.<DicomAttributeIndex,String>of());
+        final ImageFOVAttribute fovDef = new ImageFOVAttribute("fov");
+        final Map<ImageFOVAttribute.Fields,Integer> m0 = fovDef.accumulate(fovDef.identity(), Collections.emptyMap());
         assertTrue(m0.isEmpty());
-        final Map<?,Integer> m1 = fovdef.foldl(m0, ImmutableMap.of(Rows, "64", Cols, "96"));
+        final Map<ImageFOVAttribute.Fields,Integer> m1 = fovDef.accumulate(m0, Map.of(Rows, "64", Cols, "96"));
         assertFalse(m1.isEmpty());
-        final Map<?,Integer> m2 = fovdef.foldl(m1,  ImmutableMap.<DicomAttributeIndex,String>of());
+        final Map<ImageFOVAttribute.Fields,Integer> m2 = fovDef.accumulate(m1, Collections.emptyMap());
         assertEquals(m1, m2);
-        assertEquals(ImmutableMap.of("x", "96", "y", "64"), Iterables.getOnlyElement(fovdef.apply(m2)).getAttrs());
+        final List<ExtAttrValue> m2b = fovDef.apply(m2).toList();
+        assertEquals(1, m2b.size());
+        assertEquals(Map.of("x", "96", "y", "64"), m2b.getFirst().getAttrs());
     }
 }

@@ -14,10 +14,6 @@ import org.nrg.attr.ValueJoiningAttrDef;
 import org.nrg.dcm.AttrDefs;
 import org.nrg.dcm.MutableAttrDefs;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 class ImageSessionAttributes {
     private ImageSessionAttributes() {}    // no instantiation
     static public AttrDefs get() { return s; }
