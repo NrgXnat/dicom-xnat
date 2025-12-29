@@ -46,9 +46,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static org.nrg.dcm.NamedAttributes.*;
 import org.nrg.framework.utilities.Reflection;
 
+import static org.nrg.dcm.NamedAttributes.*;
 import static org.nrg.xdat.preferences.HandlePetMr.DEFAULT_EXCLUDED_FIELDS;
 
 /**
@@ -215,6 +215,41 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
         sessionTypeAttrs.put(XnatGmsessiondataBean.class, GMSessionAttributes.get());
         sessionBeanBuilders.put(XnatGmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
+        sessionTypeAttrs.put(XnatEssessiondataBean.class, ESSessionAttributes.get());
+        sessionBeanBuilders.put(XnatEssessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatXcsessiondataBean.class, XCSessionAttributes.get());
+        sessionBeanBuilders.put(XnatXcsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatDmssessiondataBean.class, DMSSessionAttributes.get());
+        sessionBeanBuilders.put(XnatDmssessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatCfmsessiondataBean.class, CFMSessionAttributes.get());
+        sessionBeanBuilders.put(XnatCfmsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatPasessiondataBean.class, PASessionAttributes.get());
+        sessionBeanBuilders.put(XnatPasessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatEmgsessiondataBean.class, EMGSessionAttributes.get());
+        sessionBeanBuilders.put(XnatEmgsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatEogsessiondataBean.class, EOGSessionAttributes.get());
+        sessionBeanBuilders.put(XnatEogsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatRespsessiondataBean.class, RESPSessionAttributes.get());
+        sessionBeanBuilders.put(XnatRespsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatPossessiondataBean.class, POSSessionAttributes.get());
+        sessionBeanBuilders.put(XnatPossessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatObjsessiondataBean.class, OBJSessionAttributes.get());
+        sessionBeanBuilders.put(XnatObjsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatEcgsessiondataBean.class, ECGSessionAttributes.get());
+        sessionBeanBuilders.put(XnatEcgsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
+
+        sessionTypeAttrs.put(XnatEegsessiondataBean.class, EEGSessionAttributes.get());
+        sessionBeanBuilders.put(XnatEegsessiondataBean.class, ImmutableMap.copyOf(imageSessionBeanBuilders));
 
         try {
             Map<String, DICOMImageSessionAttributes> attrs;

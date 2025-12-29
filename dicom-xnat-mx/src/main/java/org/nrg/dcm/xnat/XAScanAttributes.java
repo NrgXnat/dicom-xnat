@@ -1,9 +1,14 @@
 package org.nrg.dcm.xnat;
 
-import org.dcm4che3.data.Tag;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.dcm4che3.data.Tag;
 import org.nrg.attr.ConversionFailureException;
 import org.nrg.attr.ExtAttrValue;
 import org.nrg.dcm.AttrDefs;
@@ -11,11 +16,6 @@ import org.nrg.dcm.MutableAttrDefs;
 import org.nrg.session.BeanBuilder;
 import org.nrg.xdat.bean.XnatContrastbolusv2Bean;
 import org.nrg.xdat.bean.base.BaseElement;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
 
 import static org.nrg.dcm.DicomAttributes.*;
 

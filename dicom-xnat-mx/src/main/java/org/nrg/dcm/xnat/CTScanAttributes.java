@@ -8,6 +8,11 @@
  */
 package org.nrg.dcm.xnat;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
@@ -23,11 +28,6 @@ import org.nrg.session.BeanBuilder;
 import org.nrg.xdat.bean.XnatContrastbolusv2Bean;
 import org.nrg.xdat.bean.XnatCtscandataFocalspotBean;
 import org.nrg.xdat.bean.base.BaseElement;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Set;
 
 import static org.nrg.dcm.DicomAttributes.CONTRAST_BOLUS_SEQUENCE;
 import static org.nrg.dcm.DicomAttributes.CT_CONVOLUTION_KERNEL;
