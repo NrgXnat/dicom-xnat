@@ -94,6 +94,7 @@ public class UID3Addition {
     public static final String BloodVelocityMeasurementsByUltrasound12120 = "1.2.840.10008.6.1.586";
     public static final String BloomRichardsonHistologicGrade6070 = "1.2.840.10008.6.1.399";
     public static final String BodySurfaceAreaEquations3663 = "1.2.840.10008.6.1.180";
+    public static final String BodyPositionWaveformStorage = "1.2.840.10008.5.1.4.1.1.9.8.1";
     public static final String BPResponse3211 = "1.2.840.10008.6.1.766";
     public static final String BrainAtlasFiducials7101 = "1.2.840.10008.6.1.495";
     public static final String BrainTissueSegmentationTypes7153 = "1.2.840.10008.6.1.499";
@@ -256,6 +257,7 @@ public class UID3Addition {
     public static final String CompositeInstanceRootRetrieveMOVE = "1.2.840.10008.5.1.4.1.2.4.2";
     public static final String ComprehensiveSRStorageTrialRetired = "1.2.840.10008.5.1.4.1.1.88.4";
     public static final String ConcernTypes3769 = "1.2.840.10008.6.1.258";
+    public static final String ConfocalMicroscopyImageStorage = "1.2.840.10008.5.1.4.1.1.77.1.8";
     public static final String CongenitalFindingSites12244 = "1.2.840.10008.6.1.635";
     public static final String ConjunctiveTerms3685 = "1.2.840.10008.6.1.199";
     public static final String ConsumablesParameters3426 = "1.2.840.10008.6.1.88";
@@ -281,6 +283,7 @@ public class UID3Addition {
     public static final String DensityModifierFromBIRADS6009 = "1.2.840.10008.6.1.339";
     public static final String Depth6024 = "1.2.840.10008.6.1.354";
     public static final String DepthFromBIRADS6025 = "1.2.840.10008.6.1.355";
+    public static final String DermoscopyImageStorage = "1.2.840.10008.5.1.4.1.1.77.1.7";
     public static final String DetachedInterpretationManagementSOPClassRetired = "1.2.840.10008.3.1.2.6.1";
     public static final String DetachedPatientManagementMetaSOPClassRetired = "1.2.840.10008.3.1.2.1.4";
     public static final String DetachedPatientManagementSOPClassRetired = "1.2.840.10008.3.1.2.1.1";
@@ -358,6 +361,9 @@ public class UID3Addition {
     public static final String EFTestingMethod3744 = "1.2.840.10008.6.1.241";
     public static final String EjectionFraction3467 = "1.2.840.10008.6.1.109";
     public static final String ElectrodePlacementValues3263 = "1.2.840.10008.6.1.59";
+    public static final String ElectroencephalogramWaveformStorage = "1.2.840.10008.5.1.4.1.1.9.7.1";
+    public static final String ElectromyogramWaveformStorage = "1.2.840.10008.5.1.4.1.1.9.7.2";
+    public static final String ElectroocularWaveformStorage = "1.2.840.10008.5.1.4.1.1.9.7.3";
     public static final String ElectrophysiologyAnatomicLocations3011 = "1.2.840.10008.6.1.46";
     public static final String ElectrophysiologyAnnotations3339 = "1.2.840.10008.6.1.64";
     public static final String ElectrophysiologyMeasurementFunctionsAndTechniques3240 = "1.2.840.10008.6.1.53";
@@ -365,6 +371,7 @@ public class UID3Addition {
     public static final String ElectrophysiologyWaveformDurations3687 = "1.2.840.10008.6.1.201";
     public static final String ElectrophysiologyWaveformVoltages3688 = "1.2.840.10008.6.1.202";
     public static final String EndoscopyAnatomicRegions4040 = "1.2.840.10008.6.1.311";
+    public static final String EncapsulatedObjStorage = "1.2.840.10008.5.1.4.1.1.104.4";
     public static final String EquationOrTable228 = "1.2.840.10008.6.1.33";
     public static final String EquipmentEvents3427 = "1.2.840.10008.6.1.89";
     public static final String EquipmentPlaneIdentification10003 = "1.2.840.10008.6.1.537";
@@ -554,6 +561,7 @@ public class UID3Addition {
     public static final String MammographySingleImageFinding6014 = "1.2.840.10008.6.1.344";
     public static final String MammographyTypesOfQualityControlStandard6045 = "1.2.840.10008.6.1.375";
     public static final String MammoplastyProcedures6084 = "1.2.840.10008.6.1.406";
+    public static final String MaterialLibraryStorage = "1.2.840.10008.5.1.4.1.1.104.5";
     public static final String MeasuredCalculated10009 = "1.2.840.10008.6.1.542";
     public static final String MeasurementOrientation12118 = "1.2.840.10008.6.1.926";
     public static final String MeasurementRangeConcepts221 = "1.2.840.10008.6.1.26";
@@ -568,6 +576,7 @@ public class UID3Addition {
     public static final String MedicationAdministrationPCI3742 = "1.2.840.10008.6.1.239";
     public static final String MenopausalPhase6086 = "1.2.840.10008.6.1.408";
     public static final String MenstrualCyclePhase6163 = "1.2.840.10008.6.1.477";
+    public static final String MicroscopyBulkSimpleAnnotationStorage = "1.2.840.10008.5.1.4.1.1.91.1";
     public static final String MicroscopyFilter8124 = "1.2.840.10008.6.1.901";
     public static final String MicroscopyIlluminationMethod8123 = "1.2.840.10008.6.1.900";
     public static final String MicroscopyIlluminatorAndSensorColor8122 = "1.2.840.10008.6.1.899";
@@ -706,6 +715,7 @@ public class UID3Addition {
     public static final String PETRadionuclide4020 = "1.2.840.10008.6.1.304";
     public static final String PETRadiopharmaceutical4021 = "1.2.840.10008.6.1.305";
     public static final String PhantomDevices4052 = "1.2.840.10008.6.1.315";
+    public static final String PhotoacousticImageStorage = "1.2.840.10008.5.1.4.1.1.6.3";
     public static final String PhysicalForceAppliedDuringAcquisition94 = "1.2.840.10008.6.1.894";
     public static final String PhysiologySegmentationTypes7161 = "1.2.840.10008.6.1.507";
     public static final String PlaneIdentification3466 = "1.2.840.10008.6.1.108";
@@ -798,6 +808,7 @@ public class UID3Addition {
     public static final String RespirationState12234 = "1.2.840.10008.6.1.625";
     public static final String RespirationWaveform3005 = "1.2.840.10008.6.1.804";
     public static final String RespiratoryStatus3823 = "1.2.840.10008.6.1.278";
+    public static final String RespiratoryWaveformStorage = "1.2.840.10008.5.1.4.1.1.9.6.2";
     public static final String ResponseCriteria6143 = "1.2.840.10008.6.1.463";
     public static final String RestStress3102 = "1.2.840.10008.6.1.738";
     public static final String RouteOfAdministration11 = "1.2.840.10008.6.1.9";

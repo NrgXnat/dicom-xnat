@@ -45,6 +45,11 @@ public final class SOPModel {
 
     private static final Function<String,String> uidForName = new Function<String,String>() {
         public String apply(final String name) {
+            // If the input is already a UID (starts with a digit), return it as-is
+            if (name != null && name.length() > 0 && Character.isDigit(name.charAt(0))) {
+                return name;
+            }
+
             try {
                 return UID.forName(name);
             } catch (IllegalArgumentException e) {
@@ -106,13 +111,14 @@ public final class SOPModel {
                 }
             }
 
-            final ImmutableMap.Builder<String,String> builder = ImmutableMap.builder();
+            // Use HashMap to handle duplicate keys (properties file has both name and UID entries)
+            final Map<String,String> tempMap = new HashMap<>();
             for (final Map.Entry<Object,Object> me : p.entrySet()) {
                 final String key = me.getKey().toString();
                 final String k = null == keyXform ? key : keyXform.apply(key);
-                builder.put(k, me.getValue().toString());
+                tempMap.put(k, me.getValue().toString());
             }
-            return builder.build();
+            return ImmutableMap.copyOf(tempMap);
         } catch (IOException e) {
             throw new RuntimeException("Unable to initialize SOP to XNAT model conversion", e);
         }
@@ -135,16 +141,17 @@ public final class SOPModel {
                 final String value = me.getValue().toString();
                 log.info("Got property {} with value {}", k, value);
             }
-            final ImmutableMap.Builder<String,String> builder = ImmutableMap.builder();
+            // Use HashMap to handle duplicate keys (properties file has both name and UID entries)
+            final Map<String,String> tempMap = new HashMap<>();
             for (final String property : properties.stringPropertyNames()) {
                 final String key = null == keyXform ? property : keyXform.apply(property);
                 assert key != null;
-                builder.put(key, properties.getProperty(property));
+                tempMap.put(key, properties.getProperty(property));
             }
-            return builder.build();
+            return ImmutableMap.copyOf(tempMap);
         } catch (IOException e) {
             throw new RuntimeException("Unable to initialize SOP to XNAT model conversion", e);
-        }       
+        }
     }
 
     private static <T> T getLead(final Iterable<T> options, final Set<? extends T> values) {
