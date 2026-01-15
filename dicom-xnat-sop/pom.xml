@@ -14,7 +14,7 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>dicom-xnat</artifactId>
-        <version>1.9.4-SNAPSHOT</version>
+        <version>1.10.0-RC-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -25,8 +25,12 @@
 
     <dependencies>
         <dependency>
-            <groupId>dcm4che</groupId>
+            <groupId>org.dcm4che</groupId>
             <artifactId>dcm4che-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dcm4che</groupId>
+            <artifactId>dcm4che-dict</artifactId>
         </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
