@@ -15,7 +15,9 @@ import org.nrg.xdat.bean.*;
 
 import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 
@@ -48,7 +50,10 @@ public class DICOMSessionBuilderTest extends Scan4TestCase {
             final XnatImagesessiondataBean session = builder.call();
             assertTrue(session instanceof XnatMrsessiondataBean);
 
-            final Date sessionDate = new SimpleDateFormat("MM/dd/yyyy").parse("12/14/2006");
+            final Date sessionDate = Date.from(LocalDate.parse("12/14/2006",
+                    DateTimeFormatter.ofPattern("MM/dd/yyyy"))
+                    .atStartOfDay(ZoneId.systemDefault())
+                    .toInstant());
             assertEquals(sessionDate, session.getDate());
             assertEquals("09:12:06", session.getTime());
             assertEquals("Hospital", session.getAcquisitionSite());

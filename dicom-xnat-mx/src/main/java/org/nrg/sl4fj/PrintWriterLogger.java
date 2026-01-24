@@ -16,9 +16,9 @@ import java.io.InputStream;
 import java.io.PrintWriter;
 import java.security.AccessController;
 import java.security.PrivilegedAction;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 
 import org.nrg.ulog.MicroLog;
@@ -139,12 +139,9 @@ public class PrintWriterLogger extends MarkerIgnoringBase implements MicroLog,Cl
   /**
    * Used to format times.
    * <p>
-   * Any code that accesses this object should first obtain a lock on it,
-   * ie use synchronized(dateFormatter); this requirement is
-   * to fix an existing thread safety bug (SimpleDateFormat.format
-   * is not thread-safe).
+   * DateTimeFormatter is thread-safe, so no synchronization is needed.
    */
-  private static DateFormat dateFormatter = null;
+  private static DateTimeFormatter dateFormatter = null;
 
   /** "Trace" level logging. */
   public static final int LOG_LEVEL_TRACE  = LocationAwareLogger.TRACE_INT;
@@ -219,12 +216,14 @@ public class PrintWriterLogger extends MarkerIgnoringBase implements MicroLog,Cl
 
       if(showDateTime) {
           try {
-              dateFormatter = new SimpleDateFormat(dateTimeFormat);
+              dateFormatter = DateTimeFormatter.ofPattern(dateTimeFormat)
+                      .withZone(ZoneId.systemDefault());
           } catch(IllegalArgumentException e) {
               Util.report("Bad date format in " + CONFIGURATION_FILE + "; reverting to default", e);
               // If the format pattern is invalid - use the default format
               dateTimeFormat = DEFAULT_DATE_TIME_FORMAT;
-              dateFormatter = new SimpleDateFormat(dateTimeFormat);
+              dateFormatter = DateTimeFormatter.ofPattern(dateTimeFormat)
+                      .withZone(ZoneId.systemDefault());
           }
       }
   }
@@ -301,15 +300,12 @@ public class PrintWriterLogger extends MarkerIgnoringBase implements MicroLog,Cl
     
     logged = true;
 
-    StringBuffer buf = new StringBuffer(32);
+    StringBuilder buf = new StringBuilder(32);
 
     // Append date-time if so configured
     if(showDateTime) {
-      Date now = new Date();
-      String dateText;
-      synchronized(dateFormatter) {
-        dateText = dateFormatter.format(now);
-      }
+      Instant now = Instant.now();
+      String dateText = dateFormatter.format(now);
       buf.append(dateText);
       buf.append(' ');
     } else if (showMillis) {

@@ -8,7 +8,9 @@
  */
 package org.nrg.dcm.xnat;
 
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -281,7 +283,9 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
 
                 default:
                     try {
-                        java.util.Date date = FORMATTER.parse(a);
+                        LocalDateTime dateTime = LocalDateTime.parse(a, FORMATTER);
+                        // Convert to java.util.Date to preserve exact toString() behavior
+                        java.util.Date date = java.util.Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
                         xsddate = date.toString();
                     } catch (Exception e) {
                         throw new ConversionFailureException(this, index, a, getName(), "invalid");
@@ -290,8 +294,8 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             return applyString(xsddate);
         }
 
-        private static final SimpleDateFormat FORMATTER   = new SimpleDateFormat ("yyyyMMddHHmmss");
-        private static final String           DATE_FORMAT = "%1$4s-%2$2s-%3$2s";
+        private static final DateTimeFormatter FORMATTER   = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+        private static final String            DATE_FORMAT = "%1$4s-%2$2s-%3$2s";
     }
 
     /**
