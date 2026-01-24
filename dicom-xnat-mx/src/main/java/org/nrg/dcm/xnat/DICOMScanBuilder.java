@@ -404,7 +404,7 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
         final Map<DicomAttributeIndex, ConversionFailureException> failures = new HashMap<>();
         final Set<Map<DicomAttributeIndex, String>>                ids      = store.getUniqueCombinations(ATTRIBUTES, failures);
         if (ids.isEmpty()) {
-            throw new RuntimeException("no files found");    // TODO: better exception
+            throw new FileNotFoundException("no DICOM files found");
         }
 
         final Multimap<DicomAttributeIndex, String> indexMaps = HashMultimap.create();
