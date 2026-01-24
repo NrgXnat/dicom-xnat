@@ -65,7 +65,7 @@ class XRayTubeCurrentAttribute extends XnatAttrDef.Abstract<Double> {
                     break;
                 } catch (NumberFormatException e) {
                     logger.debug("couldn't parse x-ray tube current from " + v, e);
-                    cfe = new ConversionFailureException(me.getKey(), v, "not a valid number");
+                    cfe = new ConversionFailureException(this, me.getKey(), v, "not a valid number");
                 }
             }
         }
@@ -78,7 +78,7 @@ class XRayTubeCurrentAttribute extends XnatAttrDef.Abstract<Double> {
         } else if (null == a || a.equals(dv)) {
             return dv;
         } else {
-            throw new NoUniqueValueException(getName(), Arrays.asList(a, dv));
+            throw new NoUniqueValueException(this, Arrays.asList(a, dv));
         }
     }
 

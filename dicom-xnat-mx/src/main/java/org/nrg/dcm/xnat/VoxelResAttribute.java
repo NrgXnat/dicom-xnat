@@ -51,7 +51,7 @@ final class VoxelResAttribute extends XnatAttrDef.Abstract<Map<String,Double>> {
 
         final String[] xy = vrxy.split("\\\\");
         if (2 != xy.length) {
-            throw new ConversionFailureException(PIXEL_SPACING, vrxy,
+            throw new ConversionFailureException(this, PIXEL_SPACING, vrxy,
                     "Expect two values separated by delimiter \\");
         }
         final double x, y, z;
@@ -59,13 +59,13 @@ final class VoxelResAttribute extends XnatAttrDef.Abstract<Map<String,Double>> {
             x = Double.parseDouble(xy[0]);
             y = Double.parseDouble(xy[1]);
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(PIXEL_SPACING, vrxy,
+            throw new ConversionFailureException(this, PIXEL_SPACING, vrxy,
                     getName(), "cannot be translated to real numbers");
         }
         try {
             z = Double.parseDouble(m.get(SLICE_THICKNESS));
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(SLICE_THICKNESS,
+            throw new ConversionFailureException(this, SLICE_THICKNESS,
                     m.get(SLICE_THICKNESS), getName(),
                     "cannot be translated to a real number");
         }
@@ -82,7 +82,7 @@ final class VoxelResAttribute extends XnatAttrDef.Abstract<Map<String,Double>> {
         } else if (a2 == null || a2.isEmpty()) {
             return a1;
         } else {
-            throw new NoUniqueValueException(getName(), List.of(a1, a2));
+            throw new NoUniqueValueException(this, List.of(a1, a2));
         }
     }
 
@@ -97,7 +97,7 @@ final class VoxelResAttribute extends XnatAttrDef.Abstract<Map<String,Double>> {
                             "y", String.valueOf(a.get("y")),
                             "z", String.valueOf(a.get("z")))));
         } else {
-            throw new NoUniqueValueException(getName(), a.entrySet());
+            throw new NoUniqueValueException(this, a.entrySet());
         }
     }
 }

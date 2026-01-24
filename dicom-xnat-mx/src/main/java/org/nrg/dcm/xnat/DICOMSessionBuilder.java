@@ -636,7 +636,6 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
                     scanToSeries.put(seriesNumber, uids.values().iterator().next());
                 }
             }
-
             nScans.set(scanToSeries.size());
 
             for (final Map.Entry<String,Series> nse : scanToSeries.entrySet()) {  // Number->Series entry
@@ -712,7 +711,7 @@ public class DICOMSessionBuilder extends SessionBuilder implements Closeable {
 
     static void report(final Object context, final ExtAttrDef<?> subject, final ConversionFailureException e, final MicroLog microLog) throws IOException {
         final StringBuilder sb = startReport(context, subject);
-        sb.append(": DICOM attribute ").append(e.getAttr());
+        sb.append(": DICOM attribute ").append(e.getNativeAttr());
         sb.append(" has bad value (").append(e.getValue()).append("); unable to derive attribute(s) ");
         sb.append(Arrays.toString(e.getExtAttrs()));
         microLog.log(sb.toString());

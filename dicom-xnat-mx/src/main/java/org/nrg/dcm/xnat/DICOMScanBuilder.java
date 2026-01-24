@@ -264,7 +264,6 @@ public class DICOMScanBuilder implements Callable<XnatImagescandataBean> {
 
         final AttrDefs scanAttrDefs = scanTypeAttrs.containsKey(scan.getClass())
                 ? scanTypeAttrs.get(scan.getClass()) : ImageScanAttributes.get();
-
         final AttrAdapter scanAttrs = new AttrAdapter(store, scanAttrDefs);
         final Map<DicomAttributeIndex, String> scanSpec = Collections.singletonMap(SeriesInstanceUID, series.getUID());
 

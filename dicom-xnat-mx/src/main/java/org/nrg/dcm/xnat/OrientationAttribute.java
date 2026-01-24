@@ -55,7 +55,7 @@ final class OrientationAttribute extends XnatAttrDef.Abstract<String> {
         // Orientation : row cosine vector (x,y,z), then column
         // cosine vector (x,y,z)
         if (components.length != 6) {
-            throw new ConversionFailureException(IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
+            throw new ConversionFailureException(this, IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
                     "cannot be translated to cosine vectors");
         }
 
@@ -65,20 +65,20 @@ final class OrientationAttribute extends XnatAttrDef.Abstract<String> {
                 o[i] = Double.parseDouble(components[i]);
             }
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
+            throw new ConversionFailureException(this, IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
                     "cannot be translated to cosine vectors");
         }
 
         // consistency checks
         final double epsilon = 0.001;
         if (Math.abs(o[0] * o[3] + o[1] * o[4] + o[2] * o[5]) > 0.001) {
-            throw new ConversionFailureException(IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
+            throw new ConversionFailureException(this, IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
                     "cosine vectors not orthogonal");
         }
 
         if ((Math.abs(1.0 - o[0] * o[0] - o[1] * o[1] - o[2] * o[2]) > epsilon)
                 || (Math.abs(1.0 - o[3] * o[3] - o[4] * o[4] - o[5] * o[5]) > epsilon)) {
-            throw new ConversionFailureException(IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
+            throw new ConversionFailureException(this, IMAGE_ORIENTATION_PATIENT, dcmo, getName(),
                     "cosine vectors not normal");
         }
 
@@ -99,7 +99,7 @@ final class OrientationAttribute extends XnatAttrDef.Abstract<String> {
         if (null == a || a.equals(orientation)) {
             return orientation;
         } else {
-            throw new NoUniqueValueException(getName(), List.of(a, orientation));
+            throw new NoUniqueValueException(this, List.of(a, orientation));
         }
     }
 

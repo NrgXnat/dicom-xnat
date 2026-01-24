@@ -54,12 +54,12 @@ final class ImageFOVAttribute extends XnatAttrDef.Abstract<Map<ImageFOVAttribute
         try {
             y = Integer.parseInt(rows);
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(Rows, rows, getName(), "not valid integer value");
+            throw new ConversionFailureException(this, Rows, rows, getName(), "not valid integer value");
         }
         try {
             x = Integer.parseInt(columns);
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(Cols, columns, getName(), "not valid integer value");
+            throw new ConversionFailureException(this, Cols, columns, getName(), "not valid integer value");
         }
         return combine(a, Map.of(Fields.ROWS, y, Fields.COLS, x));
     }
@@ -74,7 +74,7 @@ final class ImageFOVAttribute extends XnatAttrDef.Abstract<Map<ImageFOVAttribute
         } else if (a2 == null || a2.isEmpty()) {
             return a1;
         } else {
-            throw new NoUniqueValueException(getName(), List.of(a1, a2));
+            throw new NoUniqueValueException(this, List.of(a1, a2));
         }
     }
 
@@ -88,7 +88,7 @@ final class ImageFOVAttribute extends XnatAttrDef.Abstract<Map<ImageFOVAttribute
                     Map.of("x", Integer.toString(a.get(Fields.COLS)),
                             "y", Integer.toString(a.get(Fields.ROWS)))));
         } else {
-            throw new NoUniqueValueException(getName(), a.entrySet());
+            throw new NoUniqueValueException(this, a.entrySet());
         }
     }
 }

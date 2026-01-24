@@ -245,7 +245,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             } else if (null == a || a.equals(v)) {
                 return v;
             } else {
-                throw new NoUniqueValueException(getName(), List.of(a, v));
+                throw new NoUniqueValueException(this, List.of(a, v));
             }
         }
 
@@ -263,7 +263,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         @Override
         public Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
             if (a == null) {
-                throw new NoUniqueValueException(getName());
+                throw new NoUniqueValueException(this);
             }
 
             final String xsddate;
@@ -284,7 +284,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
                         java.util.Date date = FORMATTER.parse(a);
                         xsddate = date.toString();
                     } catch (Exception e) {
-                        throw new ConversionFailureException(index, a, getName(), "invalid");
+                        throw new ConversionFailureException(this, index, a, getName(), "invalid");
                     }
             }
             return applyString(xsddate);
@@ -329,7 +329,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             } else {
                 boolean b = this.valueOf(v);
                 if (null != a && !a.equals(b)) {
-                    throw new NoUniqueValueException(this.getName(), List.of(a, b));
+                    throw new NoUniqueValueException(this, List.of(a, b));
                 } else {
                     return b;
                 }
@@ -348,7 +348,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             boolean isTrue = v.equalsIgnoreCase("true");
             boolean isFalse = v.equalsIgnoreCase("false");
             if (!isTrue && !isFalse) {
-                throw new ConversionFailureException(this, v, "unable to convert");
+                throw new ConversionFailureException(this, index, v, "unable to convert");
             }
             return v.equalsIgnoreCase("true");
         }
@@ -397,7 +397,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
             } else if (null == a || a.equals(v)) {
                 return v;
             } else {
-                throw new NoUniqueValueException(getName(), List.of(a, v));
+                throw new NoUniqueValueException(this, List.of(a, v));
             }
         }
 
@@ -415,7 +415,7 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
         @Override
         public Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
             if (a == null) {
-                throw new NoUniqueValueException(getName());
+                throw new NoUniqueValueException(this);
             }
             final String format = "%1$2s:%2$2s:%3$2s";
             final String xsdtime;
@@ -424,12 +424,12 @@ public interface XnatAttrDef extends ExtAttrDef<DicomAttributeIndex> {
                 if (a.length() >= 8 && a.charAt(2) == ':' && a.charAt(4) == ':') {
                     xsdtime = a.substring(0,9);    // essentially same as XML format
                 } else {
-                    throw new ConversionFailureException(index, a, getName(), "invalid");
+                    throw new ConversionFailureException(this, index, a, getName(), "invalid");
                 }
             } else if (a.length() >= 6) {
                 xsdtime = format.formatted(a.substring(0, 2), a.substring(2, 4), a.substring(4, 6));
             } else {
-                throw new ConversionFailureException(index, a, getName(), "invalid");
+                throw new ConversionFailureException(this, index, a, getName(), "invalid");
 
             }
             return applyString(xsdtime);

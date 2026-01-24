@@ -65,7 +65,7 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
         try {
             te = Double.parseDouble(sTE);
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(EchoTime, sTE, getName(), "not valid real number");
+            throw new ConversionFailureException(this, EchoTime, sTE, getName(), "not valid real number");
         }
         final String sEchoNum = m.get(EchoNumbers);
         int echoNum;
@@ -85,7 +85,7 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
         } else if (te.equals(a.get(echoNum))) {
             return a;
         } else {
-            throw new NoUniqueValueException(getName() + "[" + echoNum + "]", List.of(a.get(echoNum), te));
+            throw new NoUniqueValueException(this, List.of(a.get(echoNum), te));    // TODO: include echo number in exception?
         }
     }
 
@@ -98,7 +98,7 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
         echoNums.retainAll(a2.keySet());
         for (final Integer n : echoNums) {
             if (!Objects.equals(a1.get(n), a2.get(n))) {
-                throw new NoUniqueValueException(getName(), List.of(a1, a2));
+                throw new NoUniqueValueException(this, List.of(a1, a2));
             }
         };
         a1.putAll(a2);
@@ -111,7 +111,7 @@ public final class MREchoTimeAttribute extends XnatAttrDef.Abstract<Map<Integer,
     @Override
     public Stream<ExtAttrValue> apply(final Map<Integer,Double> a) throws ExtAttrException {
         if (a.isEmpty()) {
-            throw new NoUniqueValueException(getName());
+            throw new NoUniqueValueException(this);
         } else if (1 == a.size()) {
             return a.values().stream()
                     .map(String::valueOf)

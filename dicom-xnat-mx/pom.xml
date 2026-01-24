@@ -129,6 +129,10 @@
             <artifactId>ant</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.nrg</groupId>
+            <artifactId>dicomtools</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

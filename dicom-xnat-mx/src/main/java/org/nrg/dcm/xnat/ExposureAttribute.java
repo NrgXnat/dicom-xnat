@@ -66,7 +66,7 @@ class ExposureAttribute extends XnatAttrDef.Abstract<Double> {
                     break;
                 } catch (NumberFormatException e) {
                     logger.debug("couldn't parse exposure from " + v, e);
-                    cfe = new ConversionFailureException(me.getKey(), v, "not a valid number");
+                    cfe = new ConversionFailureException(this, me.getKey(), v, "not a valid number");
                 }
             }
         }
@@ -79,7 +79,7 @@ class ExposureAttribute extends XnatAttrDef.Abstract<Double> {
         } else if (null == a || a.equals(dv)) {
             return dv;
         } else {
-            throw new NoUniqueValueException(getName(), List.of(a, dv));
+            throw new NoUniqueValueException(this, List.of(a, dv));
         }
     }
 

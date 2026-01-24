@@ -23,8 +23,8 @@ public class MapperConditionalAttrDef extends AbstractConditionalAttrDef<String>
     private final Function<String,String> mapper;
 
     /**
-     * @param name
-     * @param mapper
+     * @param name attribute name
+     * @param mapper function defining value conversion
      * @param rules
      */
     public MapperConditionalAttrDef(final String name,
@@ -64,7 +64,7 @@ public class MapperConditionalAttrDef extends AbstractConditionalAttrDef<String>
         } else if (a == null || a.equals(v)) {
             return v;
         } else {
-            throw new NoUniqueValueException(getName(), List.of(a, v));
+            throw new NoUniqueValueException(this, List.of(a, v));
         }
     }
 
