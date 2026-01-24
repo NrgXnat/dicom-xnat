@@ -22,9 +22,22 @@ import java.util.regex.Pattern;
 import org.nrg.attr.AbstractExtAttrDef;
 import org.nrg.dcm.DicomAttributeIndex;
 
-
+/**
+ * Abstract base class for conditional attribute definitions that apply rules to extract values.
+ * <p>
+ * This class provides a framework for defining XNAT attributes whose values are derived from
+ * DICOM attributes based on a series of rules. Rules are evaluated in order until one produces
+ * a non-null, non-empty value. Common use cases include extracting values using pattern matching,
+ * value mapping, or assignment parsing.
+ * </p>
+ *
+ * @param <A> the type of value accumulated by this attribute definition
+ */
 public abstract class AbstractConditionalAttrDef<A> extends AbstractExtAttrDef<DicomAttributeIndex,String,A>
 implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
+    /**
+     * A rule for extracting a value from DICOM attribute values.
+     */
     public static interface Rule {
         List<DicomAttributeIndex> getTags();
         String getValue(Map<? extends DicomAttributeIndex,? extends String> vals);
@@ -44,6 +57,9 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
         }
     }
 
+    /**
+     * A rule that returns the DICOM attribute value unchanged.
+     */
     public static final class EqualsRule extends SimpleValueRule {
         public EqualsRule(final DicomAttributeIndex tag) { super(tag); }
 
@@ -55,6 +71,13 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
         }
     }
 
+    /**
+     * A rule that maps DICOM attribute values using a lookup table.
+     * <p>
+     * If the value is found in the map, the mapped value is returned.
+     * If not found, the original value is returned unchanged.
+     * </p>
+     */
     public static final class MapRule extends SimpleValueRule {
         private final Map<String,String> map;
 
@@ -77,6 +100,14 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
     }
 
 
+    /**
+     * A rule that extracts values from assignment-like patterns in DICOM attribute values.
+     * <p>
+     * Searches for patterns like "key:value" or "key=value" within a DICOM attribute string
+     * and extracts the value portion. Handles cases where the assignment appears among other
+     * comma or semicolon-separated values.
+     * </p>
+     */
     public static final class ContainsAssignmentRule extends MatchesPatternRule implements Rule {
         private final static String START = "(?:\\A|(?:.*[\\s,;]))", OPTWS = "\\s*", END = "(?:(?:[\\s,;].*\\Z)|\\Z)",
                 START_GROUP = "(", END_GROUP = ")";
@@ -113,6 +144,13 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
     }
 
 
+    /**
+     * A rule that extracts values using regular expression pattern matching.
+     * <p>
+     * Applies a regex pattern to a DICOM attribute value and returns a specified
+     * capture group if the pattern matches.
+     * </p>
+     */
     public static class MatchesPatternRule implements Rule {
         private final DicomAttributeIndex tag;
         private final int group;
@@ -152,6 +190,13 @@ implements Iterable<AbstractConditionalAttrDef.Rule>,XnatAttrDef {
         }
     }
 
+    /**
+     * A rule that extracts values using pattern matching and then applies a replacement operation.
+     * <p>
+     * First extracts a value using the parent MatchesPatternRule logic, then performs
+     * a find-and-replace operation on the extracted value.
+     * </p>
+     */
     public static class MatchesPatternWithReplacementRule extends MatchesPatternRule {
         private final String target;
         private final String repl;

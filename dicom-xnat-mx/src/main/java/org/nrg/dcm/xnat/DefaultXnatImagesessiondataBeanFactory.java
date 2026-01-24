@@ -15,13 +15,33 @@ import org.nrg.xdat.bean.XnatOtherdicomsessiondataBean;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Default factory for creating XNAT imaging session beans from DICOM metadata.
+ * <p>
+ * This factory determines the appropriate session type based on SOP class UIDs found
+ * in the DICOM metadata. If no specific session type can be determined but a scan type
+ * is identified, it returns a generic "other DICOM" session bean. If neither session
+ * nor scan type can be determined, it returns null.
+ * </p>
+ */
 @Slf4j
 public class DefaultXnatImagesessiondataBeanFactory extends AttributeMapXnatImagesessiondataBeanFactory {
+    /**
+     * Constructs a default session bean factory using SOP class UID mapping.
+     */
     public DefaultXnatImagesessiondataBeanFactory() {
         // Same as SOPMapXnatImagesessiondataBeanFactory
         super(SOPClassUID, SOPModel.getSessionTypesFromSOPMap(), LEAD_SOP_EXTRACTOR);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Creates a session bean by examining SOP class UIDs in the metadata store.
+     * Falls back to a generic session bean if a scan type is identified but no
+     * specific session type matches.
+     * </p>
+     */
     @Override
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
         final Pair<Set<String>, XnatImagesessiondataBean> attributeValuesAndBean = getAttributeValuesAndBean(store, studyInstanceUID);

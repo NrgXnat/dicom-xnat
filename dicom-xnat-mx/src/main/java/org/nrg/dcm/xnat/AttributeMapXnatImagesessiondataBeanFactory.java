@@ -26,6 +26,14 @@ import java.util.stream.Collectors;
 
 import static org.nrg.dcm.NamedAttributes.StudyInstanceUID;
 
+/**
+ * Factory for creating XNAT imaging session beans based on DICOM attribute values.
+ * <p>
+ * This factory determines the appropriate session type by examining a specified DICOM attribute
+ * (typically SOP class UID or modality) and mapping its values to session bean types. A lead
+ * extractor function selects the primary value when multiple values are present.
+ * </p>
+ */
 public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessiondataBeanFactory {
     private final DicomAttributeIndex attribute;
     private final Map<String,Class<? extends XnatImagesessiondataBean>> classes;
@@ -68,6 +76,9 @@ public class AttributeMapXnatImagesessiondataBeanFactory extends XnatImagesessio
         return create(store, studyInstanceUID, null);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
         final Pair<Set<String>, XnatImagesessiondataBean> attributeValuesAndBean = getAttributeValuesAndBean(store, studyInstanceUID);

@@ -19,8 +19,13 @@ import org.nrg.dcm.DicomAttributeIndex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
-
+/**
+ * Conditional attribute definition that extracts string values from DICOM attributes using rules.
+ * <p>
+ * This implementation evaluates rules in order until one produces a non-null, non-empty value.
+ * The extracted value can optionally be formatted using a format string before being returned.
+ * </p>
+ */
 public class ConditionalAttrDef extends AbstractConditionalAttrDef<String> {
 	private final static String NULL_FORMAT = "%s";
 	private final Logger logger = LoggerFactory.getLogger(ConditionalAttrDef.class);

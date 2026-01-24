@@ -50,6 +50,17 @@ import java.util.TreeMap;
 import java.util.concurrent.Callable;
 
 /**
+ * Builds XNAT catalog beans from DICOM metadata for imaging scans.
+ * <p>
+ * This class creates both resource catalog beans and DICOM-specific catalog beans by querying
+ * a DICOM metadata store. It handles primary DICOM imaging files and optionally separates
+ * secondary capture/screenshot files into separate catalogs based on site configuration.
+ * </p>
+ * <p>
+ * The builder processes files matching specified constraints, extracts metadata attributes,
+ * and generates catalog entries with file URIs relative to a root directory. It tracks
+ * total frame counts across all files in the scan.
+ * </p>
  */
 @Slf4j
 public class CatalogBuilder implements Callable<Map<File, AbstractMap.SimpleEntry<XnatResourcecatalogBean, CatDcmcatalogBean>>> {

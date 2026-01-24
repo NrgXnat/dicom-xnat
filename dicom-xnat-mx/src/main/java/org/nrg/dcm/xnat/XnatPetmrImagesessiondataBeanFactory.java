@@ -62,6 +62,20 @@ public final class XnatPetmrImagesessiondataBeanFactory extends XnatImagesession
         return create(store, studyInstanceUID, null);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Creates a PET/MR session bean when both PET and MR SOP class UIDs are present.
+     * The specific session type returned depends on the HandlePetMr parameter:
+     * <ul>
+     * <li>Pet: always returns XnatPetsessiondataBean</li>
+     * <li>Petmr or unset: returns XnatPetmrsessiondataBean</li>
+     * <li>Separate: analyzes MR series descriptions to determine if they contain only
+     *     attenuation correction data (MRAC), returning XnatPetsessiondataBean if so,
+     *     otherwise XnatPetmrsessiondataBean</li>
+     * </ul>
+     * </p>
+     */
     @Override
     public XnatImagesessiondataBean create(final DicomMetadataStore store, final String studyInstanceUID, final Map<String, String> parameters) {
         final SetMultimap<DicomAttributeIndex, String> values = getValues(store, ImmutableMap.of(StudyInstanceUID, studyInstanceUID),
