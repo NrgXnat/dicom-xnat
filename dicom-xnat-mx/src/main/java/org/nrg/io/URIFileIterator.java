@@ -15,7 +15,6 @@ import java.util.Iterator;
 
 /**
  * Iterator<File> wrapper for an Iterator<URI>.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class URIFileIterator implements Iterator<File> {

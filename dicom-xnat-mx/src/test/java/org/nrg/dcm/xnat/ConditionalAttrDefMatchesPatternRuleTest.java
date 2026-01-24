@@ -22,7 +22,6 @@ import com.google.common.collect.Maps;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class ConditionalAttrDefMatchesPatternRuleTest extends TestCase {

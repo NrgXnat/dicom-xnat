@@ -16,7 +16,6 @@ import org.nrg.xdat.bean.base.BaseElement;
 import static org.junit.Assert.assertEquals;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class XnatClassMappingTest {
 

@@ -11,7 +11,6 @@ package org.nrg.xnat;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class LabelsTest extends TestCase {

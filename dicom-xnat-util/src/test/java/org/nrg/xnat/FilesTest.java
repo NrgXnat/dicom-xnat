@@ -14,7 +14,6 @@ import java.io.IOException;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class FilesTest extends TestCase {
 

@@ -13,7 +13,6 @@ import org.dcm4che3.data.Attributes;
 import java.util.SortedSet;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public interface DicomObjectIdentifier<ProjectT> {

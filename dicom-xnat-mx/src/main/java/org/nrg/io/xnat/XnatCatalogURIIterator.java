@@ -26,7 +26,6 @@ import java.util.Iterator;
 /**
  * Iterator over the URIs enumerated in an XNAT catalog file
  *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public final class XnatCatalogURIIterator implements Iterator<URI> {
     private final Logger logger = LoggerFactory.getLogger(XnatCatalogURIIterator.class);

@@ -18,7 +18,6 @@ import org.nrg.xnat.Files;
 import static org.junit.Assert.*;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class SOPHashDicomFileNamerTest {

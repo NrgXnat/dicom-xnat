@@ -26,7 +26,6 @@ import java.io.InputStreamReader;
 import java.util.*;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 @Slf4j
 public final class SOPModel {

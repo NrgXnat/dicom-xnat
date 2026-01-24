@@ -12,7 +12,6 @@ import java.util.regex.Pattern;
 
 /**
  * 
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class MatchedPatternExtractor extends MatchedPatternExtractorWithLengthLimit {
