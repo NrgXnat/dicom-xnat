@@ -14,11 +14,11 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.9.3.6-RC-SNAPSHOT</version>
+        <version>1.9.3.6</version>
     </parent>
 
     <artifactId>dicom-xnat</artifactId>
-    <version>1.9.3.6-RC-SNAPSHOT</version>
+    <version>1.9.3.6</version>
     <packaging>pom</packaging>
 
     <name>XNAT DICOM Support Libraries</name>
